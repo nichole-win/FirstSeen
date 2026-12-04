@@ -30,10 +30,13 @@ There are no dates. Work on goals whenever you like, as many or as few at a time
 - [ ] **G-0.5b** `[must]` S2c: from a Jira-context function, call `requestConfluence`; confirm storage is per product (Confluence-install data not readable from Jira). **Blocker for the Confluence design.** *needs 0.1b*
 - [x] **G-0.6** `[must]` S3a: call OSV querybatch and vulns from deployed Forge. *needs 0.1*
   - *Note:* PASS from deployed Forge (querybatch 1.3 s, vulns 180 ms). querybatch returns no CVE ids, so resolve aliases. Spikes now need the `x-spike-secret` header.
-- [ ] **G-0.7** `[must]` S3b: download and parse the CISA KEV feed inside Forge limits. Save a trimmed snapshot. *needs 0.1*
+- [x] **G-0.7** `[must]` S3b: download and parse the CISA KEV feed inside Forge limits. Save a trimmed snapshot. *needs 0.1*
+  - *Note:* PASS from deployed Forge (1.9 MB, 1811 entries, download ~200 ms, parse ~4 ms, RSS ≤128 MB). Snapshots in `data/snapshots/` via `npm run snapshots` (KEV + OSV).
 - [ ] **G-0.8** `[nice]` S3c: call the EUVD API and save a snapshot. Collect the ENISA SRP form field names. *needs 0.1*
-- [ ] **G-0.9a** `[must]` Choose demo CVE-X (in KEV + matched by OSV via purl; a provisional pick from the KEV/OSV websites is fine so seeding can start early) and write `scripts/seed/story.json`. *needs 0.1b*
+- [x] **G-0.9a** `[must]` Choose demo CVE-X (in KEV + matched by OSV via purl; a provisional pick from the KEV/OSV websites is fine so seeding can start early) and write `scripts/seed/story.json`. *needs 0.1b*
+  - *Note:* CVE-X = CVE-2026-48710 (Starlette, KEV 2026-09-02, OSV matches pkg:pypi/starlette@0.40.0, not 1.0.1). 8-day story in `scripts/seed/story.json`. Ticked before 0.1b finished because the story does not depend on the project keys.
 - [ ] **G-0.9b** `[must]` Seed script (`npm run seed:day`, REST + API tokens for **two** accounts so edits have different actors, idempotent steps) + first run, so C1 can start. *needs 0.9a*
+  - *Note:* Script written and unit tested (`--dry-run` works). NOT done: the first real run needs API tokens, project key and space key in `.env`.
 - [ ] **G-0.10** `[must]` S4a: Jira comment trigger → record in storage in < 60s. *needs 0.1*
 - [ ] **G-0.11** `[nice]` S4b: queue consumer + Confluence change detection. Because storage is per product, prefer a Jira-side `fiveMinute` scheduled CQL poll (`lastmodified`) over a Confluence trigger. *needs 0.10, 0.5b*
 - [ ] **G-0.12** `[nice]` S5: test whether a CSV import keeps backdated Created dates (manual; Claude writes the CSV).
