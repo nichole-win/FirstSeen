@@ -7,7 +7,9 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "lint": "forge lint"
+    "lint": "forge lint",
+    "seed:day": "node --env-file-if-exists=.env scripts/seed/seed.mjs",
+    "snapshots": "node scripts/snapshots.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

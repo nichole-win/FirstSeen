@@ -1,0 +1,225 @@
+{
+  "source": "https://api.osv.dev/v1",
+  "fetchedAt": "2026-12-04T19:02:31.646Z",
+  "results": [
+    {
+      "purl": "pkg:pypi/paho-mqtt@2.1.0",
+      "ids": []
+    },
+    {
+      "purl": "pkg:pypi/pydantic@2.10.4",
+      "ids": []
+    },
+    {
+      "purl": "pkg:pypi/requests@2.32.3",
+      "ids": [
+        "GHSA-9hjg-9r4m-mvj7",
+        "GHSA-gc5v-m9x4-r6x2",
+        "PYSEC-2026-1872",
+        "PYSEC-2026-2275"
+      ]
+    },
+    {
+      "purl": "pkg:pypi/starlette@0.40.0",
+      "ids": [
+        "GHSA-2c2j-9gv5-cj73",
+        "GHSA-7f5h-v6xp-fcq8",
+        "GHSA-82w8-qh3p-5jfq",
+        "GHSA-86qp-5c8j-p5mr",
+        "GHSA-jp82-jpqv-5vv3",
+        "GHSA-wqp7-x3pw-xc5r",
+        "GHSA-x746-7m8f-x49c",
+        "PYSEC-2026-161",
+        "PYSEC-2026-1941",
+        "PYSEC-2026-1942",
+        "PYSEC-2026-2280",
+        "PYSEC-2026-2281",
+        "PYSEC-2026-248",
+        "PYSEC-2026-249"
+      ]
+    },
+    {
+      "purl": "pkg:pypi/uvicorn@0.34.0",
+      "ids": []
+    }
+  ],
+  "vulns": {
+    "GHSA-9hjg-9r4m-mvj7": {
+      "id": "GHSA-9hjg-9r4m-mvj7",
+      "aliases": [
+        "CVE-2024-47081",
+        "PYSEC-2026-1872"
+      ],
+      "summary": "Requests vulnerable to .netrc credentials leak via malicious URLs",
+      "published": "2025-06-09T19:06:08Z",
+      "modified": "2026-10-19T20:00:04.716114530Z"
+    },
+    "GHSA-gc5v-m9x4-r6x2": {
+      "id": "GHSA-gc5v-m9x4-r6x2",
+      "aliases": [
+        "CVE-2026-25645",
+        "PYSEC-2026-2275"
+      ],
+      "summary": "Requests has Insecure Temp File Reuse in its extract_zipped_paths() utility function",
+      "published": "2026-03-25T16:56:28Z",
+      "modified": "2026-09-10T03:50:39.207922076Z"
+    },
+    "PYSEC-2026-1872": {
+      "id": "PYSEC-2026-1872",
+      "aliases": [
+        "CVE-2024-47081",
+        "GHSA-9hjg-9r4m-mvj7"
+      ],
+      "summary": "Requests vulnerable to .netrc credentials leak via malicious URLs",
+      "published": "2026-07-07T16:02:54.151964Z",
+      "modified": "2026-07-07T17:47:00.332079836Z"
+    },
+    "PYSEC-2026-2275": {
+      "id": "PYSEC-2026-2275",
+      "aliases": [
+        "CVE-2026-25645",
+        "GHSA-gc5v-m9x4-r6x2"
+      ],
+      "published": "2026-03-25T17:16:52.970Z",
+      "modified": "2026-07-13T07:15:43.964902190Z"
+    },
+    "GHSA-2c2j-9gv5-cj73": {
+      "id": "GHSA-2c2j-9gv5-cj73",
+      "aliases": [
+        "CVE-2025-54121",
+        "PYSEC-2026-1941"
+      ],
+      "summary": "Starlette has possible denial-of-service vector when parsing large files in multipart forms",
+      "published": "2025-07-21T19:34:23Z",
+      "modified": "2026-09-10T03:50:25.704876348Z"
+    },
+    "GHSA-7f5h-v6xp-fcq8": {
+      "id": "GHSA-7f5h-v6xp-fcq8",
+      "aliases": [
+        "CVE-2025-62727",
+        "PYSEC-2026-1942"
+      ],
+      "summary": "Starlette vulnerable to O(n^2) DoS via Range header merging in ``starlette.responses.FileResponse``",
+      "published": "2025-10-28T20:38:01Z",
+      "modified": "2026-09-10T03:50:29.490992457Z"
+    },
+    "GHSA-82w8-qh3p-5jfq": {
+      "id": "GHSA-82w8-qh3p-5jfq",
+      "aliases": [
+        "CVE-2026-54283",
+        "PYSEC-2026-249"
+      ],
+      "summary": "Starlette: request.form() limits silently ignored for application/x-www-form-urlencoded enable DoS",
+      "published": "2026-06-15T20:39:53Z",
+      "modified": "2026-09-10T03:51:08.156199030Z"
+    },
+    "GHSA-86qp-5c8j-p5mr": {
+      "id": "GHSA-86qp-5c8j-p5mr",
+      "aliases": [
+        "CVE-2026-48710",
+        "PYSEC-2026-161",
+        "X41-2026-002"
+      ],
+      "summary": "Starlette has missing Host header validation that poisons request.url.path, bypassing path-based security checks",
+      "published": "2026-06-04T13:15:17Z",
+      "modified": "2026-09-10T03:51:08.121685407Z"
+    },
+    "GHSA-jp82-jpqv-5vv3": {
+      "id": "GHSA-jp82-jpqv-5vv3",
+      "aliases": [
+        "CVE-2026-54282",
+        "PYSEC-2026-248"
+      ],
+      "summary": "Starlette: Unvalidated request path concatenated into authority poisons request.url.hostname",
+      "published": "2026-06-15T20:38:08Z",
+      "modified": "2026-09-10T03:50:50.050800090Z"
+    },
+    "GHSA-wqp7-x3pw-xc5r": {
+      "id": "GHSA-wqp7-x3pw-xc5r",
+      "aliases": [
+        "CVE-2026-48818",
+        "PYSEC-2026-2281"
+      ],
+      "summary": "Starlette: SSRF and NTLM credential theft via UNC paths in StaticFiles on Windows",
+      "published": "2026-06-15T20:16:30Z",
+      "modified": "2026-09-10T03:50:51.079936646Z"
+    },
+    "GHSA-x746-7m8f-x49c": {
+      "id": "GHSA-x746-7m8f-x49c",
+      "aliases": [
+        "CVE-2026-48817",
+        "PYSEC-2026-2280"
+      ],
+      "summary": "Starlette: Arbitrary HTTP method dispatched to `HTTPEndpoint` attributes via `getattr`",
+      "published": "2026-06-15T20:16:05Z",
+      "modified": "2026-09-10T03:50:12.272722043Z"
+    },
+    "PYSEC-2026-161": {
+      "id": "PYSEC-2026-161",
+      "aliases": [
+        "CVE-2026-48710",
+        "GHSA-86qp-5c8j-p5mr",
+        "X41-2026-002"
+      ],
+      "summary": "BadHost: Missing Host header validation poisons request.url.path, bypassing path-based security checks",
+      "published": "2026-05-22T13:10:03Z",
+      "modified": "2026-05-26T15:41:31.112064345Z"
+    },
+    "PYSEC-2026-1941": {
+      "id": "PYSEC-2026-1941",
+      "aliases": [
+        "CVE-2025-54121",
+        "GHSA-2c2j-9gv5-cj73"
+      ],
+      "summary": "Starlette has possible denial-of-service vector when parsing large files in multipart forms",
+      "published": "2026-07-07T16:02:58.086064Z",
+      "modified": "2026-07-07T17:47:58.806073973Z"
+    },
+    "PYSEC-2026-1942": {
+      "id": "PYSEC-2026-1942",
+      "aliases": [
+        "CVE-2025-62727",
+        "GHSA-7f5h-v6xp-fcq8"
+      ],
+      "summary": "Starlette vulnerable to O(n^2) DoS via Range header merging in ``starlette.responses.FileResponse``",
+      "published": "2026-07-07T16:03:08.430192Z",
+      "modified": "2026-07-07T17:47:58.859983831Z"
+    },
+    "PYSEC-2026-2280": {
+      "id": "PYSEC-2026-2280",
+      "aliases": [
+        "CVE-2026-48817",
+        "GHSA-x746-7m8f-x49c"
+      ],
+      "published": "2026-06-17T20:17:22.427Z",
+      "modified": "2026-07-13T07:15:42.498495396Z"
+    },
+    "PYSEC-2026-2281": {
+      "id": "PYSEC-2026-2281",
+      "aliases": [
+        "CVE-2026-48818",
+        "GHSA-wqp7-x3pw-xc5r"
+      ],
+      "published": "2026-06-17T19:18:09.807Z",
+      "modified": "2026-07-13T07:15:42.493904758Z"
+    },
+    "PYSEC-2026-248": {
+      "id": "PYSEC-2026-248",
+      "aliases": [
+        "CVE-2026-54282",
+        "GHSA-jp82-jpqv-5vv3"
+      ],
+      "published": "2026-06-22T18:16:46.807Z",
+      "modified": "2026-06-27T11:15:06.799060438Z"
+    },
+    "PYSEC-2026-249": {
+      "id": "PYSEC-2026-249",
+      "aliases": [
+        "CVE-2026-54283",
+        "GHSA-82w8-qh3p-5jfq"
+      ],
+      "published": "2026-06-22T18:16:46.943Z",
+      "modified": "2026-06-27T11:15:06.800792374Z"
+    }
+  }
+}
