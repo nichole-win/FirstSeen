@@ -20,7 +20,8 @@ There are no dates. Work on goals whenever you like, as many or as few at a time
 ---
 
 ## M0 · Spikes: prove the risky parts (details in docs/SPIKES.md)
-- [ ] **G-0.1a** `[must]` Restructure the scaffold to match SPEC §2.6 (manifest, folders, deps, TS + vitest), add a temporary webtrigger, install into Jira. *Done:* `forge deploy` works and the webtrigger returns `{ok:true}` via curl.
+- [x] **G-0.1a** `[must]` Restructure the scaffold to match SPEC §2.6 (manifest, folders, deps, TS + vitest), add a temporary webtrigger, install into Jira. *Done:* `forge deploy` works and the webtrigger returns `{ok:true}` via curl.
+  - *Note:* rovo template removed, `compatibility` (Jira required, Confluence optional) added, deployed to dev + installed in Jira; curl → `{"ok":true}` 200. Gotcha: Forge's ts-loader uses our tsconfig, so `noEmit` must not be set there (only in `npm run typecheck`). Deploy says the app is not Runs-on-Atlassian eligible: check `forge eligibility` later.
 - [ ] **G-0.1b** `[must]` Install into Confluence too (multi-product `compatibility`), create the test project and space. *Done:* app listed in both products; test project + space exist. *needs 0.1a*
 - [ ] **G-0.2** `[must]` S1a: find a CVE ID in the Jira summary, description and comment via search. Measure index lag. *needs 0.1*
 - [ ] **G-0.3** `[must]` S1b: find a CVE ID in a Confluence page via CQL. Decide the search strategy. *needs 0.1*

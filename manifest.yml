@@ -1,41 +1,36 @@
+# FirstSeen: Forge manifest.
+#
+# The app id below was registered when the scaffold was created. Never change it
+# and never run `forge register` again: it ties this code to the existing app.
+#
+# Modules are added goal by goal (see docs/GOALS.md). Right now there is only a
+# temporary spike webtrigger, which must be removed before submission (G-6.1).
 modules:
-  rovo:agent:
-    - key: app-hello-world-agent
-      name: app
-      description: An agent for testing Forge agent functionality
-      prompt: >
-        You are a simple agent that helps Forge developers build their first
-        Rovo agent.
-
-        You can create Forge logs by using the hello-world-logger action.
-
-        If the user hasn't provided a message when they ask you to create a log
-        ask them to provide one.
-      conversationStarters:
-        - Log a message to Forge logs
-      actions:
-        - hello-world-logger
-  action:
-    - key: hello-world-logger
-      name: Log a message
-      function: messageLogger
-      actionVerb: GET
-      description: >
-        When a user asks to log a message, this action logs the message to the
-        Forge logs.
-      inputs:
-        message:
-          title: Message
-          type: string
-          required: true
-          description: |
-            "The message that the user has requested be logged to Forge logs"
+  webtrigger:
+    # SPIKE ONLY (CLAUDE.md rule 10). Called with curl to run spike code.
+    # URLs are unauthenticated: any spike that returns site data must check a
+    # shared secret before answering.
+    - key: spike-webtrigger
+      function: spike-webtrigger-fn
+      urlFormat: v2
+      response:
+        type: dynamic
   function:
-    - key: messageLogger
-      handler: index.messageLogger
+    # Handler paths are relative to src/: "spikes/webtrigger.handler" is the
+    # exported `handler` function in src/spikes/webtrigger.ts.
+    - key: spike-webtrigger-fn
+      handler: spikes/webtrigger.handler
 app:
   runtime:
     name: nodejs24.x
-    memoryMB: 256
+    # 512 MB (the Forge default) leaves room to parse the CISA KEV feed.
+    memoryMB: 512
     architecture: arm64
+  # The app runs in Jira (required, installed first) and optionally Confluence.
+  # https://developer.atlassian.com/platform/forge/build-an-app-compatible-with-confluence-and-jira/
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
   id: ari:cloud:ecosystem::app/de5d8d5a-5c7d-430f-9fd1-f22b3a107486
