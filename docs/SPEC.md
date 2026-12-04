@@ -76,7 +76,11 @@ No legal advice, no ERP integration, no automatic submission to ENISA, no genera
 | `rovo:agent` + `action` | "When did we first know about CVE-X?", "Explain the gap", "Draft the early warning" |
 | `webtrigger` | **Spikes and dev only.** Remove before submission. |
 
-The app is installed into **both Jira and Confluence** on the same site. Cross-product calls are checked in spike S2.
+The app is installed into **both Jira and Confluence** on the same site via `app.compatibility` (Jira `required: true`, Confluence `required: false`; install Jira first, then `forge install --product confluence`). See https://developer.atlassian.com/platform/forge/build-an-app-compatible-with-confluence-and-jira/. Cross-product calls are checked in spike S2 (G-0.5b).
+
+**Storage is per product.** Data stored by the Confluence installation is not readable from the Jira installation. So all evidence lives in the **Jira** installation's storage, and Confluence content is read *from the Jira side* (backfill + a scheduled CQL poll), not via a Confluence trigger writing its own store.
+
+**Verified module notes (Dec 2026 docs):** `consumer` uses the `function:` form (the `resolver:` form is deprecated); `trigger` delivery can take up to 3 minutes; `jira:issuePanel` needs an `icon`; `webtrigger` URLs are unauthenticated, so any spike returning data must check a secret.
 
 ### 2.4 Data model (Forge storage; custom entities if querying by index is needed, otherwise KVS)
 ```ts
@@ -176,6 +180,9 @@ The plan has no dates. It is a backlog of goals of about 1 hour each in **`docs/
 | External APIs down or slow | Bundled snapshots + badge; refresh runs asynchronously |
 | Jira/Confluence search tokenises "CVE-2024-1234" badly | S1 decides: JQL/CQL phrase search, or "CVE" search + local regex, or our own index built from triggers |
 | Forge timeouts on large scans | Queue consumers, small batches, cursor |
+| Global page leaks restricted content (scans run `asApp`) | Show evidence only if the viewer can open the source, or restrict the page to an admin group (G-3.10) |
+| Clock precision overstated (KEV `dateAdded` is a date, no time; it is public, not org-held, evidence) | Show day precision ("on or before") and label KEV/EUVD as public exploitation signals |
+| Live demo slower than 1 min (events can take up to 3 min; at-least-once delivery) | Idempotent upserts; "Scan now" fallback; cut in the video |
 | Cross-product (Jira app reading Confluence) not permitted | S2 checks; fallback is a Confluence module that does its own scan |
 | Scope creep | Only goals in GOALS.md get built; new ideas are added there as `[nice]` first |
 

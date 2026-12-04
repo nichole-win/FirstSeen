@@ -10,7 +10,7 @@ There are no dates. Work on goals whenever you like, as many or as few at a time
 
 **Only two things depend on the calendar**
 1. **Deadline:** 22 Dec 2026, 21:00 Berlin (12:00 PT). Aim to finish M6 (shipping) by the 21st.
-2. **Demo history needs real days to pass.** Do the 10-minute chore **C1** on as many different days as you can, starting as soon as G-0.1 is done. Working harder can't speed this up, so start it early.
+2. **Demo history needs real days to pass.** Do the 10-minute chore **C1** on as many different days as you can, starting as soon as G-0.9b is done (G-0.9a/b can run right after G-0.1b, before the other spikes). Working harder can't speed this up, so start it early.
 
 ---
 
@@ -20,17 +20,20 @@ There are no dates. Work on goals whenever you like, as many or as few at a time
 ---
 
 ## M0 · Spikes: prove the risky parts (details in docs/SPIKES.md)
-- [ ] **G-0.1** `[must]` Restructure the scaffold to match SPEC §2.6. Add a temporary webtrigger and test project/space. *Done:* `forge deploy` works and the webtrigger returns `{ok:true}` via curl.
+- [ ] **G-0.1a** `[must]` Restructure the scaffold to match SPEC §2.6 (manifest, folders, deps, TS + vitest), add a temporary webtrigger, install into Jira. *Done:* `forge deploy` works and the webtrigger returns `{ok:true}` via curl.
+- [ ] **G-0.1b** `[must]` Install into Confluence too (multi-product `compatibility`), create the test project and space. *Done:* app listed in both products; test project + space exist. *needs 0.1a*
 - [ ] **G-0.2** `[must]` S1a: find a CVE ID in the Jira summary, description and comment via search. Measure index lag. *needs 0.1*
 - [ ] **G-0.3** `[must]` S1b: find a CVE ID in a Confluence page via CQL. Decide the search strategy. *needs 0.1*
 - [ ] **G-0.4** `[must]` S2a: list a page's versions and fetch the body of an old version. *needs 0.1*
-- [ ] **G-0.5** `[must]` S2b: run firstVersion against a real 8-version page and get v4. Check cross-product Jira→Confluence access. *needs 0.4*
+- [ ] **G-0.5a** `[must]` S2b: run firstVersion against a real 8-version page and get v4. *needs 0.4*
+- [ ] **G-0.5b** `[must]` S2c: from a Jira-context function, call `requestConfluence`; confirm storage is per product (Confluence-install data not readable from Jira). **Blocker for the Confluence design.** *needs 0.1b*
 - [ ] **G-0.6** `[must]` S3a: call OSV querybatch and vulns from deployed Forge. *needs 0.1*
 - [ ] **G-0.7** `[must]` S3b: download and parse the CISA KEV feed inside Forge limits. Save a trimmed snapshot. *needs 0.1*
 - [ ] **G-0.8** `[nice]` S3c: call the EUVD API and save a snapshot. Collect the ENISA SRP form field names. *needs 0.1*
-- [ ] **G-0.9** `[must]` Choose demo CVE-X (in KEV + matched by OSV via purl). Write `scripts/seed/story.json` and the seed script, so C1 can start. *needs 0.6, 0.7*
+- [ ] **G-0.9a** `[must]` Choose demo CVE-X (in KEV + matched by OSV via purl; a provisional pick from the KEV/OSV websites is fine so seeding can start early) and write `scripts/seed/story.json`. *needs 0.1b*
+- [ ] **G-0.9b** `[must]` Seed script (`npm run seed:day`, REST + API tokens for **two** accounts so edits have different actors, idempotent steps) + first run, so C1 can start. *needs 0.9a*
 - [ ] **G-0.10** `[must]` S4a: Jira comment trigger → record in storage in < 60s. *needs 0.1*
-- [ ] **G-0.11** `[nice]` S4b: queue consumer + Confluence page-updated trigger. *needs 0.10*
+- [ ] **G-0.11** `[nice]` S4b: queue consumer + Confluence change detection. Because storage is per product, prefer a Jira-side `fiveMinute` scheduled CQL poll (`lastmodified`) over a Confluence trigger. *needs 0.10, 0.5b*
 - [ ] **G-0.12** `[nice]` S5: test whether a CSV import keeps backdated Created dates (manual; Claude writes the CSV).
 - [ ] **G-0.13** `[must]` Fold the spike results into SPEC.md, finalise scopes, and adjust the goals below if the design changed.
 
@@ -44,8 +47,10 @@ There are no dates. Work on goals whenever you like, as many or as few at a time
 
 ## M2 · Data in (adapters, storage, scanning)
 - [ ] **G-2.1** `[must]` Store layer: Evidence / Case / Product with stable ids + upsert. *needs 0.13*
-- [ ] **G-2.2** `[must]` Jira adapter: search + issue text + comments + description changelog → normalised mentions. *needs 2.1, 1.1*
-- [ ] **G-2.3** `[must]` Confluence adapter: search + versions + firstVersion → dated mentions. *needs 2.1, 1.4*
+- [ ] **G-2.2a** `[must]` Jira adapter: search + issue text (ADF) → normalised mentions. *needs 2.1, 1.1*
+- [ ] **G-2.2b** `[must]` Jira adapter: comments + description changelog → normalised mentions. *needs 2.2a*
+- [ ] **G-2.3a** `[must]` Confluence adapter: CQL search + version list. *needs 2.1*
+- [ ] **G-2.3b** `[must]` Confluence adapter: firstVersion wiring + `contains` cache → dated mentions. *needs 2.3a, 1.4*
 - [ ] **G-2.4** `[must]` Feeds adapter: OSV/KEV(/EUVD) with snapshot fallback + `source: live|snapshot`. *needs 1.5*
 - [ ] **G-2.5** `[must]` Backfill queue job: batched and resumable with a cursor. *Done:* one call scans the demo site and stores evidence. *needs 2.2–2.4*
 - [ ] **G-2.6** `[must]` Product setup: map product → Jira projects + SBOM location (stored config). *needs 2.1*
@@ -57,8 +62,10 @@ There are no dates. Work on goals whenever you like, as many or as few at a time
 - [ ] **G-3.3** `[must]` Evidence timeline: dots by rung, each linking to the exact Jira item or Confluence version. *needs 3.1*
 - [ ] **G-3.4** `[must]` Assess: accept/reject evidence with a reason; clocks recompute. *needs 3.2, 3.3*
 - [ ] **G-3.5** `[must]` "Confirm awareness" (starts the started clock) + "Scan now" button + scan progress. *needs 3.2*
-- [ ] **G-3.6** `[must]` Packet view with copy buttons + evidence appendix download. *needs 1.6, 3.2*
-- [ ] **G-3.7** `[must]` Empty, loading and error states + snapshot badge + legal disclaimer.
+- [ ] **G-3.6a** `[must]` Packet view: ordered fields with copy buttons. *needs 1.6, 3.2*
+- [ ] **G-3.6b** `[must]` Evidence appendix: Markdown view + download. *needs 3.6a*
+- [ ] **G-3.7** `[must]` Empty, loading and error states + snapshot badge + legal disclaimer + day-precision labels ("on or before") for date-only evidence such as KEV.
+- [ ] **G-3.10** `[must]` Viewer permission filter: evidence read via `asApp` is only shown if the viewing user can open the source (or the page is limited to an admin group). *needs 3.3*
 - [ ] **G-3.8** `[nice]` Visual polish pass (frontend-design): make the gap banner the hero.
 - [ ] **G-3.9** `[nice]` Timeline "replay" animation for the video.
 
@@ -73,8 +80,11 @@ There are no dates. Work on goals whenever you like, as many or as few at a time
 
 ## M6 · Ship (leave enough time for this)
 - [ ] **G-6.1** `[must]` Hardening: `forge lint` clean, no errors in `forge logs` during a full demo run, scopes minimal, spike code removed.
-- [ ] **G-6.2** `[must]` Deploy to production + install on a **clean** site + run through it as a judge would.
+- [ ] **G-6.2a** `[must]` Deploy to production + install on a **clean** site (Jira + Confluence).
+- [ ] **G-6.2b** `[must]` Run through it as a judge would; fix blockers.
 - [ ] **G-6.3** `[must]` README (setup, architecture diagram, legal stance) + make the repo public / share it.
 - [ ] **G-6.4** `[must]` Final demo data check + video script in `docs/DEMO.md`.
-- [ ] **G-6.5** `[must]` Record + edit the video (< 5 min) and upload it.
-- [ ] **G-6.6** `[must]` Devpost write-up, screenshots, app ID, install link, category → **submit**.
+- [ ] **G-6.5a** `[must]` Record the video takes (< 5 min).
+- [ ] **G-6.5b** `[must]` Edit + upload the video.
+- [ ] **G-6.6a** `[must]` Devpost write-up + screenshots.
+- [ ] **G-6.6b** `[must]` App ID, install link, category → **submit**.

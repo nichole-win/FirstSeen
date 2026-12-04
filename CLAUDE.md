@@ -7,6 +7,10 @@ A Forge app for Jira and Confluence. It rebuilds when an organisation first had 
 
 Deadline: 22 Dec 2026, 21:00 Berlin. No other dates: the developer works goal by goal, whenever they choose. Solo developer. Pick the simplest thing that works and demos well.
 
+## Decisions that override AGENTS.md (made by the developer, Dec 2026)
+- **UI is Custom UI** (React in `static/ui/`), not UI Kit. AGENTS.md's "UI Kit only" and "no custom-ui" rules do not apply to this app.
+- **Language is TypeScript** (Forge compiles it natively), not vanilla JS. Keep AGENTS.md's verbose-commentary rule.
+
 ## Hard rules
 1. **Never invent Forge APIs, module keys, scopes, event names or REST endpoints.** Check the current docs on developer.atlassian.com or the `forge` CLI. If you can't check, say so and stop.
 2. `src/core/**` is pure TypeScript: no `@forge/*` imports and no network calls. Inject anything it needs. Write tests first (vitest) using fixtures in `test/fixtures/`.
