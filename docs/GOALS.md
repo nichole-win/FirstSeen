@@ -28,7 +28,8 @@ There are no dates. Work on goals whenever you like, as many or as few at a time
 - [ ] **G-0.4** `[must]` S2a: list a page's versions and fetch the body of an old version. *needs 0.1*
 - [ ] **G-0.5a** `[must]` S2b: run firstVersion against a real 8-version page and get v4. *needs 0.4*
 - [ ] **G-0.5b** `[must]` S2c: from a Jira-context function, call `requestConfluence`; confirm storage is per product (Confluence-install data not readable from Jira). **Blocker for the Confluence design.** *needs 0.1b*
-- [ ] **G-0.6** `[must]` S3a: call OSV querybatch and vulns from deployed Forge. *needs 0.1*
+- [x] **G-0.6** `[must]` S3a: call OSV querybatch and vulns from deployed Forge. *needs 0.1*
+  - *Note:* PASS from deployed Forge (querybatch 1.3 s, vulns 180 ms). querybatch returns no CVE ids, so resolve aliases. Spikes now need the `x-spike-secret` header.
 - [ ] **G-0.7** `[must]` S3b: download and parse the CISA KEV feed inside Forge limits. Save a trimmed snapshot. *needs 0.1*
 - [ ] **G-0.8** `[nice]` S3c: call the EUVD API and save a snapshot. Collect the ENISA SRP form field names. *needs 0.1*
 - [ ] **G-0.9a** `[must]` Choose demo CVE-X (in KEV + matched by OSV via purl; a provisional pick from the KEV/OSV websites is fine so seeding can start early) and write `scripts/seed/story.json`. *needs 0.1b*

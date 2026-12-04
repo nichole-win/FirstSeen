@@ -1,13 +1,32 @@
-// Smoke test: proves the TypeScript + vitest toolchain works and that the
-// spike web trigger answers { ok: true } in the shape Forge expects.
+// Tests the spike web trigger's routing and its secret check. The spikes that
+// need the network are not run here.
 import { describe, expect, it } from 'vitest';
+import type { WebTriggerRequest } from '@forge/api';
+import { isAuthorised } from '../../src/spikes/auth';
 import { handler } from '../../src/spikes/webtrigger';
 
+const request = (query: Record<string, string[]> = {}, headers: Record<string, string[]> = {}) =>
+  ({ method: 'GET', body: '', path: '', headers, queryParameters: query }) as WebTriggerRequest;
+
 describe('spike webtrigger', () => {
-  it('returns 200 with a JSON { ok: true } body', async () => {
-    const res = await handler({});
+  it('answers ping with { ok: true }', async () => {
+    const res = await handler(request());
     expect(res.statusCode).toBe(200);
-    expect(res.headers['Content-Type']).toEqual(['application/json']);
-    expect(JSON.parse(res.body)).toEqual({ ok: true });
+    expect(JSON.parse(res.body!)).toEqual({ ok: true });
+  });
+
+  it('refuses other spikes without the secret', async () => {
+    const res = await handler(request({ spike: ['osv'] }));
+    expect(res.statusCode).toBe(401);
+  });
+
+  it('never authorises when no secret is configured', () => {
+    expect(isAuthorised(request({}, { 'x-spike-secret': [''] }), undefined)).toBe(false);
+    expect(isAuthorised(request({}, { 'x-spike-secret': [''] }), '')).toBe(false);
+  });
+
+  it('accepts the right secret whatever the header capitalisation', () => {
+    expect(isAuthorised(request({}, { 'X-Spike-Secret': ['abc'] }), 'abc')).toBe(true);
+    expect(isAuthorised(request({}, { 'x-spike-secret': ['abd'] }), 'abc')).toBe(false);
   });
 });

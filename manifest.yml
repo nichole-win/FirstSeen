@@ -20,6 +20,14 @@ modules:
     # exported `handler` function in src/spikes/webtrigger.ts.
     - key: spike-webtrigger-fn
       handler: spikes/webtrigger.handler
+permissions:
+  external:
+    fetch:
+      # Server-side calls to public vulnerability feeds only. No site data is
+      # sent beyond package identifiers (purls) to OSV.
+      backend:
+        - address: "api.osv.dev"
+        - address: "www.cisa.gov"
 app:
   runtime:
     name: nodejs24.x
