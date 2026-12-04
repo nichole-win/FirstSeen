@@ -146,7 +146,7 @@ docs/          # SPEC.md, SPIKES.md, spike-results.md, DEMO.md
 
 ## 3. The demo story (it determines what we build)
 
-A fictional manufacturer, **"Northvolt Thermal"**, makes the **"Heatwise TH-200"** smart thermostat with a companion cloud backend. *(Any fictional name works, as long as it doesn't resemble a real company.)*
+A fictional manufacturer, **"Brindlewarm Thermal"**, makes the **"Heatwise TH-200"** smart thermostat with a companion cloud backend. *(Any fictional name works, as long as it doesn't resemble a real company.)*
 
 1. **Day A:** an engineer edits the Confluence page "Weekly security notes" and adds a line mentioning CVE-X. → `MENTIONED`
 2. **Day B:** a Jira comment says "is this our version of <component>?", and the SBOM page lists that component. → `AFFECTS_PRODUCT`
@@ -157,7 +157,7 @@ A fictional manufacturer, **"Northvolt Thermal"**, makes the **"Heatwise TH-200"
 
 **The "everything is timestamped now" problem.** We start seeding real history as soon as goal G-0.9 is done, and add to it on as many separate days as possible (chore C1 in GOALS.md), so the timestamps span about two weeks. We also test whether Jira's CSV import keeps backdated `Created` values (spike S5, done by hand). We never fake timestamps inside the app.
 
-**Choosing CVE-X:** it must be in KEV **and** resolvable by OSV through a purl in our SBOM. Log4Shell (Maven `log4j-core`) is the safe fallback but feels clichéd. Spike S3 looks for a fresher option.
+**CVE-X (chosen, G-0.9a):** CVE-2026-48710 (Starlette Host header validation; KEV dateAdded 2026-09-02), matched by OSV via `pkg:pypi/starlette@0.40.0` in the companion backend's SBOM. Alternatives are listed in `scripts/seed/story.json`; Log4Shell is the last-resort fallback.
 
 ---
 

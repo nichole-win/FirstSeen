@@ -1,0 +1,262 @@
+{
+  "cve": "CVE-2026-48710",
+  "product": "Heatwise TH-200",
+  "company": "Brindlewarm Thermal",
+  "alternatives": [
+    {
+      "cve": "CVE-2026-42208",
+      "why": "LiteLLM, KEV 2026-05-08; less natural for a thermostat backend"
+    },
+    {
+      "cve": "CVE-2025-55182",
+      "why": "React Server Components, KEV 2025-12-05, ransomware use known; very well known"
+    },
+    {
+      "cve": "CVE-2021-44228",
+      "why": "Log4Shell fallback"
+    }
+  ],
+  "sbomPurls": [
+    "pkg:pypi/paho-mqtt@2.1.0",
+    "pkg:pypi/pydantic@2.10.4",
+    "pkg:pypi/requests@2.32.3",
+    "pkg:pypi/starlette@0.40.0",
+    "pkg:pypi/uvicorn@0.34.0"
+  ],
+  "days": [
+    {
+      "day": 1,
+      "title": "Set up the product workspace",
+      "steps": [
+        {
+          "id": "sbom-create",
+          "actor": "engineer",
+          "do": "createPage",
+          "page": "sbom",
+          "title": "Heatwise TH-200 SBOM",
+          "body": [
+            {
+              "p": "CycloneDX bill of materials for the TH-200 (device firmware tooling)."
+            },
+            {
+              "code": "{\n  \"bomFormat\": \"CycloneDX\",\n  \"specVersion\": \"1.6\",\n  \"version\": 1,\n  \"metadata\": {\n    \"component\": {\n      \"type\": \"device\",\n      \"name\": \"Heatwise TH-200\",\n      \"version\": \"2.4.0\"\n    }\n  },\n  \"components\": [\n    {\n      \"type\": \"library\",\n      \"name\": \"paho-mqtt\",\n      \"version\": \"2.1.0\",\n      \"purl\": \"pkg:pypi/paho-mqtt@2.1.0\"\n    },\n    {\n      \"type\": \"library\",\n      \"name\": \"pydantic\",\n      \"version\": \"2.10.4\",\n      \"purl\": \"pkg:pypi/pydantic@2.10.4\"\n    },\n    {\n      \"type\": \"library\",\n      \"name\": \"requests\",\n      \"version\": \"2.32.3\",\n      \"purl\": \"pkg:pypi/requests@2.32.3\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "id": "notes-create",
+          "actor": "engineer",
+          "do": "createPage",
+          "page": "notes",
+          "title": "Weekly security notes",
+          "body": [
+            {
+              "p": "Running notes from the Heatwise TH-200 security sync."
+            },
+            {
+              "p": "Rotated the staging MQTT broker certificate."
+            }
+          ]
+        },
+        {
+          "id": "mqtt-issue",
+          "actor": "manager",
+          "do": "createIssue",
+          "issue": "mqtt",
+          "summary": "TH-200: renew MQTT broker certificates before expiry",
+          "text": "The staging and production brokers need new certificates."
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "title": "Routine work",
+      "steps": [
+        {
+          "id": "notes-2",
+          "actor": "engineer",
+          "do": "updatePage",
+          "page": "notes",
+          "title": "Weekly security notes",
+          "body": [
+            {
+              "p": "Running notes from the Heatwise TH-200 security sync."
+            },
+            {
+              "p": "Rotated the staging MQTT broker certificate."
+            },
+            {
+              "p": "Reviewed the firmware signing checklist. No open actions."
+            }
+          ]
+        },
+        {
+          "id": "mqtt-c1",
+          "actor": "engineer",
+          "do": "comment",
+          "issue": "mqtt",
+          "text": "Staging is done. Production is scheduled."
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "title": "Day A: first mention of the CVE",
+      "steps": [
+        {
+          "id": "notes-3",
+          "actor": "engineer",
+          "do": "updatePage",
+          "page": "notes",
+          "title": "Weekly security notes",
+          "body": [
+            {
+              "p": "Running notes from the Heatwise TH-200 security sync."
+            },
+            {
+              "p": "Rotated the staging MQTT broker certificate."
+            },
+            {
+              "p": "Reviewed the firmware signing checklist. No open actions."
+            },
+            {
+              "p": "Saw CVE-2026-48710 mentioned in a mailing list. Something about Host header handling in a Python web framework. Need to check whether it matters to us."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "day": 4,
+      "title": "Day B: the component is linked to the product",
+      "steps": [
+        {
+          "id": "sbom-backend",
+          "actor": "engineer",
+          "do": "updatePage",
+          "page": "sbom",
+          "title": "Heatwise TH-200 SBOM",
+          "body": [
+            {
+              "p": "CycloneDX bill of materials for the TH-200, now including the companion cloud backend."
+            },
+            {
+              "code": "{\n  \"bomFormat\": \"CycloneDX\",\n  \"specVersion\": \"1.6\",\n  \"version\": 1,\n  \"metadata\": {\n    \"component\": {\n      \"type\": \"device\",\n      \"name\": \"Heatwise TH-200\",\n      \"version\": \"2.4.0\"\n    }\n  },\n  \"components\": [\n    {\n      \"type\": \"library\",\n      \"name\": \"paho-mqtt\",\n      \"version\": \"2.1.0\",\n      \"purl\": \"pkg:pypi/paho-mqtt@2.1.0\"\n    },\n    {\n      \"type\": \"library\",\n      \"name\": \"pydantic\",\n      \"version\": \"2.10.4\",\n      \"purl\": \"pkg:pypi/pydantic@2.10.4\"\n    },\n    {\n      \"type\": \"library\",\n      \"name\": \"requests\",\n      \"version\": \"2.32.3\",\n      \"purl\": \"pkg:pypi/requests@2.32.3\"\n    },\n    {\n      \"type\": \"library\",\n      \"name\": \"starlette\",\n      \"version\": \"0.40.0\",\n      \"purl\": \"pkg:pypi/starlette@0.40.0\"\n    },\n    {\n      \"type\": \"library\",\n      \"name\": \"uvicorn\",\n      \"version\": \"0.34.0\",\n      \"purl\": \"pkg:pypi/uvicorn@0.34.0\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "id": "api-issue",
+          "actor": "manager",
+          "do": "createIssue",
+          "issue": "api",
+          "summary": "Companion backend: review web framework versions",
+          "text": "Check the versions pinned in the TH-200 cloud backend."
+        },
+        {
+          "id": "api-c1",
+          "actor": "engineer",
+          "do": "comment",
+          "issue": "api",
+          "text": "Is this our version of starlette? CVE-2026-48710 affects releases before 1.0.1 and the SBOM page lists 0.40.0."
+        }
+      ]
+    },
+    {
+      "day": 5,
+      "title": "Quiet follow-up",
+      "steps": [
+        {
+          "id": "notes-5",
+          "actor": "engineer",
+          "do": "updatePage",
+          "page": "notes",
+          "title": "Weekly security notes",
+          "body": [
+            {
+              "p": "Running notes from the Heatwise TH-200 security sync."
+            },
+            {
+              "p": "Rotated the staging MQTT broker certificate."
+            },
+            {
+              "p": "Reviewed the firmware signing checklist. No open actions."
+            },
+            {
+              "p": "Saw CVE-2026-48710 mentioned in a mailing list. Something about Host header handling in a Python web framework. Need to check whether it matters to us."
+            },
+            {
+              "p": "Penetration test slot for the companion backend moved to next sprint."
+            }
+          ]
+        },
+        {
+          "id": "api-c2",
+          "actor": "manager",
+          "do": "comment",
+          "issue": "api",
+          "text": "Please look when the release is out of the way."
+        }
+      ]
+    },
+    {
+      "day": 6,
+      "title": "Upgrade is discussed",
+      "steps": [
+        {
+          "id": "api-desc",
+          "actor": "engineer",
+          "do": "updateDescription",
+          "issue": "api",
+          "text": "Check the versions pinned in the TH-200 cloud backend. Candidate: upgrade starlette from 0.40.0 to 1.0.1 or later because of CVE-2026-48710."
+        }
+      ]
+    },
+    {
+      "day": 7,
+      "title": "Exploitation wording appears internally",
+      "steps": [
+        {
+          "id": "notes-7",
+          "actor": "engineer",
+          "do": "updatePage",
+          "page": "notes",
+          "title": "Weekly security notes",
+          "body": [
+            {
+              "p": "Running notes from the Heatwise TH-200 security sync."
+            },
+            {
+              "p": "Rotated the staging MQTT broker certificate."
+            },
+            {
+              "p": "Reviewed the firmware signing checklist. No open actions."
+            },
+            {
+              "p": "Saw CVE-2026-48710 mentioned in a mailing list. Something about Host header handling in a Python web framework. Need to check whether it matters to us."
+            },
+            {
+              "p": "Penetration test slot for the companion backend moved to next sprint."
+            },
+            {
+              "p": "A partner reports that CVE-2026-48710 is being actively exploited in the wild against similar API gateways."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "day": 8,
+      "title": "Escalation",
+      "steps": [
+        {
+          "id": "api-c3",
+          "actor": "manager",
+          "do": "comment",
+          "issue": "api",
+          "text": "Escalating this. We should decide whether a CRA case is needed."
+        }
+      ]
+    }
+  ]
+}
