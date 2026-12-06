@@ -43,7 +43,8 @@ There are no dates. Work on goals whenever you like, as many or as few at a time
 - [ ] **G-0.13** `[must]` Fold the spike results into SPEC.md, finalise scopes, and adjust the goals below if the design changed.
 
 ## M1 · Core logic (pure TS, tests first; no Forge needed)
-- [ ] **G-1.1** `[must]` `cve.ts`: extract IDs + excerpts from plain text, ADF and storage format. *Done:* tests green.
+- [x] **G-1.1** `[must]` `cve.ts`: extract IDs + excerpts from plain text, ADF and storage format. *Done:* tests green.
+  - *Note:* `src/core/cve.ts`, 24 tests. Uses lookarounds instead of `\b` (so `report_CVE-2024-3094.pdf` matches while `CVE-2024-30940` is not read as `-3094`), accepts look-alike hyphens, and offsets refer to the extracted plain text. Link URLs in ADF cards are searched; `href` attributes in Confluence markup are not.
 - [ ] **G-1.2** `[must]` `ladder.ts`: evidence kinds + exploitation-wording rules. *Done:* tests green.
 - [ ] **G-1.3** `[must]` `clocks.ts`: arguable vs started clock, gap, +24h/+72h/final deadlines, rejected evidence excluded. *Done:* tests incl. edge cases.
 - [ ] **G-1.4** `[must]` `firstVersion.ts`: linear + bisect + verify, with injected fetchers. *Done:* tests incl. the "removed then re-added" case.
