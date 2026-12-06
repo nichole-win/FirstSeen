@@ -15,6 +15,7 @@
  * this file refuses anything that is not a UTC ISO string and never reads the clock.
  */
 import { extractIds, type Mention } from './cve';
+import { isUtcIso, parseUtcIso } from './time';
 import type { Evidence, EvidenceKind, EvidenceRef, Precision, Source } from './types';
 
 // ---------------------------------------------------------------------------
@@ -105,15 +106,6 @@ function hash53(text: string): number {
   h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
   h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
   return 4294967296 * (2097151 & h2) + (h1 >>> 0);
-}
-
-/** `2026-12-08T09:30:00Z` or with fractional seconds. Offsets like +0100 are NOT accepted. */
-const UTC_ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/;
-
-function assertUtcIso(value: string): void {
-  if (!UTC_ISO.test(value) || Number.isNaN(Date.parse(value))) {
-    throw new Error(`observedAt must be a UTC ISO string ending in Z, got "${value}"`);
-  }
 }
 
 // ---------------------------------------------------------------------------
@@ -291,7 +283,7 @@ export function evidenceFromText(
   src: TextSource,
   resolveAlias?: (euvdId: string) => string | undefined,
 ): { evidence: Evidence[]; unresolved: string[] } {
-  assertUtcIso(src.observedAt);
+  parseUtcIso(src.observedAt, 'observedAt');
   const mentions = extractIds(text);
   const unresolved: string[] = [];
 
@@ -374,7 +366,7 @@ export function exploitedFromFeed(entry: FeedEntry): Evidence {
     if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== entry.date) {
       throw new Error(`invalid feed date "${entry.date}"`);
     }
-  } else if (UTC_ISO.test(entry.date) && !Number.isNaN(Date.parse(entry.date))) {
+  } else if (isUtcIso(entry.date)) {
     observedAt = entry.date;
     precision = 'instant';
   } else {
