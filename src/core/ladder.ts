@@ -77,9 +77,34 @@ export function evidenceId(parts: {
   const refParts = [ref.issueKey, ref.commentId, ref.changeId, ref.pageId, ref.version]
     .filter((p) => p !== undefined && p !== '')
     .map(String);
-  return [parts.productKey, parts.source, ...refParts, parts.cveId, parts.kind]
+  const id = [parts.productKey, parts.source, ...refParts, parts.cveId, parts.kind]
     .map((p) => p.replace(unsafeKeyChars, '_'))
     .join(':');
+  if (id.length <= MAX_EVIDENCE_ID_LENGTH) return id;
+  // Too long for a tidy key: keep a readable start and add a hash of the WHOLE id so
+  // two long ids that share a start still get different keys.
+  const hash = hash53(id).toString(16).padStart(14, '0');
+  return `${id.slice(0, MAX_EVIDENCE_ID_LENGTH - hash.length - 1)}:${hash}`;
+}
+
+/**
+ * Longest evidence id we produce. Forge storage keys may be 500 characters; the store
+ * adds its own prefix (for example `evidence:<cve id>:`), so ids stay well below that.
+ */
+export const MAX_EVIDENCE_ID_LENGTH = 200;
+
+/** A small, fast, deterministic 53-bit string hash (cyrb53). Not for security, only for keys. */
+function hash53(text: string): number {
+  let h1 = 0xdeadbeef;
+  let h2 = 0x41c6ce57;
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    h1 = Math.imul(h1 ^ code, 2654435761);
+    h2 = Math.imul(h2 ^ code, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return 4294967296 * (2097151 & h2) + (h1 >>> 0);
 }
 
 /** `2026-12-08T09:30:00Z` or with fractional seconds. Offsets like +0100 are NOT accepted. */

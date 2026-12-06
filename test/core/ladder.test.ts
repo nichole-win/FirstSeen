@@ -6,6 +6,7 @@ import {
   evidenceFromText,
   evidenceId,
   exploitedFromFeed,
+  MAX_EVIDENCE_ID_LENGTH,
   findExploitationSignals,
   ladderStatus,
   rungRank,
@@ -137,6 +138,29 @@ describe('evidenceId', () => {
       evidenceId({ ...base, source: 'confluence-version', ref: { url: 'u', pageId: '9', version: 5 } }),
     ]);
     expect(ids.size).toBe(8);
+  });
+
+  it('stays within the length limit and stays unique when the parts are very long', () => {
+    const long = 'k'.repeat(400);
+    const a = evidenceId({ ...base, ref: { url: 'u', issueKey: `${long}1` } });
+    const b = evidenceId({ ...base, ref: { url: 'u', issueKey: `${long}2` } });
+    for (const id of [a, b]) {
+      expect(id.length).toBeLessThanOrEqual(MAX_EVIDENCE_ID_LENGTH);
+      expect(id).toMatch(/^[a-zA-Z0-9:._#-]+$/);
+    }
+    expect(a).not.toBe(b); // they only differ after the cut, so the hash must tell them apart
+    expect(a).toBe(evidenceId({ ...base, ref: { url: 'u', issueKey: `${long}1` } })); // still stable
+    expect(a.startsWith('th-200:jira-comment:kkk')).toBe(true); // still readable
+  });
+
+  it('leaves short ids untouched and accepts ids exactly at the limit', () => {
+    expect(evidenceId(base).length).toBeLessThan(MAX_EVIDENCE_ID_LENGTH);
+    const prefix = `th-200:jira-comment:`;
+    const suffix = `:${CVE}:MENTIONED`;
+    const exact = 'x'.repeat(MAX_EVIDENCE_ID_LENGTH - prefix.length - suffix.length);
+    const id = evidenceId({ ...base, ref: { url: 'u', issueKey: exact } });
+    expect(id.length).toBe(MAX_EVIDENCE_ID_LENGTH);
+    expect(id).toBe(`${prefix}${exact}${suffix}`);
   });
 
   it('only uses characters Forge storage keys allow', () => {
