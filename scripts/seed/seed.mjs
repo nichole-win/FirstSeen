@@ -1,6 +1,6 @@
 // `npm run seed:day`: makes the next day of scripted edits on the demo site
 // (chore C1). Timestamps are whatever Jira and Confluence record; nothing is
-// backdated. Add `-- --dry-run` to preview, `-- --force` to run a second day today.
+// backdated. Add `-- --dry-run` to preview, `npm run seed:day:force` to run a second day on the same date.
 //
 // REST endpoints (checked against Atlassian's OpenAPI specs, see
 // docs/spike-results.md): Jira v3 issue and comment, Confluence v2 spaces/pages.
@@ -26,7 +26,7 @@ if (plan.status === 'finished') {
   process.exit(0);
 }
 if (plan.status === 'already-ran-today') {
-  console.log('A story day already ran today. Come back tomorrow (or use -- --force).');
+  console.log('A story day already ran today. Use `npm run seed:day:force` to run the next day anyway.');
   process.exit(0);
 }
 console.log(`Story day ${plan.day.day}/${story.days.length}: ${plan.day.title}`);
