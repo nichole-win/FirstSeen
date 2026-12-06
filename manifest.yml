@@ -16,6 +16,11 @@ modules:
       resource: ui
       resolver:
         function: resolver
+  # The backfill scan runs as a chain of queue events (async events API v2: `function:`).
+  consumer:
+    - key: scan-consumer
+      queue: firstseen-scan
+      function: scan-consumer-fn
   webtrigger:
     # SPIKE ONLY (CLAUDE.md rule 10). Called with curl to run spike code.
     # URLs are unauthenticated: any spike that returns site data must check a
@@ -39,6 +44,11 @@ modules:
     # The Custom UI resolver (handler = exported `handler` in src/resolvers/index.ts).
     - key: resolver
       handler: resolvers/index.handler
+    # One scan step can take a while (a page of search results, each issue read in full), so it
+    # gets the maximum run time. 900 seconds is the platform limit.
+    - key: scan-consumer-fn
+      handler: scan/consumer.handler
+      timeoutSeconds: 900
     - key: spike-on-comment
       handler: spikes/triggers.onJiraComment
     - key: spike-on-page
