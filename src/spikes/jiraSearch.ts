@@ -26,6 +26,11 @@ export function buildQueries(projectKey: string): Record<string, string> {
     commentPhrase: `${p} comment ~ "\\"${TARGET_ID}\\""`,
     // Fallback strategy from SPEC section 5: search the loose word, filter locally.
     textCveWord: `${p} text ~ "CVE"`,
+    // Discovery probes: can we find ids we do not know in advance?
+    textWildcardCve: `${p} text ~ "CVE*"`,
+    textWildcardYear: `${p} text ~ "CVE-2024*"`,
+    textYearPhrase: `${p} text ~ "\\"CVE-2024\\""`,
+    textWildcardLeading: `${p} text ~ "*3094"`,
     // False-positive probe: the look-alike id with one more digit.
     textLookalike: `${p} text ~ "\\"${LOOKALIKE_ID}\\""`,
   };

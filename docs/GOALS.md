@@ -22,9 +22,10 @@ There are no dates. Work on goals whenever you like, as many or as few at a time
 ## M0 · Spikes: prove the risky parts (details in docs/SPIKES.md)
 - [x] **G-0.1a** `[must]` Restructure the scaffold to match SPEC §2.6 (manifest, folders, deps, TS + vitest), add a temporary webtrigger, install into Jira. *Done:* `forge deploy` works and the webtrigger returns `{ok:true}` via curl.
   - *Note:* rovo template removed, `compatibility` (Jira required, Confluence optional) added, deployed to dev + installed in Jira; curl → `{"ok":true}` 200. Gotcha: Forge's ts-loader uses our tsconfig, so `noEmit` must not be set there (only in `npm run typecheck`). Deploy says the app is not Runs-on-Atlassian eligible: check `forge eligibility` later.
-- [ ] **G-0.1b** `[must]` Install into Confluence too (multi-product `compatibility`), create the test project and space. *Done:* app listed in both products; test project + space exist. *needs 0.1a*
-- [ ] **G-0.2** `[must]` S1a: find a CVE ID in the Jira summary, description and comment via search. Measure index lag. *needs 0.1*
-  - *In progress:* spike `?spike=jira-search&project=FS` is deployed and answers 200 for all 7 queries; `npm run spike:s1a` creates 4 test issues and measures index lag. Waiting for unscoped API tokens.
+- [x] **G-0.1b** `[must]` Install into Confluence too (multi-product `compatibility`), create the test project and space. *Done:* app listed in both products; test project + space exist. *needs 0.1a*
+  - *Note:* App installed in Jira (required) and Confluence. Project and space FSDEMO created via `npm run seed:setup` (idempotent); separate FSSPIKE project and space for spike content so the demo stays clean. Both accounts verified able to create issues and comments. Gotcha: API tokens must be unscoped (scoped tokens give 401 on the site URL).
+- [x] **G-0.2** `[must]` S1a: find a CVE ID in the Jira summary, description and comment via search. Measure index lag. *needs 0.1*
+  - *Note:* PASS: all three placements found 5-7 s after creation by `text ~ "\"CVE-...\""`; look-alike id never a false positive. Bare `CVE` finds nothing but `CVE*` finds everything, which becomes the backfill query. Details in docs/spike-results.md.
 - [ ] **G-0.3** `[must]` S1b: find a CVE ID in a Confluence page via CQL. Decide the search strategy. *needs 0.1*
 - [ ] **G-0.4** `[must]` S2a: list a page's versions and fetch the body of an old version. *needs 0.1*
 - [ ] **G-0.5a** `[must]` S2b: run firstVersion against a real 8-version page and get v4. *needs 0.4*
@@ -36,7 +37,8 @@ There are no dates. Work on goals whenever you like, as many or as few at a time
 - [ ] **G-0.8** `[nice]` S3c: call the EUVD API and save a snapshot. Collect the ENISA SRP form field names. *needs 0.1*
 - [x] **G-0.9a** `[must]` Choose demo CVE-X (in KEV + matched by OSV via purl; a provisional pick from the KEV/OSV websites is fine so seeding can start early) and write `scripts/seed/story.json`. *needs 0.1b*
   - *Note:* CVE-X = CVE-2026-48710 (Starlette, KEV 2026-09-02, OSV matches pkg:pypi/starlette@0.40.0, not 1.0.1). 8-day story in `scripts/seed/story.json`. Ticked before 0.1b finished because the story does not depend on the project keys.
-- [ ] **G-0.9b** `[must]` Seed script (`npm run seed:day`, REST + API tokens for **two** accounts so edits have different actors, idempotent steps) + first run, so C1 can start. *needs 0.9a*
+- [x] **G-0.9b** `[must]` Seed script (`npm run seed:day`, REST + API tokens for **two** accounts so edits have different actors, idempotent steps) + first run, so C1 can start. *needs 0.9a*
+  - *Note:* Day 1 of 8 ran on 2026-12-06 (logged in docs/DEMO.md). Seed state lives in the gitignored `scripts/seed/state.json`. Run `npm run seed:day` once per real day.
   - *Note:* Script written and unit tested (`--dry-run` works). NOT done: the first real run needs API tokens, project key and space key in `.env`.
 - [ ] **G-0.10** `[must]` S4a: Jira comment trigger → record in storage in < 60s. *needs 0.1*
 - [ ] **G-0.11** `[nice]` S4b: queue consumer + Confluence change detection. Because storage is per product, prefer a Jira-side `fiveMinute` scheduled CQL poll (`lastmodified`) over a Confluence trigger. *needs 0.10, 0.5b*

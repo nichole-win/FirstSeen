@@ -1,12 +1,12 @@
 // S1a (G-0.2): creates 4 Jira issues holding a CVE id in different places, then
 // asks the DEPLOYED app's jira-search spike every 10 s until each issue shows up.
 // That gives the index lag per place. Run: npm run spike:s1a
-// Needs in .env: the SEED_* values, SPIKE_SECRET and SPIKE_URL (the webtrigger URL).
+// Needs in .env: SEED_* credentials, SPIKE_JIRA_PROJECT, SPIKE_SECRET and SPIKE_URL (the webtrigger URL).
 import { toAdf } from '../seed/lib.mjs';
 
 const need = (n) => process.env[n] || (console.error(`Missing ${n} in .env`), process.exit(1));
 const site = need('SEED_SITE').replace(/^https?:\/\//, '').replace(/\/$/, '');
-const project = need('SEED_JIRA_PROJECT');
+const project = need('SPIKE_JIRA_PROJECT'); // spikes use their own project so demo data stays clean
 const auth = `Basic ${Buffer.from(`${need('SEED_ENGINEER_EMAIL')}:${need('SEED_ENGINEER_TOKEN')}`).toString('base64')}`;
 const spikeUrl = need('SPIKE_URL');
 const secret = need('SPIKE_SECRET');

@@ -38,3 +38,21 @@ Specs: https://developer.atlassian.com/cloud/jira/platform/swagger-v3.v3.json, h
 | GET `/wiki/rest/api/content/{id}` | **not in the v1 spec**: do not use | |
 
 Whether the historical body really comes back is still to be proven live (G-0.4).
+
+## S1a: Jira search for CVE ids (G-0.2): PASS
+Docs: POST `/rest/api/3/search/jql` (https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-search/), scope `read:jira-work`. Run as the app (`asApp`) from the deployed spike against project FSSPIKE.
+Four issues were created through the REST API (`npm run spike:s1a`): id in the summary only, in the description only, in a comment only, and a look-alike id with one more digit (`CVE-2024-30940`).
+
+| Query | Summary | Description | Comment | Look-alike |
+|---|---|---|---|---|
+| `text ~ "\"CVE-2024-3094\""` | found | found | found | not returned |
+| `text ~ "CVE-2024-3094"` (no inner quotes) | found | found | found | not returned |
+| `summary` / `description` / `comment ~ "\"CVE-2024-3094\""` | only its own field | | | not returned |
+| `text ~ "CVE"` (bare word) | **nothing** | | | |
+| `text ~ "CVE*"` or `"CVE-2024*"` (trailing wildcard) | found | found | found | found |
+| `text ~ "*3094"` (leading wildcard) | **nothing** | | | |
+
+- **Index lag:** every placement was first returned by the first poll, **5 to 7 seconds** after creation (polling every 10 s, so the true lag is at most that). Comments are indexed as quickly as summaries.
+- **Search is token-exact:** `CVE-2024-3094` is one token, so a look-alike with another digit is never a false positive. The "search for CVE and filter locally" fallback in SPEC section 5 does **not** work, but `CVE*` does.
+- **Strategy for the backfill (G-2.2):** `text ~ "CVE*"` and `text ~ "EUVD*"`, then run `cve.ts` on every returned issue's summary, description and comments, which also removes any other words that start with "CVE". Use phrase search (`text ~ "\"CVE-...\""`) when looking up one known id. Page with `nextPageToken`.
+- Search covers the Jira text fields only; description *history* (an id that was added and later removed) still needs the changelog (G-2.2b).
