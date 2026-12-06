@@ -65,24 +65,25 @@ No legal advice, no ERP integration, no automatic submission to ENISA, no genera
  core:     cve.ts · ladder.ts · clocks.ts · firstVersion.ts · sbomMatch.ts · packet.ts
 ```
 
-### 2.3 Forge modules (exact names and keys **must be checked against the current Forge docs** during the spikes)
+### 2.3 Forge modules (names and keys verified against the Dec 2026 docs and in M0; see 2.7)
 | Module | Purpose |
 |---|---|
-| `jira:globalPage` | Main app: list of cases, two clocks, gap, case detail with timeline, packet |
+| `jira:globalPage` | Main app (Custom UI via `resource`; only one per app): list of cases, two clocks, gap, case detail with timeline, packet |
 | `jira:issuePanel` | Shows the CVE evidence found on the current issue, with a link to the case |
-| `trigger` | Jira issue created/updated/commented; Confluence page created/updated → extract queue |
-| `consumer` + queue | `extract` (one item) and `backfill` (batched scan with a cursor) |
-| `scheduledTrigger` | Daily refresh of KEV and EUVD into storage |
+| `trigger` | Events `avi:jira:created:issue`, `avi:jira:updated:issue`, `avi:jira:commented:issue` (created **and edited** comments), `avi:confluence:created:page`, `avi:confluence:updated:page` → extract queue. Measured delivery: 0.6–1.6 s |
+| `consumer` + queue | `extract` (one item) and `backfill` (batched scan with a cursor). `function:` form; set `timeoutSeconds` (up to 900) on the consumer function |
+| `scheduledTrigger` | Daily refresh of KEV (and EUVD if built) into storage; plus a `fiveMinute` catch-up poll (max one `fiveMinute` trigger, max 5 triggers per app) |
 | `rovo:agent` + `action` | "When did we first know about CVE-X?", "Explain the gap", "Draft the early warning" |
 | `webtrigger` | **Spikes and dev only.** Remove before submission. |
 
-The app is installed into **both Jira and Confluence** on the same site via `app.compatibility` (Jira `required: true`, Confluence `required: false`; install Jira first, then `forge install --product confluence`). See https://developer.atlassian.com/platform/forge/build-an-app-compatible-with-confluence-and-jira/. Cross-product calls are checked in spike S2 (G-0.5b).
+The app is installed into **both Jira and Confluence** on the same site via `app.compatibility` (Jira `required: true`, Confluence `required: false`; install Jira first, then `forge install --product confluence`). See https://developer.atlassian.com/platform/forge/build-an-app-compatible-with-confluence-and-jira/. Cross-product calls were verified in S2c (G-0.5b).
 
 **Storage is shared across the two products (checked in G-0.5b).** Jira and Confluence are one installation, and records written by a Confluence-triggered function were readable from a Jira-triggered one and vice versa; a Jira-triggered function can also call Confluence as the app. The multi-product tutorial says app data is not shared between Atlassian apps, so this is re-verified on a clean site in G-6.2a. Page-updated events carry no body, only `content.id` and `content.version`; the handler fetches the body.
 
-**Verified module notes (Dec 2026 docs):** `consumer` uses the `function:` form (the `resolver:` form is deprecated); `trigger` delivery can take up to 3 minutes; `jira:issuePanel` needs an `icon`; `webtrigger` URLs are unauthenticated, so any spike returning data must check a secret.
+**Module notes:** `consumer` uses the `function:` form (the `resolver:` form is deprecated); the docs warn trigger delivery can take up to 3 minutes (measured 0.6–1.6 s, so design for the worst case, expect the best); `jira:issuePanel` needs an `icon`; `webtrigger` URLs are unauthenticated, so any spike returning data must check a secret.
 
-### 2.4 Data model (Forge storage; custom entities if querying by index is needed, otherwise KVS)
+### 2.4 Data model (Forge Key-Value Storage, `@forge/kvs`; decided in M0)
+KVS is enough: keys are prefixed so `where('key', beginsWith(...))` lists them (`case:`, `evidence:<cveId>:`, `product:`, `cache:version:<pageId>:<n>:<id>`, `feed:`). Limits: value 240 KiB, key 500 characters, 25 operations per transaction. `kvs.get` is strongly consistent but `kvs.query` is eventually consistent and cursors are not stable, so a resolver that has just written must return what it wrote and not re-query. Custom entities (indexes, typed attributes) are not needed.
 ```ts
 type EvidenceKind = 'MENTIONED' | 'AFFECTS_PRODUCT' | 'EXPLOITED' | 'ASSESSED';
 type Source = 'jira-issue' | 'jira-comment' | 'jira-desc-change' | 'confluence-version'
@@ -95,7 +96,8 @@ interface Evidence {
   kind: EvidenceKind;
   source: Source;
   ref: { url: string; issueKey?: string; commentId?: string; pageId?: string; version?: number };
-  observedAt: string;       // ISO, FROM SOURCE SYSTEM
+  observedAt: string;       // UTC ISO 8601 ending in Z, FROM SOURCE SYSTEM (normalised, see 2.5)
+  precision: 'instant' | 'day'; // KEV dateAdded has no time of day: 'day' means "on or before this date"
   actor?: string;           // accountId / display name
   excerpt?: string;         // ≤ 240 chars around the match
   basis: 'direct' | 'inferred';
@@ -115,15 +117,18 @@ interface Product { key: string; name: string; jiraProjectKeys: string[]; sbom: 
 ```
 
 ### 2.5 Core algorithms
-- **CVE extraction (`cve.ts`):** regex `\bCVE-\d{4}-\d{4,7}\b` (case-insensitive, normalised to upper case) and `\bEUVD-\d{4}-\d{4,}\b`. Text is taken from ADF and Confluence storage format, then deduplicated. The function returns offsets so we can build excerpts.
+- **CVE extraction (`cve.ts`, done in G-1.1):** `CVE-YYYY-NNNN` (4–7 digits) and `EUVD-YYYY-NNNN…`, case-insensitive, normalised to upper case. It uses lookarounds (not `\b`) so `report_CVE-2024-3094.pdf` matches while `CVE-2024-30940` is never read as `CVE-2024-3094`; look-alike hyphens (en dash, non-breaking hyphen, minus) are accepted. ADF is flattened to text (including link cards), storage format is flattened to text (code-macro CDATA included, entities decoded). It returns every occurrence with offsets into that plain text and a ≤ 240-character excerpt; `uniqueIds` de-duplicates.
+- **Timestamps (`time.ts`, to build in G-2.2a):** every adapter converts source times to UTC ISO strings ending in `Z`. Jira sends offsets without a colon (`2026-12-06T12:34:06.161-0500`), Confluence sends `…Z`, KEV sends a bare date (`2026-09-02`, precision `day`, counted from 00:00 UTC of that day and shown as approximate). Anything that fails to parse is rejected, never replaced by the current time.
 - **Exploitation wording (`ladder.ts`):** a fixed, tested phrase list ("exploited in the wild", "actively exploited", "KEV", "ransomware campaign", ...) next to a CVE mention gives `EXPLOITED` with basis `inferred`. KEV or EUVD entries give `EXPLOITED` with basis `direct`, dated by the feed's date.
-- **AFFECTS_PRODUCT:** an SBOM component (purl) matched by OSV to the CVE, dated by when that SBOM version first contained the component. A Jira or Confluence mention inside a product's project or space that also names the component counts as `inferred`.
+- **AFFECTS_PRODUCT:** an SBOM component (purl) matched by OSV to the CVE, dated by when that SBOM version first contained the component. OSV `querybatch` returns only advisory ids (GHSA/PYSEC/…), never CVE ids, and the same CVE appears under several ids: resolve each id with `GET /v1/vulns/{id}`, read `aliases`, and de-duplicate by CVE. Decision: an SBOM version that already held the component counts from that version's date even if the CVE was not yet known to the team (the CVE may have been public); the demo story therefore adds the vulnerable component to the SBOM on day 4. A Jira or Confluence mention inside a product's project or space that also names the component counts as `inferred`.
 - **First version containing an ID (`firstVersion.ts`):** takes `listVersions()` and `contains(v)` as injected functions so it can be tested without Forge.
-  - n ≤ 20: linear scan (exact).
-  - n > 20: binary search assuming the mention stays once added, then check that v−1 lacks it, then report "present continuously since vN". If an earlier, removed mention is suspected, offer a "full scan" option.
-  - Cache `contains(pageId, version, cveId)` results in storage.
-- **Clocks (`clocks.ts`):** pure function from (evidence[], case) to `{ arguableAt, startedAt, gapMs, deadlines: { ew24, notif72, final14? } }` for each clock. Evidence that a human has rejected is excluded.
-- **Packet (`packet.ts`):** pure function from (case, evidence, product) to an ordered list of `{ label, value, help }`, plus an evidence appendix in Markdown. The field labels follow the CRA Art. 14 contents. The exact ENISA SRP labels are checked in spike S3.
+  - n ≤ 20: linear scan from the oldest version, stopping at the first hit (exact; about 100 ms per version).
+  - n > 20: binary search assuming the mention stays once added, reported as "present continuously since vN" (basis `inferred`). It needs the newest version to contain the id, and it **misses an early mention that was later removed** (measured: true v2, reported v7), so the UI offers a "full scan" (linear) action.
+  - The evidence time is that version's `createdAt` from the version list.
+  - Cache `contains(pageId, version, cveId)` results in storage: versions never change, so a cached answer is permanent.
+  - Bodies come from `GET /wiki/api/v2/pages/{id}?version=N&body-format=storage` (verified to return the historical body).
+- **Clocks (`clocks.ts`):** pure function from (evidence[], case) to `{ arguableAt, startedAt, gapMs, deadlines: { ew24, notif72, final14? } }` for each clock. Evidence that a human has rejected is excluded. Evidence with `precision: 'day'` (KEV) counts from 00:00 UTC of that day, and a clock that depends on it is flagged approximate ("on or before").
+- **Packet (`packet.ts`):** pure function from (case, evidence, product) to an ordered list of `{ label, value, help }`, plus an evidence appendix in Markdown. The field labels follow the CRA Art. 14 contents. The exact ENISA SRP form labels were **not** verified (optional spike G-0.8 skipped; the ENISA site refused automated reads): the packet uses the CRA Art. 14 wording and the UI says to check the labels against the live form.
 
 ### 2.6 Repo layout
 ```
@@ -142,6 +147,31 @@ scripts/seed/  # seed the demo site over several days
 docs/          # SPEC.md, SPIKES.md, spike-results.md, DEMO.md
 ```
 
+### 2.7 Platform facts measured in M0 (details and numbers in `docs/spike-results.md`)
+| Question | Answer |
+|---|---|
+| Find CVE ids in **Jira** | `POST /rest/api/3/search/jql` (the old `/search` is deprecated; page with `nextPageToken`). JQL text search is token-exact: a bare `CVE` finds nothing, **`text ~ "CVE*"` (trailing wildcard) finds every issue** with any CVE id, and `text ~ "\"CVE-2024-3094\""` finds one known id with no look-alike matches. Leading wildcards do not work. Index lag 5–7 s. Search covers current text only; removed description text needs the changelog. |
+| Find CVE ids in **Confluence** | `GET /wiki/rest/api/search?cql=` with `space = "KEY" AND type = page AND text ~ "CVE"`, cursor-paged, then filter with `cve.ts` (Confluence splits ids at hyphens, so the bare word works; `CVE-2024*` does not). Finds ids in body, code macros and titles. Index lag 16–18 s. Pages only: footer and inline comments are separate content. The app user only sees pages it has permission for. |
+| Page history | `GET /wiki/api/v2/pages/{id}/versions` and `…/{id}?version=N&body-format=storage` (historical body verified). The single-version endpoint has no body. Quick successive saves can return `409`; wait about 1.5 s and retry. |
+| Live events | Jira comment → stored record in 2.9–3.9 s (6 runs); Confluence page update → 3.1–3.3 s (3 runs). Page events carry the page id, `version.number` and `version.when` but **no body**. At-least-once delivery, so upserts are idempotent. |
+| Cross-product | One installation covers Jira and Confluence. A function triggered by a Jira event can call Confluence as the app, and the two share one KVS (re-verify on a clean site, G-6.2a). |
+| Feeds | OSV `querybatch` 1.3 s and `vulns` 0.2 s; KEV 1.9 MB / 1811 entries downloads in about 0.2 s and parses in about 4 ms (peak ~130 MB of 512 MB). Snapshots in `data/snapshots/` (`npm run snapshots`). EUVD is **not verified**: only the public `/api/exploitedvulnerabilities` endpoint was seen to respond, with no docs, so it stays optional. |
+| Runtime limits | UI / resolver calls 25 s; web triggers and actions 55 s; consumers and scheduled triggers up to 900 s (`timeoutSeconds`, default 55 s). Queue: 50 events and 200 KB per push, 500 events per minute, `delayInSeconds` ≤ 900. Function memory 512 MB is enough. **Consequence:** the "Scan now" button enqueues a backfill and the UI polls progress; scans never run inside a resolver call. |
+
+### 2.8 Final manifest permissions
+**Classic scopes (minimum for the `[must]` goals):**
+| Scope | Used for |
+|---|---|
+| `read:jira-work` | JQL search, issue text, comments, changelog, receiving Jira events; `asUser` access checks for the permission filter (G-3.10) |
+| `search:confluence` | CQL search |
+| `read:page:confluence` | page, version list and historical bodies |
+| `storage:app` | Key-Value Storage |
+
+**Conditional:** `read:confluence-content.summary` is needed only to *receive* `avi:confluence:*:page` events (G-4.2, `[nice]`; the spike already uses it). `read:space:confluence` is **not** requested: the setup screen takes space keys as text. The app writes nothing to Jira or Confluence, so no `write:*` scope is requested. Rovo needs no extra scope for our own agent.
+**Egress (`permissions.external.fetch.backend`, object form `- address:`):** `api.osv.dev`, `www.cisa.gov`; add the EUVD host only if G-2.4 builds it.
+Any change to scopes or egress is a major version: `forge deploy --approve MAJOR_VERSION_RULE`, then `forge install --upgrade` for both products.
+**Remove at G-6.1:** the webtrigger module and function, `src/spikes/`, the `SPIKE_SECRET` variable, the FSSPIKE test project and space, and the `spike:` storage records.
+
 ---
 
 ## 3. The demo story (it determines what we build)
@@ -153,7 +183,7 @@ A fictional manufacturer, **"Brindlewarm Thermal"**, makes the **"Heatwise TH-20
 3. CVE-X appears in CISA KEV (a real date). → `EXPLOITED`
 4. **Day E:** a manager creates the CRA case in FirstSeen. → started clock.
 5. **Result:** the dashboard shows **"Arguable clock started 3 days, 4 hours before yours. The 24h early-warning window closed on <date>."** One click opens the timeline, and every dot links to the real Jira or Confluence revision.
-6. **Live moment in the video:** post a comment that mentions a new KEV CVE. Within about 1 minute, a new case appears with its clocks already running.
+6. **Live moment in the video:** post a comment that mentions a new KEV CVE. The event reaches the app in about a second and a stored record exists in about 3–4 s (measured), so a new case can appear with its clocks already running within seconds. The docs allow up to 3 minutes, so keep the "Scan now" fallback and the option to cut the video.
 
 **The "everything is timestamped now" problem.** We start seeding real history as soon as goal G-0.9 is done, and add to it on as many separate days as possible (chore C1 in GOALS.md), so the timestamps span about two weeks. We also test whether Jira's CSV import keeps backdated `Created` values (spike S5, done by hand). We never fake timestamps inside the app.
 
@@ -178,13 +208,16 @@ The plan has no dates. It is a backlog of goals of about 1 hour each in **`docs/
 | Seeded data all dated "now" | Seed over about 2 weeks starting Dec 6; CSV-import test |
 | Rovo not available on the judge's site | Core value lives entirely in the UI |
 | External APIs down or slow | Bundled snapshots + badge; refresh runs asynchronously |
-| Jira/Confluence search tokenises "CVE-2024-1234" badly | S1 decides: JQL/CQL phrase search, or "CVE" search + local regex, or our own index built from triggers |
+| Jira/Confluence search tokenises "CVE-2024-1234" badly | Decided in S1: Jira `text ~ "CVE*"`, Confluence `text ~ "CVE"`, both followed by the local regex (2.7) |
 | Forge timeouts on large scans | Queue consumers, small batches, cursor |
 | Global page leaks restricted content (scans run `asApp`) | Show evidence only if the viewer can open the source, or restrict the page to an admin group (G-3.10) |
 | Clock precision overstated (KEV `dateAdded` is a date, no time; it is public, not org-held, evidence) | Show day precision ("on or before") and label KEV/EUVD as public exploitation signals |
-| Live demo slower than 1 min (events can take up to 3 min; at-least-once delivery) | Idempotent upserts; "Scan now" fallback; cut in the video |
+| Live demo slower than expected (docs: events up to 3 min; measured about 4 s; at-least-once delivery) | Idempotent upserts; "Scan now" fallback; cut in the video |
+| App is not eligible for the Runs on Atlassian badge (checked with `forge eligibility`: "egressing data" and "webtrigger") | The webtrigger goes at G-6.1; the egress to OSV/KEV remains. Decide before G-6.1: keep live feeds, or ship snapshot-only (no egress) if the Devpost rules reward Runs on Atlassian |
+| Quick consecutive saves return 409 | Retry after about 1.5 s (seed and spike scripts do) |
+| Documentation says app storage is not shared across products, measurement says it is | Re-verify on a clean site (G-6.2a); if it fails, fall back to a second small store in the Confluence installation or Jira-side polling |
 | Cross-product (Jira app reading Confluence) not permitted | Verified OK in S2c (asApp, one installation). Re-check on a clean site (G-6.2a) |
 | Scope creep | Only goals in GOALS.md get built; new ideas are added there as `[nice]` first |
 
-## 6. Bonus prizes (check against the official Devpost rules)
+## 6. Bonus prizes (check against the official Devpost rules; Devpost returned 403 to the fetch tool, so read them in a browser)
 Unofficial listings mention 2026 bonus prizes for Rovo/assignable agents, Atlassian MCP, Teamwork Graph and Marketplace-published apps. **Read the official rules on Devpost before starting M5** and decide whether the Rovo layer is worth the day.

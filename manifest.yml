@@ -3,8 +3,9 @@
 # The app id below was registered when the scaffold was created. Never change it
 # and never run `forge register` again: it ties this code to the existing app.
 #
-# Modules are added goal by goal (see docs/GOALS.md). Right now there is only a
-# temporary spike webtrigger, which must be removed before submission (G-6.1).
+# Modules are added goal by goal (see docs/GOALS.md). The webtrigger and the two
+# `spike-*` triggers below are throwaway spike code and must be removed before
+# submission (G-6.1).
 modules:
   webtrigger:
     # SPIKE ONLY (CLAUDE.md rule 10). Called with curl to run spike code.
@@ -35,21 +36,27 @@ modules:
     - key: spike-webtrigger-fn
       handler: spikes/webtrigger.handler
 permissions:
+  # FINAL SCOPE LIST (decided in G-0.13, see docs/SPEC.md 2.8). The app only reads
+  # product data and stores its own records, so there is no write:* scope.
+  # Any change here is a major version: deploy with --approve MAJOR_VERSION_RULE, then
+  # `forge install --upgrade` for both Jira and Confluence.
   scopes:
-    # G-0.2 spike: search issues as the app. Minimal classic scope for /search/jql.
+    # Jira: JQL search, issue text, comments, changelog, receiving Jira events.
     - read:jira-work
-    # G-0.3 spike: CQL search as the app (classic scope for GET /wiki/rest/api/search).
+    # Confluence: CQL search for pages that mention an id.
     - search:confluence
-    # G-0.4 spike: read page versions and old bodies as the app (v2 pages API).
+    # Confluence: page, version list and historical page bodies.
     - read:page:confluence
-    # G-0.5b spike: the Confluence page-updated event needs this read scope.
+    # Only needed to RECEIVE avi:confluence:*:page events (goal G-4.2, a [nice] goal).
+    # Drop it if G-4.2 is cut.
     - read:confluence-content.summary
-    # G-0.5b / G-0.10 spikes: store records with Forge Key-Value Storage.
+    # Forge Key-Value Storage for evidence, cases, products and caches.
     - storage:app
   external:
     fetch:
       # Server-side calls to public vulnerability feeds only. No site data is
-      # sent beyond package identifiers (purls) to OSV.
+      # sent beyond package identifiers (purls) to OSV. Add the EUVD host only if
+      # the optional EUVD adapter is built (G-2.4).
       backend:
         - address: "api.osv.dev"
         - address: "www.cisa.gov"

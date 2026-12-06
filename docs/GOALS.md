@@ -39,6 +39,7 @@ There are no dates. Work on goals whenever you like, as many or as few at a time
 - [x] **G-0.7** `[must]` S3b: download and parse the CISA KEV feed inside Forge limits. Save a trimmed snapshot. *needs 0.1*
   - *Note:* PASS from deployed Forge (1.9 MB, 1811 entries, download ~200 ms, parse ~4 ms, RSS ≤128 MB). Snapshots in `data/snapshots/` via `npm run snapshots` (KEV + OSV).
 - [ ] **G-0.8** `[nice]` S3c: call the EUVD API and save a snapshot. Collect the ENISA SRP form field names. *needs 0.1*
+  - *After M0:* *Skipped.* Skipped by decision (Dec 2026). EUVD stays unverified and optional; ENISA SRP field names are not verified, so G-1.6 uses CRA Art. 14 wording.
 - [x] **G-0.9a** `[must]` Choose demo CVE-X (in KEV + matched by OSV via purl; a provisional pick from the KEV/OSV websites is fine so seeding can start early) and write `scripts/seed/story.json`. *needs 0.1b*
   - *Note:* CVE-X = CVE-2026-48710 (Starlette, KEV 2026-09-02, OSV matches pkg:pypi/starlette@0.40.0, not 1.0.1). 8-day story in `scripts/seed/story.json`. Ticked before 0.1b finished because the story does not depend on the project keys.
 - [x] **G-0.9b** `[must]` Seed script (`npm run seed:day`, REST + API tokens for **two** accounts so edits have different actors, idempotent steps) + first run, so C1 can start. *needs 0.9a*
@@ -47,27 +48,40 @@ There are no dates. Work on goals whenever you like, as many or as few at a time
 - [x] **G-0.10** `[must]` S4a: Jira comment trigger → record in storage in < 60s. *needs 0.1*
   - *Note:* PASS: Jira comment -> stored record in 2.9-3.9 s (6 runs, event delivery 0.6-1.6 s). Confluence page-updated trigger also works (3.1-3.3 s) but its payload has no body. Timestamps from Jira use `+hhmm` offsets: normalise.
 - [ ] **G-0.11** `[nice]` S4b: queue consumer (hand the extract work from a trigger to a `consumer`). The Confluence page-updated trigger itself already works (see G-0.10 and spike-results); keep a scheduled catch-up poll as a safety net. *needs 0.10*
+  - *After M0:* *Skipped.* Skipped by decision. The Confluence page-updated trigger already works (G-0.10); the queue consumer is exercised for real in G-2.5.
 - [ ] **G-0.12** `[nice]` S5: test whether a CSV import keeps backdated Created dates (manual; Claude writes the CSV).
-- [ ] **G-0.13** `[must]` Fold the spike results into SPEC.md, finalise scopes, and adjust the goals below if the design changed.
+  - *After M0:* *Skipped.* Skipped by decision. Demo history comes from real seeding only.
+- [x] **G-0.13** `[must]` Fold the spike results into SPEC.md, finalise scopes, and adjust the goals below if the design changed.
+  - *Note:* All M0 findings are folded into SPEC (2.3, 2.4, 2.5, new 2.7 platform facts and 2.8 final permissions, 3, 5). Final scopes: `read:jira-work`, `search:confluence`, `read:page:confluence`, `storage:app` (+ `read:confluence-content.summary` only for G-4.2); egress `api.osv.dev`, `www.cisa.gov`. Goals below were adjusted where results changed the design.
 
 ## M1 · Core logic (pure TS, tests first; no Forge needed)
 - [x] **G-1.1** `[must]` `cve.ts`: extract IDs + excerpts from plain text, ADF and storage format. *Done:* tests green.
   - *Note:* `src/core/cve.ts`, 24 tests. Uses lookarounds instead of `\b` (so `report_CVE-2024-3094.pdf` matches while `CVE-2024-30940` is not read as `-3094`), accepts look-alike hyphens, and offsets refer to the extracted plain text. Link URLs in ADF cards are searched; `href` attributes in Confluence markup are not.
 - [ ] **G-1.2** `[must]` `ladder.ts`: evidence kinds + exploitation-wording rules. *Done:* tests green.
 - [ ] **G-1.3** `[must]` `clocks.ts`: arguable vs started clock, gap, +24h/+72h/final deadlines, rejected evidence excluded. *Done:* tests incl. edge cases.
+  - *After M0:* `Evidence.precision` is `'instant' | 'day'`: day-precision evidence (KEV) counts from 00:00 UTC of that day and the clock is flagged approximate. Test the same-day edge case. SBOM-date rule: see SPEC 2.5 (AFFECTS).
 - [ ] **G-1.4** `[must]` `firstVersion.ts`: linear + bisect + verify, with injected fetchers. *Done:* tests incl. the "removed then re-added" case.
+  - *After M0:* Linear scan stops at the first hit; bisect needs the newest version to contain the id and returns "present continuously since vN". Use the real fixture patterns from the spike pages: `FFFTTTTT` (v4), `FFTTFFTT` (v3), `FTTFFFTT` (linear v2, bisect wrongly v7: assert this and the label), 24 versions `F×12 T×12` (v13), newest version lacking the id (bisect refuses). Cache hits must avoid refetching.
 - [ ] **G-1.5** `[must]` `sbomMatch.ts`: CycloneDX components → purls → OSV results → AFFECTS evidence. *Done:* tests with a fixture SBOM.
+  - *After M0:* OSV `querybatch` returns advisory ids only (GHSA, PYSEC…): resolve each id with `/v1/vulns/{id}`, read `aliases`, map to CVE and de-duplicate. Fixture: the saved `data/snapshots/osv.json` (starlette 0.40.0 matches CVE-2026-48710 via GHSA-86qp-5c8j-p5mr and PYSEC-2026-161; 1.0.1 does not).
 - [ ] **G-1.6** `[must]` `packet.ts`: ordered packet fields + Markdown evidence appendix. *Done:* snapshot test.
 
 ## M2 · Data in (adapters, storage, scanning)
 - [ ] **G-2.1** `[must]` Store layer: Evidence / Case / Product with stable ids + upsert. *needs 0.13*
 - [ ] **G-2.2a** `[must]` Jira adapter: search + issue text (ADF) → normalised mentions. *needs 2.1, 1.1*
+  - *After M0:* Query `project in (…) AND text ~ "CVE*"` (and `"EUVD*"`) with `POST /rest/api/3/search/jql`, paged by `nextPageToken`; confirm each hit with `cve.ts` on the returned text. Also add `src/core/time.ts` here: UTC-ISO normalisation (Jira `+hhmm` offsets; reject unparseable input; never fall back to the current time). Tests first.
 - [ ] **G-2.2b** `[must]` Jira adapter: comments + description changelog → normalised mentions. *needs 2.2a*
+  - *After M0:* Comments: `GET /rest/api/3/issue/{key}/comment`; changelog: `GET /rest/api/3/issue/{key}/changelog` for description history. Both under `read:jira-work`. Comment `created` is the evidence time (normalised to UTC).
 - [ ] **G-2.3a** `[must]` Confluence adapter: CQL search + version list. *needs 2.1*
+  - *After M0:* Query `space in (…) AND type = page AND text ~ "CVE"` with `GET /wiki/rest/api/search`, cursor-paged, then confirm with `cve.ts` on the page body. Comments are not covered (pages only).
 - [ ] **G-2.3b** `[must]` Confluence adapter: firstVersion wiring + `contains` cache → dated mentions. *needs 2.3a, 1.4*
+  - *After M0:* Version list via `GET /wiki/api/v2/pages/{id}/versions` (follow `_links.next`); historical bodies via `…/pages/{id}?version=N&body-format=storage`; evidence time = the version's `createdAt`. Scan inside the consumer (≤ 900 s), never in a resolver (25 s limit).
 - [ ] **G-2.4** `[must]` Feeds adapter: OSV/KEV(/EUVD) with snapshot fallback + `source: live|snapshot`. *needs 1.5*
+  - *After M0:* KEV `dateAdded` is a bare date: store it with `precision: 'day'`. EUVD is optional and unverified: build it only if time allows, and add its host to egress then. Reuse the `scripts/snapshots.mjs` output as the fallback fixtures.
 - [ ] **G-2.5** `[must]` Backfill queue job: batched and resumable with a cursor. *Done:* one call scans the demo site and stores evidence. *needs 2.2–2.4*
+  - *After M0:* The consumer function needs `timeoutSeconds` (up to 900); one push carries at most 50 events and 200 KB. Progress is written to KVS so the UI can poll (resolvers time out at 25 s).
 - [ ] **G-2.6** `[must]` Product setup: map product → Jira projects + SBOM location (stored config). *needs 2.1*
+  - *After M0:* Space keys are typed by the admin (no `read:space:confluence` scope); show a hint that the app user can only find pages it has permission to view.
 - [ ] **G-2.7** `[nice]` Scheduled daily feed refresh. *needs 2.4*
 
 ## M3 · UI (Custom UI, jira:globalPage)
@@ -76,6 +90,7 @@ There are no dates. Work on goals whenever you like, as many or as few at a time
 - [ ] **G-3.3** `[must]` Evidence timeline: dots by rung, each linking to the exact Jira item or Confluence version. *needs 3.1*
 - [ ] **G-3.4** `[must]` Assess: accept/reject evidence with a reason; clocks recompute. *needs 3.2, 3.3*
 - [ ] **G-3.5** `[must]` "Confirm awareness" (starts the started clock) + "Scan now" button + scan progress. *needs 3.2*
+  - *After M0:* "Scan now" must enqueue the backfill and return immediately; the UI polls the progress record.
 - [ ] **G-3.6a** `[must]` Packet view: ordered fields with copy buttons. *needs 1.6, 3.2*
 - [ ] **G-3.6b** `[must]` Evidence appendix: Markdown view + download. *needs 3.6a*
 - [ ] **G-3.7** `[must]` Empty, loading and error states + snapshot badge + legal disclaimer + day-precision labels ("on or before") for date-only evidence such as KEV.
@@ -85,7 +100,9 @@ There are no dates. Work on goals whenever you like, as many or as few at a time
 
 ## M4 · Live
 - [ ] **G-4.1** `[must]` Jira comment/issue triggers → extract → upsert → new case appears. *needs 0.10, 2.5*
+  - *After M0:* Trigger payloads: Jira comment events carry the full comment and fire on edits too (idempotent upsert); `selfGenerated` is false for user actions. Measured: record stored in about 3–4 s.
 - [ ] **G-4.2** `[nice]` Confluence page-updated trigger. *needs 0.11*
+  - *After M0:* Verified in G-0.10: the page-updated event arrives in about 3 s, needs `read:confluence-content.summary`, carries `content.id` and `version.number`/`version.when` but no body (fetch it). Storage is shared with the Jira side. Keep a `fiveMinute` catch-up poll.
 - [ ] **G-4.3** `[nice]` `jira:issuePanel` showing the CVE evidence on the current issue.
 
 ## M5 · Extras (bonus prizes; check the Devpost rules first)
@@ -94,6 +111,7 @@ There are no dates. Work on goals whenever you like, as many or as few at a time
 
 ## M6 · Ship (leave enough time for this)
 - [ ] **G-6.1** `[must]` Hardening: `forge lint` clean, no errors in `forge logs` during a full demo run, scopes minimal, spike code removed.
+  - *After M0:* Also remove the webtrigger module and function, `src/spikes/`, the `SPIKE_SECRET` variable, FSSPIKE project/space and `spike:` KVS records. Decide the Runs on Atlassian trade-off (live feeds vs snapshot-only) using `forge eligibility` (currently ineligible because of egress and the webtrigger).
 - [ ] **G-6.2a** `[must]` Deploy to production + install on a **clean** site (Jira + Confluence). Also re-verify that storage is shared between Jira and Confluence on that site (see S2c in spike-results).
 - [ ] **G-6.2b** `[must]` Run through it as a judge would; fix blockers.
 - [ ] **G-6.3** `[must]` README (setup, architecture diagram, legal stance) + make the repo public / share it.
