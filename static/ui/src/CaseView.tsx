@@ -24,7 +24,7 @@ export function CaseView(props: Props) {
         <button className={tab === 'evidence' ? 'tab active' : 'tab'} onClick={() => setTab('evidence')}>Evidence</button>
         <button className={tab === 'packet' ? 'tab active' : 'tab'} onClick={() => setTab('packet')}>CRA packet</button>
       </nav>
-      {tab === 'evidence' ? <EvidenceLadder {...props} /> : <PacketView id={props.detail.id} siteUrl={props.siteUrl} />}
+      {tab === 'evidence' ? <EvidenceLadder {...props} /> : <PacketView id={props.detail.id} siteUrl={props.siteUrl} detail={props.detail} />}
     </>
   );
 }

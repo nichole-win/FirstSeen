@@ -10,7 +10,8 @@ const STAGES: { id: string; title: string }[] = [
 ];
 
 /** The CRA Art. 14 packet: ordered fields with copy buttons, and the Markdown evidence appendix. */
-export function PacketView({ id, siteUrl }: { id: string; siteUrl?: string }) {
+/** `detail` is only a refresh signal: when a write above (corrective date, accept/reject) replaces it, the packet is rebuilt. */
+export function PacketView({ id, siteUrl, detail }: { id: string; siteUrl?: string; detail: unknown }) {
   const [packet, setPacket] = useState<Packet | null>();
   const [error, setError] = useState<string>();
   const [showAppendix, setShowAppendix] = useState(false);
@@ -18,7 +19,7 @@ export function PacketView({ id, siteUrl }: { id: string; siteUrl?: string }) {
   useEffect(() => {
     setPacket(undefined);
     getPacket(id, siteUrl).then(setPacket).catch((e) => setError(String(e)));
-  }, [id, siteUrl]);
+  }, [id, siteUrl, detail]);
 
   if (error) return <div className="card error" role="alert">Could not build the packet: {error}</div>;
   if (packet === undefined) return <div className="card muted">Building the packet…</div>;
