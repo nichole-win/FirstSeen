@@ -123,8 +123,9 @@ There are no dates. Work on goals whenever you like, as many or as few at a time
 - [ ] **G-3.9** `[nice]` Timeline "replay" animation for the video.
 
 ## M4 · Live
-- [ ] **G-4.1** `[must]` Jira comment/issue triggers → extract → upsert → new case appears. *needs 0.10, 2.5*
+- [x] **G-4.1** `[must]` Jira comment/issue triggers → extract → upsert → new case appears. *needs 0.10, 2.5*
   - *After M0:* Trigger payloads: Jira comment events carry the full comment and fire on edits too (idempotent upsert); `selfGenerated` is false for user actions. Measured: record stored in about 3–4 s.
+  - *Done note:* `src/scan/live.ts` (pure, 13 tests) + `src/scan/liveJira.ts` (trigger `live-jira` on `avi:jira:created:issue`, `updated:issue`, `commented:issue`). It re-reads the ONE issue (`getIssue` + comments + changelog), upserts evidence, adds KEV for the CVEs found, and opens or refreshes a case for any CVE with exploitation evidence. No new scopes. Live: comment on FSDEMO-2 at 23:14:25Z, handler log 23:14:29Z, new case CVE-2030-0001 visible after reload (throwaway test id; the case cannot be removed in the app). Not covered: SBOM "affects" evidence (scan / G-4.2), deleted issues' old evidence stays, an edit that removes a CVE does not delete evidence. Spike trigger `spike-jira-comment` still deployed (removed in G-6.1).
 - [ ] **G-4.2** `[nice]` Confluence page-updated trigger. *needs 0.11*
   - *After M0:* Verified in G-0.10: the page-updated event arrives in about 3 s, needs `read:confluence-content.summary`, carries `content.id` and `version.number`/`version.when` but no body (fetch it). Storage is shared with the Jira side. Keep a `fiveMinute` catch-up poll.
 - [ ] **G-4.3** `[nice]` `jira:issuePanel` showing the CVE evidence on the current issue.
