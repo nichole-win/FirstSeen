@@ -189,6 +189,18 @@ function EvidenceItem({ e, props }: { e: Evidence; props: Props }) {
   const a = e.assessment;
   const who = a ? (a.by === viewer.accountId ? 'you' : 'a team member') : '';
   const href = `${props.siteUrl ?? ''}${sourcePath(e)}`;
+  // A source this viewer cannot open (G-3.10): time, kind and decision only. No text, no link, no buttons.
+  if (e.restricted) {
+    return (
+      <li className={a?.decision === 'rejected' ? 'item rejected restricted' : 'item restricted'}>
+        <span className="when">{formatEvidenceTime(e.observedAt, e.precision)}</span>
+        <span className="badge badge-grey">{e.source}</span>
+        <span className="badge badge-grey" title="Jira or Confluence does not let you open the original.">Restricted source</span>
+        {a && <span className={a.decision === 'accepted' ? 'badge badge-green' : 'badge badge-red'}>{a.decision} by {who}</span>}
+        <p className="muted">You cannot open the original, so its text is hidden. It still counts toward the clocks{a?.decision === 'rejected' ? ', unless it was rejected (then it is excluded)' : ''}.</p>
+      </li>
+    );
+  }
   return (
     <li className={a?.decision === 'rejected' ? 'item rejected' : 'item'}>
       <span className="when">{formatEvidenceTime(e.observedAt, e.precision)}</span>

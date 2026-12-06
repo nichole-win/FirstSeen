@@ -116,8 +116,9 @@ There are no dates. Work on goals whenever you like, as many or as few at a time
 - [x] **G-3.6b** `[must]` Evidence appendix: Markdown view + download. *needs 3.6a*
   - *Note:* Appendix: **Copy Markdown appendix**, Show/Hide view and Download .md. Download inside Jira's iframe is untested; Copy is the reliable path.
 - [x] **G-3.7** `[must]` Empty, loading and error states + snapshot badge + legal disclaimer + day-precision labels ("on or before") for date-only evidence such as KEV.
-  - *Note:* Loading, error (with Retry), empty states; disclaimer in the footer; snapshot/live tags; day-precision labels. Locale-independent date formatting (Node and browsers disagree on "Sep"/"Sept"). G-3.10 (viewer permission filter) is NOT done: every viewer sees all evidence the app can read.
-- [ ] **G-3.10** `[must]` Viewer permission filter: evidence read via `asApp` is only shown if the viewing user can open the source (or the page is limited to an admin group). *needs 3.3*
+  - *Note:* Loading, error (with Retry), empty states; disclaimer in the footer; snapshot/live tags; day-precision labels. Locale-independent date formatting (Node and browsers disagree on "Sep"/"Sept"). (G-3.10 later added the viewer permission filter.)
+- [x] **G-3.10** `[must]` Viewer permission filter: evidence read via `asApp` is only shown if the viewing user can open the source (or the page is limited to an admin group). *needs 3.3*
+  - *Note:* `src/core/visibility.ts` (pure, tested) swaps evidence from a source the viewer cannot open for a placeholder; `src/resolvers/forgeVisibility.ts` asks Jira (`POST /search/jql` with `key in (...)`) and Confluence (`GET /wiki/api/v2/pages?id=...`) AS THE VIEWER, in batches of 100, two calls for a normal case, no new scopes. Applied in getCase, assess, startAwareness, setCorrectiveDate and getPacket. Edge cases: see SPEC 2.8b.
 - [ ] **G-3.8** `[nice]` Visual polish pass (frontend-design): make the gap banner the hero.
 - [ ] **G-3.9** `[nice]` Timeline "replay" animation for the video.
 

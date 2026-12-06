@@ -11,6 +11,7 @@
  * follow the CRA Art. 14 wording and `formNote` tells the user to compare with the live form.
  * Wording is "evidence suggests" and "arguable", never a statement that anyone "was aware".
  */
+import { RESTRICTED_LABEL } from './visibility';
 import { computeClocks, type Clock, type ClockPart, type ClockResult } from './clocks';
 import type { Evidence } from './types';
 
@@ -234,7 +235,8 @@ function appendix(input: PacketInput, evidence: Evidence[], clocks: ClockResult)
     out.push(`- Time: ${when(e)}${e.precision === 'day' ? ' (the source gives the date only)' : ''}`);
     out.push(`- Basis: ${e.basis === 'direct' ? 'direct (read from the source)' : 'inferred (read from wording)'}`);
     if (e.actor) out.push(`- By: ${escapeMarkdown(e.actor)}`);
-    out.push(`- Source: [${escapeMarkdown(e.ref.issueKey ?? (e.ref.pageId ? `page ${e.ref.pageId}${e.ref.version ? ` v${e.ref.version}` : ''}` : e.ref.url))}](${linkUrl(e.ref.url, input.siteUrl)})`);
+    if (e.restricted) out.push(`- Source: ${RESTRICTED_LABEL} (the person who built this packet cannot open the original)`);
+    else out.push(`- Source: [${escapeMarkdown(e.ref.issueKey ?? (e.ref.pageId ? `page ${e.ref.pageId}${e.ref.version ? ` v${e.ref.version}` : ''}` : e.ref.url))}](${linkUrl(e.ref.url, input.siteUrl)})`);
     if (e.assessment) {
       const { decision, by, at, reason } = e.assessment;
       out.push(`- ${decision === 'rejected' ? 'Rejected' : 'Accepted'} by ${escapeMarkdown(by)}, ${utc(at)}: ${escapeMarkdown(reason)}${rejected ? ' (excluded from the clocks)' : ''}`);

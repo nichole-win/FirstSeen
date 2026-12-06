@@ -6,12 +6,13 @@
 import { buildPacket, DISCLAIMER, type Packet } from '../core/packet';
 import { validateProduct } from '../core/product';
 import { isUtcIso } from '../core/time';
+import { redactClocks, restrictEvidence, type Viewable } from '../core/visibility';
 import type { Case, Evidence, Product } from '../core/types';
 import type { KvStore } from '../store/kv';
 import { assessEvidence, clearAssessment, getCase, getProduct, listProducts, saveProduct, upsertCase } from '../store/store';
 import { beginScan, getProgress, type ScanEvent, type ScanProgress } from '../scan/scanner';
 import { loadCases, loadDetail, parseCaseId } from './cases';
-import type { CaseResponse, CasesResponse } from './types';
+import type { CaseDetail, CaseResponse, CasesResponse } from './types';
 
 export interface HandlerDeps {
   kv: KvStore;
@@ -25,6 +26,11 @@ export interface HandlerDeps {
    * comes from the source system.
    */
   now(): string;
+  /**
+   * Which of the issues and pages behind this evidence can the person OPEN (asked as them)?
+   * Anything they cannot open is hidden from what they receive (G-3.10). Must fail closed.
+   */
+  viewable(evidence: Evidence[]): Promise<Viewable>;
   /** Who is using the app (for the `by` of a decision). */
   viewer?: { accountId?: string };
 }
@@ -41,6 +47,16 @@ export function makeHandlers(deps: HandlerDeps) {
     if (!stored) throw new Error('Unknown case.');
     return stored;
   };
+  /**
+   * What THIS viewer may see of a case: evidence from sources they cannot open becomes a
+   * placeholder. The clocks and ladder were computed from the full evidence before this,
+   * so hidden items still count. One batched lookup per call (see forgeVisibility.ts).
+   */
+  const forViewer = async (d: CaseDetail | null): Promise<CaseDetail | null> => {
+    if (!d) return null;
+    const evidence = restrictEvidence(d.evidence, await deps.viewable(d.evidence));
+    return { ...d, evidence, clocks: redactClocks(d.clocks, evidence) };
+  };
   return {
     /** Case list for the home screen. */
     async getCases(): Promise<CasesResponse> {
@@ -49,7 +65,7 @@ export function makeHandlers(deps: HandlerDeps) {
     },
 
     async getCase(id: unknown): Promise<CaseResponse> {
-      return { detail: await loadDetail(deps.kv, id) };
+      return { detail: await forViewer(await loadDetail(deps.kv, id)) };
     },
 
     /** Accept, reject or clear (undo) one evidence item; returns the recomputed case. */
@@ -58,12 +74,15 @@ export function makeHandlers(deps: HandlerDeps) {
       const c = await writeCase(input.id);
       if (typeof input.evidenceId !== 'string' || !input.evidenceId) throw new Error('Missing evidence id.');
       const reason = String(input.reason ?? '').trim().slice(0, 500);
+      // A person who cannot open the source must not rule on it (G-3.10).
+      const visible = await forViewer(await loadDetail(deps.kv, input.id));
+      if (visible?.evidence.find((e) => e.id === input.evidenceId)?.restricted) throw new Error('You cannot open this source, so you cannot assess it.');
       let updated: Evidence;
       if (input.decision === 'clear') updated = await clearAssessment(deps.kv, c.cveId, input.evidenceId);
       else if (input.decision === 'accepted' || input.decision === 'rejected') {
         updated = await assessEvidence(deps.kv, c.cveId, input.evidenceId, { decision: input.decision, by: deps.viewer?.accountId ?? 'unknown', at: deps.now(), reason });
       } else throw new Error('Decision must be accepted, rejected or clear.');
-      return { detail: await loadDetail(deps.kv, input.id, [updated]) };
+      return { detail: await forViewer(await loadDetail(deps.kv, input.id, [updated])) };
     },
 
     /** "Start awareness clock": records now as `startedAt`. Does nothing if already started. */
@@ -71,7 +90,7 @@ export function makeHandlers(deps: HandlerDeps) {
       await requireAdmin();
       const c = await writeCase(id);
       const next: Case = c.startedAt ? c : await upsertCase(deps.kv, { cveId: c.cveId, productKey: c.productKey, startedAt: deps.now() });
-      return { detail: await loadDetail(deps.kv, id, [], next) };
+      return { detail: await forViewer(await loadDetail(deps.kv, id, [], next)) };
     },
 
     /** Set (or clear with null) when a corrective measure became available: a UTC ISO time or a date. */
@@ -86,12 +105,12 @@ export function makeHandlers(deps: HandlerDeps) {
       }
       const { correctiveAvailableAt: _old, ...rest } = c;
       await deps.kv.set(`case:${c.productKey}:${c.cveId}`, value ? { ...rest, correctiveAvailableAt: value } : rest);
-      return { detail: await loadDetail(deps.kv, input.id, [], value ? { ...rest, correctiveAvailableAt: value } : rest) };
+      return { detail: await forViewer(await loadDetail(deps.kv, input.id, [], value ? { ...rest, correctiveAvailableAt: value } : rest)) };
     },
 
     /** The CRA Art. 14 packet for one case. `siteUrl` (https, atlassian.net) makes appendix links absolute. */
     async getPacket(input: { id?: unknown; siteUrl?: unknown }): Promise<Packet | null> {
-      const d = await loadDetail(deps.kv, input.id);
+      const d = await forViewer(await loadDetail(deps.kv, input.id));
       if (!d) return null;
       const siteUrl = typeof input.siteUrl === 'string' && /^https:\/\/[a-z0-9-]+\.atlassian\.net\/?$/.test(input.siteUrl) ? input.siteUrl : undefined;
       return buildPacket({

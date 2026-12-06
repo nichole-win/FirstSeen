@@ -70,6 +70,8 @@ export interface Evidence {
   excerpt?: string;
   basis: Basis;
   assessment?: Assessment;
+  /** Set only on what is SENT to a viewer who cannot open the source (G-3.10); never stored. */
+  restricted?: boolean;
 }
 
 /** Where feed data came from for a case: "live" or the date of the snapshot used. */

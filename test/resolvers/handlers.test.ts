@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { makeHandlers } from '../../src/resolvers/handlers';
+import { makeHandlers, type HandlerDeps } from '../../src/resolvers/handlers';
+import { sourcesOf } from '../../src/core/visibility';
+import type { Evidence } from '../../src/core/types';
 import type { ScanEvent } from '../../src/scan/scanner';
 import { previewDetail } from '../../src/resolvers/preview';
 import { memoryKv } from '../../src/store/memoryKv';
@@ -7,17 +9,23 @@ import { saveEvidence, upsertCase } from '../../src/store/store';
 
 const form = { key: 'th-200', name: 'Heatwise TH-200', jiraProjectKeys: 'fsdemo', confluenceSpaceKeys: 'FSDEMO', sbom: { pageId: '2' } };
 
-function setup(admin = true) {
+/** A viewer who can open everything (the normal admin case). */
+const allVisible = async (evidence: Evidence[]) => {
+  const { issueKeys, pageIds } = sourcesOf(evidence);
+  return { issueKeys: new Set(issueKeys), pageIds: new Set(pageIds) };
+};
+
+function setup(admin = true, viewable: HandlerDeps['viewable'] = allVisible) {
   const kv = memoryKv();
   const pushed: ScanEvent[] = [];
-  const h = makeHandlers({ kv, isAdmin: async () => admin, pushScan: async (e) => (pushed.push(e), 'job-1'), now: () => '2026-12-12T14:00:00.000Z', viewer: { accountId: 'acc-1' } });
+  const h = makeHandlers({ kv, isAdmin: async () => admin, viewable, pushScan: async (e) => (pushed.push(e), 'job-1'), now: () => '2026-12-12T14:00:00.000Z', viewer: { accountId: 'acc-1' } });
   return { kv, pushed, h };
 }
 
 const ID = 'th-200:CVE-2026-48710';
 /** The demo story as stored data: product, case and evidence. */
-async function seeded(admin = true) {
-  const x = setup(admin);
+async function seeded(admin = true, viewable: HandlerDeps['viewable'] = allVisible) {
+  const x = setup(admin, viewable);
   await x.h.saveProduct(form).catch(() => undefined);
   if (!admin) await saveProductDirect(x.kv);
   await upsertCase(x.kv, { cveId: 'CVE-2026-48710', productKey: 'th-200', feedSnapshot: { kev: 'snapshot 2026-12-04', osv: 'live' } });
@@ -167,5 +175,50 @@ describe('the packet', () => {
     const evil = (await h.getPacket({ id: ID, siteUrl: 'https://evil.example.com' }))!;
     expect(evil.appendix).not.toContain('evil.example.com');
     expect(await h.getPacket({ id: 'th-200:CVE-2030-0001' })).toBeNull();
+  });
+});
+
+
+describe('viewer permission filter (G-3.10)', () => {
+  const canOpenNothing = async () => ({ issueKeys: new Set<string>(), pageIds: new Set<string>() });
+
+  it('an admin who can open every source gets the full evidence', async () => {
+    const { h } = await seeded();
+    const d = (await h.getCase(ID)).detail!;
+    expect(d.evidence.some((e) => e.restricted)).toBe(false);
+    expect(d.evidence.some((e) => e.excerpt)).toBe(true);
+  });
+
+  it('hides the text and link of sources the viewer cannot open, but keeps the case, times and clocks', async () => {
+    const full = (await (await seeded()).h.getCase(ID)).detail!;
+    const { h } = await seeded(true, canOpenNothing);
+    const d = (await h.getCase(ID)).detail!;
+    const hidden = d.evidence.filter((e) => e.restricted);
+    expect(hidden.length).toBeGreaterThan(0);
+    for (const e of hidden) expect(e).toMatchObject({ ref: { url: '' } });
+    expect(JSON.stringify(d)).not.toContain('starlette'); // no source text anywhere in the response
+    expect(d.evidence.map((e) => [e.id, e.observedAt])).toEqual(full.evidence.map((e) => [e.id, e.observedAt]));
+    expect(d.clocks.arguable?.at).toBe(full.clocks.arguable?.at);
+    expect(d.gapMs).toBe(full.gapMs);
+  });
+
+  it('the packet appendix of a restricted viewer carries no source text', async () => {
+    const { h } = await seeded(true, canOpenNothing);
+    const p = (await h.getPacket({ id: ID }))!;
+    expect(p.appendix).toContain('Restricted source');
+    expect(p.appendix).not.toContain('starlette');
+  });
+
+  it('a viewer cannot accept or reject an item they cannot open', async () => {
+    const { h } = await seeded(true, canOpenNothing);
+    const target = (await h.getCase(ID)).detail!.evidence.find((e) => e.restricted)!;
+    await expect(h.assess({ id: ID, evidenceId: target.id, decision: 'accepted' })).rejects.toThrow(/cannot open/);
+  });
+
+  it('writes return the viewer-filtered case too', async () => {
+    const { h } = await seeded(true, canOpenNothing);
+    const r = await h.startAwareness(ID);
+    expect(r.detail!.evidence.some((e) => e.restricted)).toBe(true);
+    expect(r.detail!.startedAt).toBeDefined();
   });
 });

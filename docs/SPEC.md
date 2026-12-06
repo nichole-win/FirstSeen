@@ -159,6 +159,19 @@ docs/          # SPEC.md, SPIKES.md, spike-results.md, DEMO.md
 | Feeds | OSV `querybatch` 1.3 s and `vulns` 0.2 s; KEV 1.9 MB / 1811 entries downloads in about 0.2 s and parses in about 4 ms (peak ~130 MB of 512 MB). Snapshots in `data/snapshots/` (`npm run snapshots`). EUVD is **not verified**: only the public `/api/exploitedvulnerabilities` endpoint was seen to respond, with no docs, so it stays optional. |
 | Runtime limits | UI / resolver calls 25 s; web triggers and actions 55 s; consumers and scheduled triggers up to 900 s (`timeoutSeconds`, default 55 s). Queue: 50 events and 200 KB per push, 500 events per minute, `delayInSeconds` ≤ 900. Function memory 512 MB is enough. **Consequence:** the "Scan now" button enqueues a backfill and the UI polls progress; scans never run inside a resolver call. |
 
+### 2.8b Viewer permission filter (G-3.10, decisions Dec 2026)
+
+Scans run as the app, so the store can hold evidence from sources a given viewer may not open. Everything sent to the UI goes through the filter; the clocks and ladder are computed from the FULL evidence first.
+- **Who is checked:** everyone, admins too. A Jira admin is not automatically allowed to open every issue or page. Public feeds (KEV, OSV, EUVD) and human notes have no Jira/Confluence source and are never hidden.
+- **Placeholder:** a hidden item keeps id, kind, source type, time, precision, basis and the accept/reject decision. It loses excerpt, actor, link, issue key, comment id, page id and the free-text reason. The UI shows "Restricted source", no link and no Accept/Reject.
+- **A decisive item is hidden:** the clocks still count it (they are facts about the case, and its time is shown); the viewer is told it still counts. A rejected hidden item stays excluded.
+- **Cannot assess what you cannot open:** `assess` is refused for a restricted item.
+- **Packet:** built from the restricted evidence, so the appendix says "Restricted source" and fields that quote source text show as "needs your input". A person who can open the sources should build the packet that is filed.
+- **Fail closed:** if the Jira or Confluence lookup fails, everything from that product is hidden (never shown).
+- **Case list:** the list shows case id, product, highest rung and gap for everyone. These are aggregates and name no source. A viewer who can open none of the sources still learns that a case exists for that CVE and product.
+- **Cost:** two parallel calls per case view (Jira and Confluence, 100 sources per call), well inside 25 s. A trashed or draft Confluence page does not come back from the lookup and is treated as hidden.
+- **Not covered:** the Rovo agent (if built) must apply the same filter.
+
 ### 2.8 Final manifest permissions
 **Classic scopes (minimum for the `[must]` goals):**
 | Scope | Used for |

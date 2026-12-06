@@ -11,6 +11,7 @@ import { Queue } from '@forge/events';
 import { SCAN_QUEUE_KEY } from '../scan/consumer';
 import { forgeKv } from '../store/forgeKv';
 import { isJiraAdmin } from './forgeAuth';
+import { lookupViewable } from './forgeVisibility';
 import { makeHandlers } from './handlers';
 
 const resolver = new Resolver();
@@ -21,6 +22,7 @@ const forRequest = (context: { accountId?: string } | undefined) =>
     kv: forgeKv,
     isAdmin: isJiraAdmin,
     pushScan: async (event) => (await new Queue({ key: SCAN_QUEUE_KEY }).push({ body: event })).jobId,
+    viewable: lookupViewable, // asked as the viewer: Jira and Confluence apply their own permissions
     now: () => new Date().toISOString(), // stamps a person's action only, never evidence
     viewer: { accountId: context?.accountId },
   });
