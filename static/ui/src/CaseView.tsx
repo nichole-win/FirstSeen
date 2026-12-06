@@ -1,49 +1,117 @@
+import { useEffect, useState } from 'react';
 import type { Clock } from '../../../src/core/clocks';
 import type { Evidence, EvidenceKind } from '../../../src/core/types';
 import type { CaseDetail } from '../../../src/resolvers/types';
+import { assess, openLink, setCorrectiveDate, startAwareness } from './api';
 import { formatDuration, formatEvidenceTime, formatUtc } from './format';
+import { PacketView } from './PacketView';
 
-/** The hero (two clocks and the gap) followed by the evidence ladder. */
-export function CaseView({ detail }: { detail: CaseDetail }) {
+interface Props {
+  detail: CaseDetail;
+  viewer: { isAdmin: boolean; accountId?: string };
+  siteUrl?: string;
+  onChanged: (detail: CaseDetail | null) => void;
+  onError: (message: string) => void;
+}
+
+/** One case: clocks, then a tab for the evidence ladder and a tab for the CRA packet. */
+export function CaseView(props: Props) {
+  const [tab, setTab] = useState<'evidence' | 'packet'>('evidence');
   return (
     <>
-      <ClockHero detail={detail} />
-      <EvidenceLadder detail={detail} />
+      <ClockHero {...props} />
+      <nav className="tabs" aria-label="Case sections">
+        <button className={tab === 'evidence' ? 'tab active' : 'tab'} onClick={() => setTab('evidence')}>Evidence</button>
+        <button className={tab === 'packet' ? 'tab active' : 'tab'} onClick={() => setTab('packet')}>CRA packet</button>
+      </nav>
+      {tab === 'evidence' ? <EvidenceLadder {...props} /> : <PacketView id={props.detail.id} siteUrl={props.siteUrl} detail={props.detail} />}
     </>
   );
 }
 
-function ClockHero({ detail }: { detail: CaseDetail }) {
-  const { clocks } = detail;
+const PART: Record<string, string> = { internalMention: 'an internal mention', affects: 'that it affects the product', exploited: 'exploitation' };
+
+/** Run a write, hand back the recomputed case, report a failure in plain words. */
+function useWrite(props: Props) {
+  const [busy, setBusy] = useState(false);
+  const run = async (work: () => Promise<{ detail: CaseDetail | null }>) => {
+    setBusy(true);
+    try {
+      props.onChanged((await work()).detail);
+    } catch (e) {
+      props.onError(String(e).replace(/^Error: /, ''));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return { busy, run };
+}
+
+function ClockHero(props: Props) {
+  const { detail, viewer } = props;
+  const { clocks, case: c } = detail;
+  const { busy, run } = useWrite(props);
+  const [date, setDate] = useState(c.correctiveAvailableAt?.slice(0, 10) ?? '');
+  useEffect(() => setDate(c.correctiveAvailableAt?.slice(0, 10) ?? ''), [c.correctiveAvailableAt]);
+
   return (
     <section className="card hero" aria-label="Two clocks">
       <h2>{detail.cveId} · {detail.productName}</h2>
-      {clocks.gapMs !== undefined && (
-        <p className="gap" role="status">
-          {clocks.gapMs > 0
-            ? <>Evidence suggests the arguable clock started <strong>{formatDuration(clocks.gapMs)}</strong> before the started clock.</>
-            : <>The started clock began {formatDuration(-clocks.gapMs)} before the arguable clock.</>}
-        </p>
-      )}
+      <GapBanner detail={detail} />
+      <div className="tags">
+        <FeedTag label="KEV" value={c.feedSnapshot?.kev} />
+        <FeedTag label="OSV" value={c.feedSnapshot?.osv} />
+      </div>
       <div className="clocks">
-        <ClockCard title="Started" note="A person confirmed awareness in FirstSeen." clock={clocks.started} />
+        <ClockCard
+          title="Started"
+          note="A person confirmed awareness in FirstSeen."
+          clock={clocks.started}
+          action={!c.startedAt && (
+            <button className="btn btn-primary" disabled={busy || !viewer.isAdmin} onClick={() => run(() => startAwareness(detail.id))}
+              title={viewer.isAdmin ? undefined : 'Only a Jira administrator can start the clock'}>
+              Start awareness clock
+            </button>
+          )}
+        />
         <ClockCard
           title="Arguable"
           note={clocks.arguable
-            ? `Latest of internal mention, affects and exploited (here: ${labelOf(clocks.decidedBy)}).`
-            : `Not started yet. Still missing: ${clocks.missing.map(labelOf).join(', ')}.`}
+            ? `The latest of internal mention, affects and exploited (here: ${PART[clocks.decidedBy ?? '']?.replace(/^an? /, '')}).`
+            : `Not started yet. Still missing: ${clocks.missing.map((m) => PART[m]).join(', ')}.`}
           clock={clocks.arguable}
         />
+      </div>
+      <div className="corrective">
+        <label htmlFor="corrective">Corrective measure available</label>
+        <input id="corrective" type="date" value={date} onChange={(e) => setDate(e.target.value)} disabled={!viewer.isAdmin || busy} />
+        <button className="btn btn-small" disabled={!viewer.isAdmin || busy || !date || date === c.correctiveAvailableAt?.slice(0, 10)} onClick={() => run(() => setCorrectiveDate(detail.id, date))}>Save</button>
+        {c.correctiveAvailableAt && <button className="btn btn-small" disabled={!viewer.isAdmin || busy} onClick={() => run(() => setCorrectiveDate(detail.id, null))}>Clear</button>}
+        <span className="muted">Starts the 14-day final report deadline (shown as start of that day, UTC).</span>
       </div>
     </section>
   );
 }
 
-function labelOf(part: string | undefined): string {
-  return part === 'internalMention' ? 'internal mention' : part === 'affects' ? 'affects our product' : part === 'exploited' ? 'exploited' : '';
+function GapBanner({ detail }: { detail: CaseDetail }) {
+  const { clocks } = detail;
+  if (clocks.gapMs !== undefined && clocks.arguable) {
+    const approx = clocks.arguable.approximate ? ' (approximate: a source gives the date only)' : '';
+    return clocks.gapMs > 0
+      ? <p className="gap" role="status">Evidence suggests the arguable clock started <strong>{formatDuration(clocks.gapMs)}</strong> before the started clock{approx}.</p>
+      : <p className="gap" role="status">The started clock began {formatDuration(-clocks.gapMs)} before the arguable clock.</p>;
+  }
+  if (clocks.arguable) return <p className="gap" role="status">Evidence suggests the arguable clock started {formatUtc(clocks.arguable.at)}. Start the awareness clock to measure the gap.</p>;
+  return <p className="gap" role="status">There is not enough evidence yet to say when the arguable clock started.</p>;
 }
 
-function ClockCard({ title, note, clock }: { title: string; note: string; clock?: Clock }) {
+function FeedTag({ label, value }: { label: string; value?: string }) {
+  if (!value) return null;
+  const live = value === 'live';
+  return <span className={live ? 'badge badge-green' : value.startsWith('snapshot') ? 'badge badge-amber' : 'badge badge-grey'} title={live ? 'Fetched live during the scan.' : 'The saved snapshot was used, not live data.'}>{label}: {value}</span>;
+}
+
+function ClockCard({ title, note, clock, action }: { title: string; note: string; clock?: Clock; action?: React.ReactNode }) {
   return (
     <div className="clock">
       <h3>{title} clock</h3>
@@ -60,6 +128,7 @@ function ClockCard({ title, note, clock }: { title: string; note: string; clock?
       ) : (
         <p className="clock-time muted">not started</p>
       )}
+      {action}
     </div>
   );
 }
@@ -71,7 +140,8 @@ const RUNGS: { kind: EvidenceKind; title: string; hint: string }[] = [
   { kind: 'ASSESSED', title: 'Assessed', hint: 'A person accepted the affects and exploited evidence.' },
 ];
 
-function EvidenceLadder({ detail }: { detail: CaseDetail }) {
+function EvidenceLadder(props: Props) {
+  const { detail } = props;
   const reached = new Set(detail.ladder.reached);
   return (
     <section className="card" aria-label="Evidence ladder">
@@ -84,10 +154,8 @@ function EvidenceLadder({ detail }: { detail: CaseDetail }) {
               <span className="dot" aria-hidden="true" />
               <div>
                 <h3>{rung.title} {reached.has(rung.kind) ? <span className="badge badge-green">reached</span> : <span className="badge badge-grey">not yet</span>}</h3>
-                <p className="muted">{rung.hint}</p>
-                <ul className="evidence">
-                  {items.map((e) => <EvidenceItem key={e.id} e={e} />)}
-                </ul>
+                <p className="muted">{rung.hint}{rung.kind === 'ASSESSED' && ' Accept at least one affects item and one exploited item below.'}</p>
+                <ul className="evidence">{items.map((e) => <EvidenceItem key={e.id} e={e} props={props} />)}</ul>
               </div>
             </li>
           );
@@ -97,13 +165,54 @@ function EvidenceLadder({ detail }: { detail: CaseDetail }) {
   );
 }
 
-function EvidenceItem({ e }: { e: Evidence }) {
+/** Where to send the reader: the exact Jira issue/comment or Confluence page version. */
+export function sourcePath(e: Evidence): string {
+  if (e.ref.issueKey && e.ref.commentId) return `/browse/${e.ref.issueKey}?focusedCommentId=${e.ref.commentId}`;
+  return e.ref.url;
+}
+function sourceLabel(e: Evidence): string {
+  if (e.ref.issueKey) return e.ref.commentId ? `${e.ref.issueKey}, comment ${e.ref.commentId}` : e.ref.changeId ? `${e.ref.issueKey}, description change` : e.ref.issueKey;
+  if (e.ref.pageId) return `Confluence page ${e.ref.pageId}${e.ref.version ? `, version ${e.ref.version}` : ''}`;
+  return e.source === 'kev' ? 'CISA KEV catalogue' : e.source;
+}
+
+function EvidenceItem({ e, props }: { e: Evidence; props: Props }) {
+  const { viewer } = props;
+  const { busy, run } = useWrite(props);
+  const [pending, setPending] = useState<'accepted' | 'rejected' | null>(null);
+  const [reason, setReason] = useState('');
+  const decide = async (decision: 'accepted' | 'rejected' | 'clear') => {
+    await run(() => assess(props.detail.id, e.id, decision, reason));
+    setPending(null);
+    setReason('');
+  };
+  const a = e.assessment;
+  const who = a ? (a.by === viewer.accountId ? 'you' : 'a team member') : '';
+  const href = `${props.siteUrl ?? ''}${sourcePath(e)}`;
   return (
-    <li>
+    <li className={a?.decision === 'rejected' ? 'item rejected' : 'item'}>
       <span className="when">{formatEvidenceTime(e.observedAt, e.precision)}</span>
       <span className="badge badge-grey">{e.source}</span>
-      {e.basis === 'inferred' && <span className="badge badge-amber" title="Read from wording; a person should confirm it.">inferred</span>}
+      {e.basis === 'inferred' && <span className="badge badge-amber" title="Read from wording or dated by a quick search; a person should confirm it.">inferred</span>}
+      {a && <span className={a.decision === 'accepted' ? 'badge badge-green' : 'badge badge-red'}>{a.decision} by {who}</span>}
+      <a className="source" href={href} onClick={(ev) => { ev.preventDefault(); void openLink(sourcePath(e)); }}>{sourceLabel(e)} ↗</a>
       {e.excerpt && <blockquote>{e.excerpt}</blockquote>}
+      {a?.reason && <p className="muted">Reason: {a.reason}</p>}
+      {a?.decision === 'rejected' && <p className="muted">Excluded from the clocks.</p>}
+
+      {viewer.isAdmin && (pending ? (
+        <div className="decide">
+          <input aria-label="Reason (optional)" placeholder="Reason (optional)" value={reason} maxLength={500} onChange={(ev) => setReason(ev.target.value)} />
+          <button className="btn btn-small btn-primary" disabled={busy} onClick={() => decide(pending)}>Confirm {pending === 'accepted' ? 'accept' : 'reject'}</button>
+          <button className="btn btn-small" disabled={busy} onClick={() => setPending(null)}>Cancel</button>
+        </div>
+      ) : (
+        <div className="decide">
+          <button className="btn btn-small" disabled={busy || a?.decision === 'accepted'} onClick={() => setPending('accepted')}>Accept</button>
+          <button className="btn btn-small" disabled={busy || a?.decision === 'rejected'} onClick={() => setPending('rejected')}>Reject</button>
+          {a && <button className="btn btn-small" disabled={busy} onClick={() => decide('clear')}>Undo</button>}
+        </div>
+      ))}
     </li>
   );
 }

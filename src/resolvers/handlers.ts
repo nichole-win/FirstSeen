@@ -3,11 +3,15 @@
  * so they can be tested without Forge; index.ts connects them to the real ones.
  * Changing settings and starting scans need a Jira administrator.
  */
+import { buildPacket, DISCLAIMER, type Packet } from '../core/packet';
 import { validateProduct } from '../core/product';
-import type { Product } from '../core/types';
+import { isUtcIso } from '../core/time';
+import type { Case, Evidence, Product } from '../core/types';
 import type { KvStore } from '../store/kv';
-import { getProduct, listProducts, saveProduct } from '../store/store';
+import { assessEvidence, clearAssessment, getCase, getProduct, listProducts, saveProduct, upsertCase } from '../store/store';
 import { beginScan, getProgress, type ScanEvent, type ScanProgress } from '../scan/scanner';
+import { loadCases, loadDetail, parseCaseId } from './cases';
+import type { CaseResponse, CasesResponse } from './types';
 
 export interface HandlerDeps {
   kv: KvStore;
@@ -15,6 +19,14 @@ export interface HandlerDeps {
   isAdmin(): Promise<boolean>;
   /** Put the first scan event on the queue; returns the job id. */
   pushScan(event: ScanEvent): Promise<string>;
+  /**
+   * The time of a person's action, as UTC ISO. This stamps what a PERSON did in FirstSeen
+   * (a decision, "awareness confirmed"); it is never used to date evidence, which always
+   * comes from the source system.
+   */
+  now(): string;
+  /** Who is using the app (for the `by` of a decision). */
+  viewer?: { accountId?: string };
 }
 
 export type Saved = { ok: true; product: Product } | { ok: false; errors: string[] };
@@ -23,7 +35,76 @@ export function makeHandlers(deps: HandlerDeps) {
   const requireAdmin = async () => {
     if (!(await deps.isAdmin())) throw new Error('Only a Jira administrator can do this.');
   };
+  const writeCase = async (id: unknown) => {
+    const parsed = parseCaseId(id);
+    const stored = parsed && (await getCase(deps.kv, parsed.productKey, parsed.cveId));
+    if (!stored) throw new Error('Unknown case.');
+    return stored;
+  };
   return {
+    /** Case list for the home screen. */
+    async getCases(): Promise<CasesResponse> {
+      const { products, cases } = await loadCases(deps.kv);
+      return { disclaimer: DISCLAIMER, viewer: { isAdmin: await deps.isAdmin(), accountId: deps.viewer?.accountId }, products, cases };
+    },
+
+    async getCase(id: unknown): Promise<CaseResponse> {
+      return { detail: await loadDetail(deps.kv, id) };
+    },
+
+    /** Accept, reject or clear (undo) one evidence item; returns the recomputed case. */
+    async assess(input: { id?: unknown; evidenceId?: unknown; decision?: unknown; reason?: unknown }): Promise<CaseResponse> {
+      await requireAdmin();
+      const c = await writeCase(input.id);
+      if (typeof input.evidenceId !== 'string' || !input.evidenceId) throw new Error('Missing evidence id.');
+      const reason = String(input.reason ?? '').trim().slice(0, 500);
+      let updated: Evidence;
+      if (input.decision === 'clear') updated = await clearAssessment(deps.kv, c.cveId, input.evidenceId);
+      else if (input.decision === 'accepted' || input.decision === 'rejected') {
+        updated = await assessEvidence(deps.kv, c.cveId, input.evidenceId, { decision: input.decision, by: deps.viewer?.accountId ?? 'unknown', at: deps.now(), reason });
+      } else throw new Error('Decision must be accepted, rejected or clear.');
+      return { detail: await loadDetail(deps.kv, input.id, [updated]) };
+    },
+
+    /** "Start awareness clock": records now as `startedAt`. Does nothing if already started. */
+    async startAwareness(id: unknown): Promise<CaseResponse> {
+      await requireAdmin();
+      const c = await writeCase(id);
+      const next: Case = c.startedAt ? c : await upsertCase(deps.kv, { cveId: c.cveId, productKey: c.productKey, startedAt: deps.now() });
+      return { detail: await loadDetail(deps.kv, id, [], next) };
+    },
+
+    /** Set (or clear with null) when a corrective measure became available: a UTC ISO time or a date. */
+    async setCorrectiveDate(input: { id?: unknown; date?: unknown }): Promise<CaseResponse> {
+      await requireAdmin();
+      const c = await writeCase(input.id);
+      let value: string | undefined;
+      if (input.date !== null && input.date !== undefined && input.date !== '') {
+        const raw = String(input.date);
+        value = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? `${raw}T00:00:00.000Z` : raw;
+        if (!isUtcIso(value)) throw new Error('The date must be a real date (YYYY-MM-DD).');
+      }
+      const { correctiveAvailableAt: _old, ...rest } = c;
+      await deps.kv.set(`case:${c.productKey}:${c.cveId}`, value ? { ...rest, correctiveAvailableAt: value } : rest);
+      return { detail: await loadDetail(deps.kv, input.id, [], value ? { ...rest, correctiveAvailableAt: value } : rest) };
+    },
+
+    /** The CRA Art. 14 packet for one case. `siteUrl` (https, atlassian.net) makes appendix links absolute. */
+    async getPacket(input: { id?: unknown; siteUrl?: unknown }): Promise<Packet | null> {
+      const d = await loadDetail(deps.kv, input.id);
+      if (!d) return null;
+      const siteUrl = typeof input.siteUrl === 'string' && /^https:\/\/[a-z0-9-]+\.atlassian\.net\/?$/.test(input.siteUrl) ? input.siteUrl : undefined;
+      return buildPacket({
+        cveId: d.cveId,
+        productKey: d.productKey,
+        product: { name: d.product.name, ...(d.product.version ? { version: d.product.version } : {}) },
+        case: { startedAt: d.case.startedAt, correctiveAvailableAt: d.case.correctiveAvailableAt, status: d.case.status },
+        evidence: d.evidence,
+        feedSnapshot: d.case.feedSnapshot,
+        siteUrl,
+      });
+    },
+
     getProducts: (): Promise<Product[]> => listProducts(deps.kv),
 
     async saveProduct(input: unknown): Promise<Saved> {

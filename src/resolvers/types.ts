@@ -5,36 +5,44 @@
  */
 import type { ClockResult } from '../core/clocks';
 import type { LadderStatus } from '../core/ladder';
-import type { Evidence } from '../core/types';
+import type { Packet } from '../core/packet';
+import type { Case, Evidence, Product } from '../core/types';
+import type { ScanProgress } from '../scan/scanner';
+
+export type { Packet, ScanProgress, Product };
 
 /** One row of the case list. */
 export interface CaseSummary {
+  /** `<productKey>:<cveId>` */
   id: string;
-  company: string;
+  productKey: string;
   productName: string;
   cveId: string;
+  status: Case['status'];
   /** Milliseconds between the arguable and started clocks, if both exist. */
   gapMs?: number;
   /** Highest ladder rung reached. */
   rung: LadderStatus['rung'];
+  startedAt?: string;
 }
 
 /** Everything the case view needs. */
 export interface CaseDetail extends CaseSummary {
+  case: Case;
+  product: Product;
   clocks: ClockResult;
   ladder: LadderStatus;
   evidence: Evidence[];
 }
 
 export interface CasesResponse {
-  /** True while the data comes from the built-in fixture, not Forge Storage (until G-3.1b). */
-  fixture: boolean;
   disclaimer: string;
+  /** What the person using the app may do. */
+  viewer: { isAdmin: boolean; accountId?: string };
+  products: Product[];
   cases: CaseSummary[];
 }
 
 export interface CaseResponse {
-  fixture: boolean;
-  disclaimer: string;
   detail: CaseDetail | null;
 }
