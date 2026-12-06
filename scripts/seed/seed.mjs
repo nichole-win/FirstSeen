@@ -55,7 +55,7 @@ if (!actors.manager[0] || !actors.manager[1]) {
 }
 
 /** Call the site's REST API as one of the two story actors. */
-async function api(actor, method, path, body) {
+async function api(actor, method, path, body, attempt = 1) {
   const res = await fetch(`https://${site}${path}`, {
     method,
     headers: {
@@ -66,6 +66,12 @@ async function api(actor, method, path, body) {
     body: body && JSON.stringify(body),
   });
   const text = await res.text();
+  // Confluence answers 409 when an edit lands while the previous save is still being
+  // committed; waiting a moment and retrying the same request fixes it.
+  if (res.status === 409 && attempt < 6) {
+    await new Promise((r) => setTimeout(r, 1500));
+    return api(actor, method, path, body, attempt + 1);
+  }
   if (!res.ok) throw new Error(`${method} ${path} as ${actor}: ${res.status} ${text.slice(0, 400)}`);
   return text ? JSON.parse(text) : null;
 }

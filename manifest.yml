@@ -26,6 +26,8 @@ permissions:
     - read:jira-work
     # G-0.3 spike: CQL search as the app (classic scope for GET /wiki/rest/api/search).
     - search:confluence
+    # G-0.4 spike: read page versions and old bodies as the app (v2 pages API).
+    - read:page:confluence
   external:
     fetch:
       # Server-side calls to public vulnerability feeds only. No site data is

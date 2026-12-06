@@ -12,7 +12,8 @@
     "snapshots": "node scripts/snapshots.mjs",
     "spike:s1a": "node --env-file=.env scripts/spikes/s1a.mjs",
     "seed:setup": "node --env-file=.env scripts/seed/setup.mjs",
-    "spike:s1b": "node --env-file=.env scripts/spikes/s1b.mjs"
+    "spike:s1b": "node --env-file=.env scripts/spikes/s1b.mjs",
+    "spike:s2": "node --env-file=.env scripts/spikes/s2.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

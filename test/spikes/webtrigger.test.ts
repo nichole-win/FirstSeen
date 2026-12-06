@@ -47,3 +47,11 @@ describe('confluence search spike queries', () => {
     expect(() => buildCql('X" OR space = "Y')).toThrow();
   });
 });
+
+describe('confluence versions spike', () => {
+  it('only accepts numeric page ids', async () => {
+    const { runConfluenceVersionsSpike } = await import('../../src/spikes/confluenceVersions');
+    await expect(runConfluenceVersionsSpike('123/../456')).rejects.toThrow();
+    await expect(runConfluenceVersionsSpike('')).rejects.toThrow();
+  });
+});

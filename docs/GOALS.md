@@ -28,7 +28,8 @@ There are no dates. Work on goals whenever you like, as many or as few at a time
   - *Note:* PASS: all three placements found 5-7 s after creation by `text ~ "\"CVE-...\""`; look-alike id never a false positive. Bare `CVE` finds nothing but `CVE*` finds everything, which becomes the backfill query. Details in docs/spike-results.md.
 - [x] **G-0.3** `[must]` S1b: find a CVE ID in a Confluence page via CQL. Decide the search strategy. *needs 0.1*
   - *Note:* PASS: found in body, code macro and title in 16-18 s; look-alike not returned. Bare word `text ~ "CVE"` works here (unlike Jira), so backfill = `text ~ "CVE"` + local regex. Details in docs/spike-results.md.
-- [ ] **G-0.4** `[must]` S2a: list a page's versions and fetch the body of an old version. *needs 0.1*
+- [x] **G-0.4** `[must]` S2a: list a page's versions and fetch the body of an old version. *needs 0.1*
+  - *Note:* PASS: v2 `GET /pages/{id}?version=N&body-format=storage` really returns the historical body (checked on a continuous and a flapping page); ~100 ms per fetch; the single-version endpoint has no body. Retry on 409 when saving quickly. Details in docs/spike-results.md.
 - [ ] **G-0.5a** `[must]` S2b: run firstVersion against a real 8-version page and get v4. *needs 0.4*
 - [ ] **G-0.5b** `[must]` S2c: from a Jira-context function, call `requestConfluence`; confirm storage is per product (Confluence-install data not readable from Jira). **Blocker for the Confluence design.** *needs 0.1b*
 - [x] **G-0.6** `[must]` S3a: call OSV querybatch and vulns from deployed Forge. *needs 0.1*

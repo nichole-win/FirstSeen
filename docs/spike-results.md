@@ -75,3 +75,14 @@ Four pages created via the v2 API (`npm run spike:s1b`): id in the body, id only
 - **Scope of search:** pages only here. Footer/inline comments are separate content (`type = comment`) and are not covered; add only if the demo needs them.
 - **Permissions note:** the app user could see the space and its pages without extra setup. On a customer site, pages the app user cannot view will not be found, so the product-setup screen (G-2.6) should say which spaces to grant.
 - **Side result for G-0.5b:** the webtrigger URL is the same for the Jira and Confluence installs (there is one installation ID for both products), and a function that is not tied to a product module called `requestConfluence` successfully. The question that remains for G-0.5b is the same call from inside a Jira *module* (resolver or trigger).
+
+## S2a: Confluence page versions and old bodies (G-0.4): PASS
+Docs: Confluence Cloud REST API v2 (https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-version/ and `api-group-page`), classic scope `read:page:confluence`, run as the app from the deployed spike. Two pages with 8 versions each were built in FSSPIKE (`npm run spike:s2`): *continuous* (id added in v4, stays) and *flapping* (id in v3-v4, removed in v5-v6, back in v7-v8).
+
+- **List versions:** `GET /wiki/api/v2/pages/{id}/versions?limit=100` returns `number, createdAt, authorId, message, minorEdit` per version, 8 results in 112-318 ms, no next page. Cursor paging (`_links.next`) is needed past the limit.
+- **Old body:** `GET /wiki/api/v2/pages/{id}?version=N&body-format=storage` returns the body **of that version**: `body.storage.value`, with `version.number` equal to N. Verified, not assumed: for *continuous* the id is absent from v1-v3 and present from v4; for *flapping* it appears in v3-v4, vanishes in v5-v6 and returns in v7-v8.
+- **Cost:** 75-220 ms per version fetch (typically about 100 ms), so a linear scan of 20 versions takes about 2 s, well inside the 55 s webtrigger/resolver limit, and the 900 s consumer limit leaves room for large pages.
+- **Single-version endpoint** `GET /pages/{id}/versions/{n}` returns **no body** (keys: number, authorId, message, createdAt, minorEdit, collaborators, prevVersion, nextVersion). Do not use it for content.
+- **Timestamps:** use the version's `createdAt` from the list as the evidence time (`observedAt`), which is source-system time (CLAUDE.md rule 3).
+- **Gotcha:** two quick edits in a row can return `409 CONFLICT` ("unexpected row count") while the previous save is still being committed. Waiting about 1.5 s and retrying the same version number fixed it. The seed and spike scripts now retry; the real adapter must too if it ever writes.
+- **Design effect:** the SPEC fallback (diffs from `/history`) is not needed. The flapping page is the fixture to replay in G-1.4 and G-0.5a: bisect can report v4-or-later where the true first mention was v3.
