@@ -8,14 +8,10 @@
  * builder (`sbomMatch.ts`) arrives in G-1.5. Times are the story's example times.
  */
 import { computeClocks } from '../core/clocks';
+import { DISCLAIMER } from '../core/packet';
 import { evidenceFromText, exploitedFromFeed, ladderStatus } from '../core/ladder';
 import type { Evidence } from '../core/types';
 import type { CaseDetail, CaseResponse, CasesResponse } from './types';
-
-/** Shown on every screen (CLAUDE.md rule 6): wording is "evidence suggests" and "arguable". */
-export const DISCLAIMER =
-  'Evidence suggests when your organisation may have had the information; "arguable" is not a legal determination and not legal advice. ' +
-  'The "started" clock is when a person confirmed awareness in FirstSeen.';
 
 const PRODUCT_KEY = 'th-200';
 const CVE = 'CVE-2026-48710';
