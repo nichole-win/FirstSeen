@@ -102,3 +102,26 @@ Run from the deployed app (`?spike=confluence-first-version&page=ID`, `npm run s
 - **Bisect saves fetches only when the mention is late in a long history** (6 vs 13 on 24 versions).
 - **Bisect's weakness is real, not theoretical** (earlybird): an early mention that was later removed is invisible to it. Keep the SPEC wording: report it as "present continuously since vN", basis `inferred`, and offer "full scan" (linear) on demand. A newest version without the id makes bisect impossible, so fall back to a full scan.
 - **Recommendation for G-1.4 / G-2.3b:** linear when n <= 20 (exact); bisect with the caveat label above when n > 20, and a "full scan" action. Cache `contains(pageId, version, id)` so a rescan costs nothing for versions already read (versions are immutable).
+
+## S4a: live trigger on a Jira comment (G-0.10): PASS
+Trigger `avi:jira:commented:issue` (scope `read:jira-work`) -> function writes a record with Forge Key-Value Storage (`@forge/kvs`, scope `storage:app`) and logs. Docs: https://developer.atlassian.com/platform/forge/events-reference/jira/ . Test: `npm run spike:s4`, comments posted by the manager account on FSSPIKE-5; "record after" is measured from just before posting until a poll of the deployed `records` spike sees the record (polled every 2 s plus about 0.7 s call time).
+
+| Run | Posted to record visible | Event delivered to handler |
+|---|---|---|
+| 1-5 | 3.9, 3.2, 3.7, 2.9, 3.2 s | 1.6, 0.6, 0.7, 0.7, 0.7 s |
+| 6 (after the Confluence runs) | 3.1 s | 0.8 s |
+
+- **Pass bar was < 60 s every time: met with a large margin** (max 3.9 s). The documented "up to 3 minutes" delivery warning did not show up in 6 runs, but it is still the documented worst case, so the "Scan now" fallback and the idempotent upsert stay.
+- Payload carries the full `comment` (id, `created`, `updated`, body), `issue`, `selfGenerated`, `atlassianId`. **Jira timestamps use `+hhmm` offsets without a colon** (`2026-12-06T12:34:06.161-0500`). `Date.parse` handles that, but adapters must normalise to UTC ISO strings.
+
+## S4b (part): live trigger on a Confluence page update
+Trigger `avi:confluence:updated:page` (scope `read:confluence-content.summary`), https://developer.atlassian.com/platform/forge/events-reference/confluence/ . Three page edits by the engineer account: record visible after 3.3, 3.1 and 3.2 s.
+- Payload keys: `atlassianId, eventCreatedDate, suppressNotifications, updateTrigger, content, eventType, selfGenerated, permissions, context`. `content` has `id, type, status, title, space, history, version, metadata` with `version.number` and `version.when` (the source timestamp, e.g. `2026-12-06T17:34:02.926Z`). **No page body**: the handler must fetch it (v2 pages API, scope `read:page:confluence`).
+
+## S2c: cross-product access (G-0.5b): PASS, and it overturns an earlier assumption
+1. **A function run for a Jira event can call Confluence as the app.** `asApp().requestConfluence(route\`/wiki/api/v2/pages?limit=1\`)` returned 200 in all 6 Jira-trigger runs (needs `read:page:confluence` only; `GET /spaces` would also need `read:space:confluence`, which `forge lint` flagged).
+2. **Storage is shared between the two products of this installation.** The first Confluence-triggered handler saw the 5 Jira-written records (`{"jira":5}`) and the last Jira-triggered handler saw the 3 Confluence-written ones (`{"confluence":3,"jira":5}`).
+   - This contradicts what I wrote in the spec review ("storage is per product"), which came from the multi-product tutorial's sentence that app data is not shared between Atlassian apps. In this setup the app has **one installation ID covering both products** (`forge install list` shows one row with two products), and the data is shared. The tutorial's statement presumably concerns separate installations.
+   - **Caveat:** the documentation still says otherwise, so re-verify on the clean site in G-6.2a before relying on it for the judge's install.
+3. One installation means one webtrigger URL works for both products.
+- **Design effect:** a Confluence page-updated trigger can write straight into the same store the Jira global page reads (G-4.2 is viable and fast); the polling workaround proposed in G-0.11 is no longer needed, though a periodic catch-up poll is still a sensible safety net because delivery is at-least-once and can lag.

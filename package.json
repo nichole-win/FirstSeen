@@ -15,7 +15,8 @@
     "spike:s1b": "node --env-file=.env scripts/spikes/s1b.mjs",
     "spike:s2": "node --env-file=.env scripts/spikes/s2.mjs",
     "seed:day:force": "node --env-file-if-exists=.env scripts/seed/seed.mjs --force",
-    "spike:s2b": "node --env-file=.env scripts/spikes/s2b.mjs"
+    "spike:s2b": "node --env-file=.env scripts/spikes/s2b.mjs",
+    "spike:s4": "node --env-file=.env scripts/spikes/s4.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
@@ -23,6 +24,7 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@forge/api": "^8.5.1"
+    "@forge/api": "^8.5.1",
+    "@forge/kvs": "^2.1.3"
   }
 }

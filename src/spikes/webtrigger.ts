@@ -10,6 +10,8 @@
  *   - confluence-search : G-0.3, needs the secret; `&space=KEY`
  *   - confluence-versions : G-0.4, needs the secret; `&page=PAGE_ID`
  *   - confluence-first-version : G-0.5a, needs the secret; `&page=PAGE_ID`
+ *   - records       : G-0.5b/G-0.10, lists the storage records the event triggers wrote; `&clear=1` deletes them first
+ *                     (the triggers themselves are `onJiraComment` and `onConfluencePage` in triggers.ts)
  *
  * This folder and the webtrigger module are deleted before submission (G-6.1).
  */
@@ -18,6 +20,7 @@ import { isAuthorised } from './auth';
 import { runConfluenceSearchSpike } from './confluenceSearch';
 import { runConfluenceFirstVersionSpike } from './confluenceFirstVersion';
 import { runConfluenceVersionsSpike } from './confluenceVersions';
+import { clearSpikeRecords, listSpikeRecords } from './triggers';
 import { runJiraSearchSpike } from './jiraSearch';
 import { runKevSpike } from './kev';
 import { runOsvSpike } from './osv';
@@ -35,6 +38,10 @@ export function jsonResponse(statusCode: number, data: unknown): WebTriggerRespo
 const SPIKES: Record<string, (request: WebTriggerRequest) => Promise<unknown>> = {
   osv: () => runOsvSpike(),
   kev: () => runKevSpike(),
+  records: async (request) => {
+    const cleared = request.queryParameters?.clear?.[0] ? await clearSpikeRecords() : 0;
+    return { cleared, records: await listSpikeRecords() };
+  },
   'confluence-first-version': (request) => runConfluenceFirstVersionSpike(request.queryParameters?.page?.[0] ?? ''),
   'confluence-versions': (request) => runConfluenceVersionsSpike(request.queryParameters?.page?.[0] ?? ''),
   'confluence-search': (request) => runConfluenceSearchSpike(request.queryParameters?.space?.[0] ?? ''),

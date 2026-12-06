@@ -15,7 +15,21 @@ modules:
       urlFormat: v2
       response:
         type: dynamic
+  trigger:
+    # SPIKE ONLY (G-0.5b / G-0.10): product events that write a storage record.
+    - key: spike-jira-comment
+      function: spike-on-comment
+      events:
+        - avi:jira:commented:issue
+    - key: spike-confluence-page
+      function: spike-on-page
+      events:
+        - avi:confluence:updated:page
   function:
+    - key: spike-on-comment
+      handler: spikes/triggers.onJiraComment
+    - key: spike-on-page
+      handler: spikes/triggers.onConfluencePage
     # Handler paths are relative to src/: "spikes/webtrigger.handler" is the
     # exported `handler` function in src/spikes/webtrigger.ts.
     - key: spike-webtrigger-fn
@@ -28,6 +42,10 @@ permissions:
     - search:confluence
     # G-0.4 spike: read page versions and old bodies as the app (v2 pages API).
     - read:page:confluence
+    # G-0.5b spike: the Confluence page-updated event needs this read scope.
+    - read:confluence-content.summary
+    # G-0.5b / G-0.10 spikes: store records with Forge Key-Value Storage.
+    - storage:app
   external:
     fetch:
       # Server-side calls to public vulnerability feeds only. No site data is

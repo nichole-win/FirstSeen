@@ -32,7 +32,8 @@ There are no dates. Work on goals whenever you like, as many or as few at a time
   - *Note:* PASS: v2 `GET /pages/{id}?version=N&body-format=storage` really returns the historical body (checked on a continuous and a flapping page); ~100 ms per fetch; the single-version endpoint has no body. Retry on 409 when saving quickly. Details in docs/spike-results.md.
 - [x] **G-0.5a** `[must]` S2b: run firstVersion against a real 8-version page and get v4. *needs 0.4*
   - *Note:* PASS: v4 found on the 8-version page (also v3 on a flapping page, v13 on 24 versions). Bisect gets the early-mention-then-removed page wrong (v7 instead of v2) so it must carry the "present continuously since" label. Linear stops at the first hit (~100 ms/version). Details in docs/spike-results.md.
-- [ ] **G-0.5b** `[must]` S2c: from a Jira-context function, call `requestConfluence`; confirm storage is per product (Confluence-install data not readable from Jira). **Blocker for the Confluence design.** *needs 0.1b*
+- [x] **G-0.5b** `[must]` S2c: from a Jira-context function, call `requestConfluence`; confirm storage is per product (Confluence-install data not readable from Jira). **Blocker for the Confluence design.** *needs 0.1b*
+  - *Note:* PASS: a Jira-event function calls Confluence as the app (200 x6) and the two products share one storage (corrects my earlier claim); the docs say otherwise, so re-verify on a clean site in G-6.2a. Details in docs/spike-results.md.
 - [x] **G-0.6** `[must]` S3a: call OSV querybatch and vulns from deployed Forge. *needs 0.1*
   - *Note:* PASS from deployed Forge (querybatch 1.3 s, vulns 180 ms). querybatch returns no CVE ids, so resolve aliases. Spikes now need the `x-spike-secret` header.
 - [x] **G-0.7** `[must]` S3b: download and parse the CISA KEV feed inside Forge limits. Save a trimmed snapshot. *needs 0.1*
@@ -43,8 +44,9 @@ There are no dates. Work on goals whenever you like, as many or as few at a time
 - [x] **G-0.9b** `[must]` Seed script (`npm run seed:day`, REST + API tokens for **two** accounts so edits have different actors, idempotent steps) + first run, so C1 can start. *needs 0.9a*
   - *Note:* Day 1 of 8 ran on 2026-12-06 (logged in docs/DEMO.md). Seed state lives in the gitignored `scripts/seed/state.json`. Run `npm run seed:day` once per real day.
   - *Note:* Script written and unit tested (`--dry-run` works). NOT done: the first real run needs API tokens, project key and space key in `.env`.
-- [ ] **G-0.10** `[must]` S4a: Jira comment trigger → record in storage in < 60s. *needs 0.1*
-- [ ] **G-0.11** `[nice]` S4b: queue consumer + Confluence change detection. Because storage is per product, prefer a Jira-side `fiveMinute` scheduled CQL poll (`lastmodified`) over a Confluence trigger. *needs 0.10, 0.5b*
+- [x] **G-0.10** `[must]` S4a: Jira comment trigger → record in storage in < 60s. *needs 0.1*
+  - *Note:* PASS: Jira comment -> stored record in 2.9-3.9 s (6 runs, event delivery 0.6-1.6 s). Confluence page-updated trigger also works (3.1-3.3 s) but its payload has no body. Timestamps from Jira use `+hhmm` offsets: normalise.
+- [ ] **G-0.11** `[nice]` S4b: queue consumer (hand the extract work from a trigger to a `consumer`). The Confluence page-updated trigger itself already works (see G-0.10 and spike-results); keep a scheduled catch-up poll as a safety net. *needs 0.10*
 - [ ] **G-0.12** `[nice]` S5: test whether a CSV import keeps backdated Created dates (manual; Claude writes the CSV).
 - [ ] **G-0.13** `[must]` Fold the spike results into SPEC.md, finalise scopes, and adjust the goals below if the design changed.
 
@@ -92,7 +94,7 @@ There are no dates. Work on goals whenever you like, as many or as few at a time
 
 ## M6 · Ship (leave enough time for this)
 - [ ] **G-6.1** `[must]` Hardening: `forge lint` clean, no errors in `forge logs` during a full demo run, scopes minimal, spike code removed.
-- [ ] **G-6.2a** `[must]` Deploy to production + install on a **clean** site (Jira + Confluence).
+- [ ] **G-6.2a** `[must]` Deploy to production + install on a **clean** site (Jira + Confluence). Also re-verify that storage is shared between Jira and Confluence on that site (see S2c in spike-results).
 - [ ] **G-6.2b** `[must]` Run through it as a judge would; fix blockers.
 - [ ] **G-6.3** `[must]` README (setup, architecture diagram, legal stance) + make the repo public / share it.
 - [ ] **G-6.4** `[must]` Final demo data check + video script in `docs/DEMO.md`.

@@ -78,7 +78,7 @@ No legal advice, no ERP integration, no automatic submission to ENISA, no genera
 
 The app is installed into **both Jira and Confluence** on the same site via `app.compatibility` (Jira `required: true`, Confluence `required: false`; install Jira first, then `forge install --product confluence`). See https://developer.atlassian.com/platform/forge/build-an-app-compatible-with-confluence-and-jira/. Cross-product calls are checked in spike S2 (G-0.5b).
 
-**Storage is per product.** Data stored by the Confluence installation is not readable from the Jira installation. So all evidence lives in the **Jira** installation's storage, and Confluence content is read *from the Jira side* (backfill + a scheduled CQL poll), not via a Confluence trigger writing its own store.
+**Storage is shared across the two products (checked in G-0.5b).** Jira and Confluence are one installation, and records written by a Confluence-triggered function were readable from a Jira-triggered one and vice versa; a Jira-triggered function can also call Confluence as the app. The multi-product tutorial says app data is not shared between Atlassian apps, so this is re-verified on a clean site in G-6.2a. Page-updated events carry no body, only `content.id` and `content.version`; the handler fetches the body.
 
 **Verified module notes (Dec 2026 docs):** `consumer` uses the `function:` form (the `resolver:` form is deprecated); `trigger` delivery can take up to 3 minutes; `jira:issuePanel` needs an `icon`; `webtrigger` URLs are unauthenticated, so any spike returning data must check a secret.
 
@@ -183,7 +183,7 @@ The plan has no dates. It is a backlog of goals of about 1 hour each in **`docs/
 | Global page leaks restricted content (scans run `asApp`) | Show evidence only if the viewer can open the source, or restrict the page to an admin group (G-3.10) |
 | Clock precision overstated (KEV `dateAdded` is a date, no time; it is public, not org-held, evidence) | Show day precision ("on or before") and label KEV/EUVD as public exploitation signals |
 | Live demo slower than 1 min (events can take up to 3 min; at-least-once delivery) | Idempotent upserts; "Scan now" fallback; cut in the video |
-| Cross-product (Jira app reading Confluence) not permitted | S2 checks; fallback is a Confluence module that does its own scan |
+| Cross-product (Jira app reading Confluence) not permitted | Verified OK in S2c (asApp, one installation). Re-check on a clean site (G-6.2a) |
 | Scope creep | Only goals in GOALS.md get built; new ideas are added there as `[nice]` first |
 
 ## 6. Bonus prizes (check against the official Devpost rules)
