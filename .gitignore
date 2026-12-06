@@ -5,4 +5,3 @@ coverage/
 static/*/build/
 .env
 scripts/seed/state.json
-scripts/spikes/s2-pages.json

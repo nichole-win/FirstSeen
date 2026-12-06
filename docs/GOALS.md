@@ -135,7 +135,8 @@ There are no dates. Work on goals whenever you like, as many or as few at a time
 - [ ] **G-5.2** `[nice]` Actions "explain the gap" + "draft early warning" (from stored data only).
 
 ## M6 · Ship (leave enough time for this)
-- [ ] **G-6.1** `[must]` Hardening: `forge lint` clean, no errors in `forge logs` during a full demo run, scopes minimal, spike code removed.
+- [x] **G-6.1** `[must]` Hardening: `forge lint` clean, no errors in `forge logs` during a full demo run, scopes minimal, spike code removed.
+  - *Note:* Removed `src/spikes`, `test/spikes` (12 tests), `scripts/spikes`, the `spike:*` npm scripts, the webtrigger module and both spike triggers. Dropped scope `read:confluence-content.summary` (it was only for the cancelled G-4.2); the four remaining scopes are each used (read:jira-work, search:confluence, read:page:confluence, storage:app). That scope change made Forge ask for `--approve MAJOR_VERSION_RULE` (v8.0.0 on development, `install --upgrade` done for Jira; Confluence already current). `forge lint`: 0 errors, 0 warnings; the only line is that approval notice. Logs: 0 errors after load and live events. Kept on purpose: 4 operational `console` lines (counts and failure notes, no issue text). Still to do for production: the approval flag applies again on the first production deploy.
   - *After M0:* Also remove the webtrigger module and function, `src/spikes/`, the `SPIKE_SECRET` variable, FSSPIKE project/space and `spike:` KVS records. Decide the Runs on Atlassian trade-off (live feeds vs snapshot-only) using `forge eligibility` (currently ineligible because of egress and the webtrigger).
 - [ ] **G-6.2a** `[must]` Deploy to production + install on a **clean** site (Jira + Confluence). Also re-verify that storage is shared between Jira and Confluence on that site (see S2c in spike-results).
 - [ ] **G-6.2b** `[must]` Run through it as a judge would; fix blockers.

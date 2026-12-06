@@ -14,7 +14,7 @@ function client(parts: { comments?: JiraComment[]; changes?: JiraChange[]; pages
   const { comments = [], changes = [], pages = [[issue()]] } = parts;
   return {
     calls,
-    async searchIssues(jql, token) {
+    async searchIssues(_jql, token) {
       calls.push(`search ${token ?? 'first'}`);
       const i = token ? Number(token) : 0;
       return { issues: pages[i] ?? [], nextPageToken: i + 1 < pages.length ? String(i + 1) : undefined };

@@ -1,0 +1,26 @@
+[
+  {
+    "label": "continuous",
+    "id": "4096028",
+    "title": "S2 mxc3rqs5 continuous",
+    "expectedFirstVersion": 4
+  },
+  {
+    "label": "flapping",
+    "id": "4128816",
+    "title": "S2 mxc3rqs5 flapping",
+    "expectedFirstVersion": 3
+  },
+  {
+    "label": "earlybird",
+    "id": "4456487",
+    "title": "S2b mxc41076 earlybird",
+    "expectedFirstVersion": 2
+  },
+  {
+    "label": "long",
+    "id": "4096072",
+    "title": "S2b mxc41076 long",
+    "expectedFirstVersion": 13
+  }
+]

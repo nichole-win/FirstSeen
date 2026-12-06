@@ -3,9 +3,7 @@
 # The app id below was registered when the scaffold was created. Never change it
 # and never run `forge register` again: it ties this code to the existing app.
 #
-# Modules are added goal by goal (see docs/GOALS.md). The webtrigger and the two
-# `spike-*` triggers below are throwaway spike code and must be removed before
-# submission (G-6.1).
+# Modules are added goal by goal (see docs/GOALS.md).
 modules:
   # The app's page in Jira (Apps menu). Custom UI: React in static/ui, built into
   # static/ui/build (see `resources` below). It talks to src/resolvers/index.ts.
@@ -21,15 +19,6 @@ modules:
     - key: scan-consumer
       queue: firstseen-scan
       function: scan-consumer-fn
-  webtrigger:
-    # SPIKE ONLY (CLAUDE.md rule 10). Called with curl to run spike code.
-    # URLs are unauthenticated: any spike that returns site data must check a
-    # shared secret before answering.
-    - key: spike-webtrigger
-      function: spike-webtrigger-fn
-      urlFormat: v2
-      response:
-        type: dynamic
   trigger:
     # Live updates (G-4.1): an issue or comment changed, so re-read that one issue.
     # Event names are from the Forge Jira events reference; no extra scope is needed.
@@ -39,15 +28,6 @@ modules:
         - avi:jira:created:issue
         - avi:jira:updated:issue
         - avi:jira:commented:issue
-    # SPIKE ONLY (G-0.5b / G-0.10): product events that write a storage record.
-    - key: spike-jira-comment
-      function: spike-on-comment
-      events:
-        - avi:jira:commented:issue
-    - key: spike-confluence-page
-      function: spike-on-page
-      events:
-        - avi:confluence:updated:page
   function:
     # The Custom UI resolver (handler = exported `handler` in src/resolvers/index.ts).
     - key: resolver
@@ -59,14 +39,6 @@ modules:
       timeoutSeconds: 900
     - key: live-jira-fn
       handler: scan/liveJira.handler
-    - key: spike-on-comment
-      handler: spikes/triggers.onJiraComment
-    - key: spike-on-page
-      handler: spikes/triggers.onConfluencePage
-    # Handler paths are relative to src/: "spikes/webtrigger.handler" is the
-    # exported `handler` function in src/spikes/webtrigger.ts.
-    - key: spike-webtrigger-fn
-      handler: spikes/webtrigger.handler
 resources:
   # The built Custom UI. Run `npm run build:ui` before `forge deploy`.
   - key: ui
@@ -83,9 +55,6 @@ permissions:
     - search:confluence
     # Confluence: page, version list and historical page bodies.
     - read:page:confluence
-    # Only needed to RECEIVE avi:confluence:*:page events (goal G-4.2, a [nice] goal).
-    # Drop it if G-4.2 is cut.
-    - read:confluence-content.summary
     # Forge Key-Value Storage for evidence, cases, products and caches.
     - storage:app
   external:
