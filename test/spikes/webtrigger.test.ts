@@ -30,3 +30,12 @@ describe('spike webtrigger', () => {
     expect(isAuthorised(request({}, { 'x-spike-secret': ['abd'] }), 'abc')).toBe(false);
   });
 });
+
+describe('jira search spike queries', () => {
+  it('builds phrase queries for the target id and rejects odd project keys', async () => {
+    const { buildQueries } = await import('../../src/spikes/jiraSearch');
+    expect(buildQueries('FS').textPhrase).toBe('project = FS AND text ~ "\\"CVE-2024-3094\\""');
+    expect(() => buildQueries('FS OR 1=1')).toThrow();
+    expect(() => buildQueries('')).toThrow();
+  });
+});

@@ -24,6 +24,7 @@ There are no dates. Work on goals whenever you like, as many or as few at a time
   - *Note:* rovo template removed, `compatibility` (Jira required, Confluence optional) added, deployed to dev + installed in Jira; curl → `{"ok":true}` 200. Gotcha: Forge's ts-loader uses our tsconfig, so `noEmit` must not be set there (only in `npm run typecheck`). Deploy says the app is not Runs-on-Atlassian eligible: check `forge eligibility` later.
 - [ ] **G-0.1b** `[must]` Install into Confluence too (multi-product `compatibility`), create the test project and space. *Done:* app listed in both products; test project + space exist. *needs 0.1a*
 - [ ] **G-0.2** `[must]` S1a: find a CVE ID in the Jira summary, description and comment via search. Measure index lag. *needs 0.1*
+  - *In progress:* spike `?spike=jira-search&project=FS` is deployed and answers 200 for all 7 queries; `npm run spike:s1a` creates 4 test issues and measures index lag. Waiting for unscoped API tokens.
 - [ ] **G-0.3** `[must]` S1b: find a CVE ID in a Confluence page via CQL. Decide the search strategy. *needs 0.1*
 - [ ] **G-0.4** `[must]` S2a: list a page's versions and fetch the body of an old version. *needs 0.1*
 - [ ] **G-0.5a** `[must]` S2b: run firstVersion against a real 8-version page and get v4. *needs 0.4*

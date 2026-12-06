@@ -21,6 +21,9 @@ modules:
     - key: spike-webtrigger-fn
       handler: spikes/webtrigger.handler
 permissions:
+  scopes:
+    # G-0.2 spike: search issues as the app. Minimal classic scope for /search/jql.
+    - read:jira-work
   external:
     fetch:
       # Server-side calls to public vulnerability feeds only. No site data is

@@ -6,11 +6,13 @@
  *   - (none) / ping : answers { ok: true } (no secret needed)
  *   - osv           : G-0.6, needs the secret
  *   - kev           : G-0.7, needs the secret
+ *   - jira-search   : G-0.2, needs the secret; `&project=KEY`
  *
  * This folder and the webtrigger module are deleted before submission (G-6.1).
  */
 import type { WebTriggerRequest, WebTriggerResponse } from '@forge/api';
 import { isAuthorised } from './auth';
+import { runJiraSearchSpike } from './jiraSearch';
 import { runKevSpike } from './kev';
 import { runOsvSpike } from './osv';
 
@@ -24,9 +26,10 @@ export function jsonResponse(statusCode: number, data: unknown): WebTriggerRespo
   };
 }
 
-const SPIKES: Record<string, () => Promise<unknown>> = {
-  osv: runOsvSpike,
-  kev: runKevSpike,
+const SPIKES: Record<string, (request: WebTriggerRequest) => Promise<unknown>> = {
+  osv: () => runOsvSpike(),
+  kev: () => runKevSpike(),
+  'jira-search': (request) => runJiraSearchSpike(request.queryParameters?.project?.[0] ?? ''),
 };
 
 export async function handler(request: WebTriggerRequest): Promise<WebTriggerResponse> {
@@ -40,7 +43,7 @@ export async function handler(request: WebTriggerRequest): Promise<WebTriggerRes
   if (!run) return jsonResponse(404, { ok: false, error: `unknown spike: ${name}` });
 
   try {
-    return jsonResponse(200, { ok: true, result: await run() });
+    return jsonResponse(200, { ok: true, result: await run(request) });
   } catch (error) {
     console.error(`spike ${name} failed`, error);
     return jsonResponse(500, { ok: false, error: String(error) });
