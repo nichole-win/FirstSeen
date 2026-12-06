@@ -118,6 +118,8 @@ export function SetupView({ products, isAdmin, onSaved, onScanFinished }: { prod
 }
 
 function ProgressPanel({ p }: { p: ScanProgress }) {
+  // A stored record from an older version may lack fields: show it raw instead of crashing.
+  if (!p.counts || !p.feeds || !p.errors || !p.notes) return <pre className="muted">Unrecognised scan record: {JSON.stringify(p)}</pre>;
   return (
     <div className="progress" role="status" aria-live="polite">
       <p>

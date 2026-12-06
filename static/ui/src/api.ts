@@ -10,11 +10,18 @@ export const assess = (id: string, evidenceId: string, decision: 'accepted' | 'r
   call<CaseResponse>('assess', { id, evidenceId, decision, reason });
 export const startAwareness = (id: string) => call<CaseResponse>('startAwareness', { id });
 export const setCorrectiveDate = (id: string, date: string | null) => call<CaseResponse>('setCorrectiveDate', { id, date });
-export const getPacket = (id: string, siteUrl?: string) => call<Packet | null>('getPacket', { id, siteUrl });
+export const getPacket = async (id: string, siteUrl?: string): Promise<Packet | null> => {
+  const p = await call<Packet | null>('getPacket', { id, siteUrl });
+  return p && Array.isArray(p.fields) ? p : null; // invoke turns null into {}
+};
 export const saveProduct = (product: Record<string, unknown>) =>
   call<{ ok: true; product: Product } | { ok: false; errors: string[] }>('saveProduct', product);
 export const startScan = (productKey: string) => call<{ jobId: string }>('startScan', { productKey });
-export const getScanProgress = (productKey: string) => call<ScanProgress | null>('getScanProgress', { productKey });
+/** Forge's invoke turns a resolver's `null` into `{}`, so "no scan yet" must be detected by shape. */
+export const getScanProgress = async (productKey: string): Promise<ScanProgress | null> => {
+  const p = await call<ScanProgress | null>('getScanProgress', { productKey });
+  return p && p.productKey ? p : null;
+};
 
 /** The Jira site address (https://<site>.atlassian.net), if Forge tells us. */
 export async function getSiteUrl(): Promise<string | undefined> {

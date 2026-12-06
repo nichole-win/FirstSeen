@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { view } from '@forge/bridge';
 import { App } from './App';
+import { ErrorBoundary } from './ErrorBoundary';
 import './styles.css';
 
 // Turn on Atlassian Design System tokens (CSS variables such as --ds-surface) BEFORE
@@ -13,7 +14,9 @@ view.theme
   .finally(() => {
     createRoot(document.getElementById('root') as HTMLElement).render(
       <StrictMode>
-        <App />
+        <ErrorBoundary>
+          <App />
+        </ErrorBoundary>
       </StrictMode>,
     );
   });
