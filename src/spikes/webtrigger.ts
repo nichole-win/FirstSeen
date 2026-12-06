@@ -9,12 +9,14 @@
  *   - jira-search   : G-0.2, needs the secret; `&project=KEY`
  *   - confluence-search : G-0.3, needs the secret; `&space=KEY`
  *   - confluence-versions : G-0.4, needs the secret; `&page=PAGE_ID`
+ *   - confluence-first-version : G-0.5a, needs the secret; `&page=PAGE_ID`
  *
  * This folder and the webtrigger module are deleted before submission (G-6.1).
  */
 import type { WebTriggerRequest, WebTriggerResponse } from '@forge/api';
 import { isAuthorised } from './auth';
 import { runConfluenceSearchSpike } from './confluenceSearch';
+import { runConfluenceFirstVersionSpike } from './confluenceFirstVersion';
 import { runConfluenceVersionsSpike } from './confluenceVersions';
 import { runJiraSearchSpike } from './jiraSearch';
 import { runKevSpike } from './kev';
@@ -33,6 +35,7 @@ export function jsonResponse(statusCode: number, data: unknown): WebTriggerRespo
 const SPIKES: Record<string, (request: WebTriggerRequest) => Promise<unknown>> = {
   osv: () => runOsvSpike(),
   kev: () => runKevSpike(),
+  'confluence-first-version': (request) => runConfluenceFirstVersionSpike(request.queryParameters?.page?.[0] ?? ''),
   'confluence-versions': (request) => runConfluenceVersionsSpike(request.queryParameters?.page?.[0] ?? ''),
   'confluence-search': (request) => runConfluenceSearchSpike(request.queryParameters?.space?.[0] ?? ''),
   'jira-search': (request) => runJiraSearchSpike(request.queryParameters?.project?.[0] ?? ''),

@@ -86,3 +86,19 @@ Docs: Confluence Cloud REST API v2 (https://developer.atlassian.com/cloud/conflu
 - **Timestamps:** use the version's `createdAt` from the list as the evidence time (`observedAt`), which is source-system time (CLAUDE.md rule 3).
 - **Gotcha:** two quick edits in a row can return `409 CONFLICT` ("unexpected row count") while the previous save is still being committed. Waiting about 1.5 s and retrying the same version number fixed it. The seed and spike scripts now retry; the real adapter must too if it ever writes.
 - **Design effect:** the SPEC fallback (diffs from `/history`) is not needed. The flapping page is the fixture to replay in G-1.4 and G-0.5a: bisect can report v4-or-later where the true first mention was v3.
+
+## S2b: first version containing an id, on real pages (G-0.5a): PASS
+Run from the deployed app (`?spike=confluence-first-version&page=ID`, `npm run spike:s2b`). Both strategies from SPEC 2.5 were run on four pages; "contains" uses the real `extractFromStorage` from `src/core/cve.ts` (G-1.1) on each old body. Code: `src/spikes/firstVersion.ts` (throwaway; the permanent, tested version is G-1.4).
+
+| Page (versions) | Truth | Linear (version / fetches / time) | Bisect | Bisect correct? |
+|---|---|---|---|---|
+| continuous (8): id from v4 on | v4 | v4 / 4 / 639 ms | v4 / 4 / 701 ms | yes |
+| flapping (8): v3-v4, gone v5-v6, back v7-v8 | v3 | v3 / 3 / 237 ms | v3 / 4 / 370 ms | yes (by luck of where it probes) |
+| earlybird (8): v2-v3, gone v4-v6, back v7-v8 | v2 | v2 / 2 / 160 ms | **v7** / 4 / 368 ms | **no**: reports "present continuously since v7" |
+| long (24): id from v13 on | v13 | v13 / 13 / 1147 ms | v13 / 6 / 578 ms | yes |
+
+- **PASS:** the required case (8 versions, id added in v4) returns v4, and the version's `createdAt` (2026-12-06T17:15:57.615Z) is available as the evidence time.
+- **Linear stops at the first hit**, so its cost is the position of the first mention, not the page length: about 90-100 ms per version. Worst case on 24 versions is about 2.2 s; even 200 versions is about 20 s, fine for a background consumer (up to 900 s) but too slow for a 55 s UI call, so scanning must stay in the backfill job.
+- **Bisect saves fetches only when the mention is late in a long history** (6 vs 13 on 24 versions).
+- **Bisect's weakness is real, not theoretical** (earlybird): an early mention that was later removed is invisible to it. Keep the SPEC wording: report it as "present continuously since vN", basis `inferred`, and offer "full scan" (linear) on demand. A newest version without the id makes bisect impossible, so fall back to a full scan.
+- **Recommendation for G-1.4 / G-2.3b:** linear when n <= 20 (exact); bisect with the caveat label above when n > 20, and a "full scan" action. Cache `contains(pageId, version, id)` so a rescan costs nothing for versions already read (versions are immutable).
