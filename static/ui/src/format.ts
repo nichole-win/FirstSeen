@@ -15,19 +15,20 @@ export function formatDuration(ms: number): string {
   return `${sign}${minutes}m`;
 }
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** "2 Sep 2026" from a UTC ISO string. Built by hand so every browser prints the same text. */
+function day(iso: string): string {
+  const [y, m, d] = iso.slice(0, 10).split('-').map(Number) as [number, number, number];
+  return `${d} ${MONTHS[m - 1]} ${y}`;
+}
+
 /** "9 Dec 2026, 10:00 UTC". Always UTC so everybody reads the same time. */
 export function formatUtc(iso: string): string {
-  const d = new Date(iso);
-  const date = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-  const time = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
-  return `${date}, ${time} UTC`;
+  return `${day(iso)}, ${iso.slice(11, 16)} UTC`;
 }
 
 /** Date-only evidence (KEV) is shown as "on or before" its day, never as an exact time. */
 export function formatEvidenceTime(iso: string, precision: 'instant' | 'day'): string {
-  if (precision === 'day') {
-    const day = new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-    return `on or before ${day}`;
-  }
-  return formatUtc(iso);
+  return precision === 'day' ? `on or before ${day(iso)}` : formatUtc(iso);
 }

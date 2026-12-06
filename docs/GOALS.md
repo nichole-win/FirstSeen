@@ -102,14 +102,21 @@ There are no dates. Work on goals whenever you like, as many or as few at a time
   - *Note:* Custom UI (Vite + React + TS in `static/ui`, built to `static/ui/build` by `npm run build:ui`), resolver `src/resolvers/` (`getCases`, `getCase`) over a fixture that goes through the real `ladder.ts`/`clocks.ts` (gap 3d 4h). Deployed to development (v7, no new scopes, so no upgrade needed). Not yet looked at in a browser by the developer. CSP: inline styles are blocked, so only CSS classes are used.
 - [x] **G-3.1b** `[must]` Swap the fixture in the resolver for live Forge Storage (case list from storage, clocks computed from stored evidence); remove the preview badge. *needs 2.5, 3.1a*
   - *Note:* Resolvers read live storage (`src/resolvers/cases.ts`: `loadCases`, `loadDetail`, clocks/ladder computed from stored evidence; just-written items are passed as overrides because listing is eventually consistent). Fixture removed from the app (preview.ts is now a test fixture). New resolvers: `assess` (accepted/rejected/clear + optional reason), `startAwareness`, `setCorrectiveDate`, `getPacket`; all writes need a Jira admin. KEV evidence now carries the catalogue name + description. Correction: the packet has 16 fields, not 18.
-- [ ] **G-3.2** `[must]` Two-clock header for a case: started vs arguable, gap banner, deadlines. *needs 3.1a, 1.3*
-- [ ] **G-3.3** `[must]` Evidence timeline: dots by rung, each linking to the exact Jira item or Confluence version. *needs 3.1a*
-- [ ] **G-3.4** `[must]` Assess: accept/reject evidence with a reason; clocks recompute. *needs 3.2, 3.3*
-- [ ] **G-3.5** `[must]` "Confirm awareness" (starts the started clock) + "Scan now" button + scan progress. *needs 3.2*
+- [x] **G-3.2** `[must]` Two-clock header for a case: started vs arguable, gap banner, deadlines. *needs 3.1a, 1.3*
+  - *Note:* Case hero: gap banner ("evidence suggests … before the started clock", approximate when a date-only source decides), started and arguable cards with 24 h / 72 h / final deadlines, **Start awareness clock** button (admin; idempotent), editable corrective-measure date (14-day deadline), KEV/OSV provenance tags (live green, snapshot amber). Not looked at in a browser by me.
+- [x] **G-3.3** `[must]` Evidence timeline: dots by rung, each linking to the exact Jira item or Confluence version. *needs 3.1a*
+  - *Note:* Evidence ladder with a link per item to the exact Jira issue/comment (`?focusedCommentId=`) or Confluence page version via `router.open`; KEV items show the catalogue name + description; date-only evidence reads "on or before".
+- [x] **G-3.4** `[must]` Assess: accept/reject evidence with a reason; clocks recompute. *needs 3.2, 3.3*
+  - *Note:* Inline Accept / Reject with optional reason, plus Undo; persisted to storage, and the answer carries the recomputed clocks and ladder (tested in handlers.test.ts incl. the ASSESSED rung).
+- [x] **G-3.5** `[must]` "Confirm awareness" (starts the started clock) + "Scan now" button + scan progress. *needs 3.2*
   - *After M0:* "Scan now" must enqueue the backfill and return immediately; the UI polls the progress record.
-- [ ] **G-3.6a** `[must]` Packet view: ordered fields with copy buttons. *needs 1.6, 3.2*
-- [ ] **G-3.6b** `[must]` Evidence appendix: Markdown view + download. *needs 3.6a*
-- [ ] **G-3.7** `[must]` Empty, loading and error states + snapshot badge + legal disclaimer + day-precision labels ("on or before") for date-only evidence such as KEV.
+  - *Note:* Setup & scan tab: product form (key, name, version, Jira projects, Confluence spaces with the permission hint, SBOM page id), Save, **Scan now** with 2 s polling of `getScanProgress` (phase, counts, feeds, problems, notes) and a switch to Cases when done. Empty states for no product / no case.
+- [x] **G-3.6a** `[must]` Packet view: ordered fields with copy buttons. *needs 1.6, 3.2*
+  - *Note:* CRA packet tab: the 16 ordered fields by stage, `needsInput` fields flagged amber with their help text, a copy button per field (clipboard API with a textarea fallback for the iframe).
+- [x] **G-3.6b** `[must]` Evidence appendix: Markdown view + download. *needs 3.6a*
+  - *Note:* Appendix: **Copy Markdown appendix**, Show/Hide view and Download .md. Download inside Jira's iframe is untested; Copy is the reliable path.
+- [x] **G-3.7** `[must]` Empty, loading and error states + snapshot badge + legal disclaimer + day-precision labels ("on or before") for date-only evidence such as KEV.
+  - *Note:* Loading, error (with Retry), empty states; disclaimer in the footer; snapshot/live tags; day-precision labels. Locale-independent date formatting (Node and browsers disagree on "Sep"/"Sept"). G-3.10 (viewer permission filter) is NOT done: every viewer sees all evidence the app can read.
 - [ ] **G-3.10** `[must]` Viewer permission filter: evidence read via `asApp` is only shown if the viewing user can open the source (or the page is limited to an admin group). *needs 3.3*
 - [ ] **G-3.8** `[nice]` Visual polish pass (frontend-design): make the gap banner the hero.
 - [ ] **G-3.9** `[nice]` Timeline "replay" animation for the video.
