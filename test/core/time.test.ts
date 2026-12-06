@@ -42,3 +42,27 @@ describe('parseUtcIso', () => {
     expect(() => parseUtcIso('2026-02-31T00:00:00Z', 'startedAt')).toThrow(/startedAt must be a UTC ISO string.*2026-02-31/);
   });
 });
+
+import { normalizeSourceTime } from '../../src/core/time';
+
+describe('normalizeSourceTime (Jira +hhmm, Confluence Z, +hh:mm)', () => {
+  it.each([
+    ['2026-12-06T12:34:06.161-0500', '2026-12-06T17:34:06.161Z'], // Jira, west of UTC
+    ['2026-12-06T12:34:06.161+0100', '2026-12-06T11:34:06.161Z'],
+    ['2026-12-06T12:34:06.161+05:30', '2026-12-06T07:04:06.161Z'], // with colon
+    ['2026-12-06T12:34:06.161+0000', '2026-12-06T12:34:06.161Z'],
+    ['2026-12-06T12:34:06Z', '2026-12-06T12:34:06.000Z'], // Confluence, no millis
+    ['2026-12-06T12:34:06.5Z', '2026-12-06T12:34:06.500Z'],
+    ['2026-12-31T23:30:00.000-0200', '2027-01-01T01:30:00.000Z'], // crosses the year
+    ['2026-03-01T00:30:00.000+0100', '2026-02-28T23:30:00.000Z'], // crosses a month
+  ])('%s -> %s', (input, expected) => expect(normalizeSourceTime(input)).toBe(expected));
+
+  it.each([
+    '', 'yesterday', '2026-12-06', '2026-12-06 12:34:06+0100', '2026-02-31T00:00:00.000+0100',
+    '2026-12-06T12:34:06.161', '2026-12-06T12:34:06.161+25:00', '2026-12-06T12:34:06.161+0160', ' 2026-12-06T12:34:06Z',
+  ])('rejects %j instead of guessing', (input) => expect(() => normalizeSourceTime(input)).toThrow(/time/));
+
+  it('always returns a string that isUtcIso accepts', () => {
+    expect(isUtcIso(normalizeSourceTime('2026-12-06T12:34:06.161-0500'))).toBe(true);
+  });
+});

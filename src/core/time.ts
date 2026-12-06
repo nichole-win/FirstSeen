@@ -32,3 +32,30 @@ export function parseUtcIso(value: string, label: string): number {
   }
   return Date.parse(value);
 }
+
+/** `YYYY-MM-DDTHH:mm:ss(.fff)` then `Z`, `+hhmm` or `+hh:mm`. Jira uses `+hhmm`, Confluence `Z`. */
+const WITH_OFFSET = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?)(Z|[+-]\d{2}:?\d{2})$/;
+
+/**
+ * Convert a source system's timestamp to a UTC ISO string ending in `Z` with
+ * milliseconds. Strict: anything that is not a complete timestamp with a zone, or that
+ * names an impossible date or offset, throws. It never falls back to the current time
+ * (CLAUDE.md rule 3).
+ */
+export function normalizeSourceTime(value: string): string {
+  const m = WITH_OFFSET.exec(value);
+  if (!m) throw new Error(`source time must have a zone (Z, +hhmm or +hh:mm), got "${value}"`);
+  const [, local, zone] = m as unknown as [string, string, string];
+  // Check the date and clock fields on their own first: this catches Feb 31 and 24:00.
+  if (!isUtcIso(`${local}Z`)) throw new Error(`source time is not a real date and time: "${value}"`);
+  let offsetMinutes = 0;
+  if (zone !== 'Z') {
+    const digits = zone.slice(1).replace(':', '');
+    const hours = Number(digits.slice(0, 2));
+    const minutes = Number(digits.slice(2));
+    if (hours > 23 || minutes > 59) throw new Error(`source time has an impossible offset: "${value}"`);
+    offsetMinutes = (zone.startsWith('-') ? -1 : 1) * (hours * 60 + minutes);
+  }
+  // Local time minus its offset is UTC.
+  return new Date(Date.parse(`${local}Z`) - offsetMinutes * 60_000).toISOString();
+}

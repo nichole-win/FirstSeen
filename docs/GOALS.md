@@ -74,10 +74,12 @@ There are no dates. Work on goals whenever you like, as many or as few at a time
 ## M2 · Data in (adapters, storage, scanning)
 - [x] **G-2.1** `[must]` Store layer: Evidence / Case / Product with stable ids + upsert. *needs 0.13*
   - *Note:* `src/store/`: `KvStore` interface, `forgeKv` (@forge/kvs, `WhereConditions.beginsWith`, cursor paging), `memoryKv` for tests, and `store.ts` (evidence/case/product upserts; a rescan keeps a person's assessment; key parts validated). Types `Case`, `Product`, `FeedSnapshot` added to core/types.ts. `list` is eventually consistent, `get` is not. Tested in memory only; the real kvs is exercised in G-2.5.
-- [ ] **G-2.2a** `[must]` Jira adapter: search + issue text (ADF) → normalised mentions. *needs 2.1, 1.1*
+- [x] **G-2.2a** `[must]` Jira adapter: search + issue text (ADF) → normalised mentions. *needs 2.1, 1.1*
   - *After M0:* Query `project in (…) AND text ~ "CVE*"` (and `"EUVD*"`) with `POST /rest/api/3/search/jql`, paged by `nextPageToken`; confirm each hit with `cve.ts` on the returned text. `src/core/time.ts` already has the strict checks (`isUtcIso`, `parseUtcIso`, done in G-1.3); add the adapters' normaliser there: convert Jira `+hhmm` offsets to UTC ISO, reject unparseable input, never fall back to the current time. Tests first.
-- [ ] **G-2.2b** `[must]` Jira adapter: comments + description changelog → normalised mentions. *needs 2.2a*
+  - *Note:* `src/adapters/jira.ts` (+ `forgeJira.ts`, the thin Forge client): JQL `project in (…) AND (text ~ "CVE*" OR text ~ "EUVD*")`, paged by `nextPageToken`, every hit confirmed by `cve.ts`. `normalizeSourceTime` added to time.ts (Jira `+hhmm`, Confluence `Z`; strict). Response shapes for comment/changelog/search checked against the live demo site (read-only).
+- [x] **G-2.2b** `[must]` Jira adapter: comments + description changelog → normalised mentions. *needs 2.2a*
   - *After M0:* Comments: `GET /rest/api/3/issue/{key}/comment`; changelog: `GET /rest/api/3/issue/{key}/changelog` for description history. Both under `read:jira-work`. Comment `created` is the evidence time (normalised to UTC).
+  - *Note:* Summary and description are dated from their changelog history (original text vs each edit; only NEW ids or new exploitation wording create evidence); comments by `created`, and an edited comment is `inferred` (Jira keeps no comment history). Paged calls. 19 tests. The `route` query-string form in forgeJira.ts is untested until deploy.
 - [ ] **G-2.3a** `[must]` Confluence adapter: CQL search + version list. *needs 2.1*
   - *After M0:* Query `space in (…) AND type = page AND text ~ "CVE"` with `GET /wiki/rest/api/search`, cursor-paged, then confirm with `cve.ts` on the page body. Comments are not covered (pages only).
 - [ ] **G-2.3b** `[must]` Confluence adapter: firstVersion wiring + `contains` cache → dated mentions. *needs 2.3a, 1.4*
