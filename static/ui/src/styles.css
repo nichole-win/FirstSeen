@@ -1,0 +1,60 @@
+/* FirstSeen UI. Colours use Atlassian Design System tokens when Jira provides them
+   (view.theme.enable) and fall back to the palette below. No inline styles are used,
+   because Custom UI blocks them by default. */
+:root {
+  --fs-surface: var(--ds-surface-sunken, #f7f8f9);
+  --fs-card: var(--ds-surface-raised, #ffffff);
+  --fs-text: var(--ds-text, #172b4d);
+  --fs-muted: var(--ds-text-subtle, #44546f);
+  --fs-primary: var(--ds-background-brand-bold, #0c66e4);
+  --fs-border: var(--ds-border, #dcdfe4);
+  --fs-green-bg: var(--ds-background-success, #dcfff1);
+  --fs-green: var(--ds-text-success, #216e4e);
+  --fs-amber-bg: var(--ds-background-warning, #fff7d6);
+  --fs-amber: var(--ds-text-warning, #7f5f01);
+  --fs-red-bg: var(--ds-background-danger, #ffeceb);
+  --fs-red: var(--ds-text-danger, #ae2e24);
+  --fs-grey-bg: var(--ds-background-neutral, #f1f2f4);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fs-surface); color: var(--fs-text); font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.page { max-width: 1040px; margin: 0 auto; padding: 24px 16px 40px; display: grid; gap: 16px; }
+h1 { font-size: 24px; margin: 0; }
+h2 { font-size: 16px; margin: 0 0 12px; }
+h3 { font-size: 14px; margin: 0 0 4px; }
+.topbar { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.subtitle, .muted { color: var(--fs-muted); }
+.card { background: var(--fs-card); border: 1px solid var(--fs-border); border-radius: 8px; padding: 16px 20px; }
+.card.error { color: var(--fs-red); background: var(--fs-red-bg); }
+.badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; background: var(--fs-grey-bg); color: var(--fs-muted); margin-left: 6px; }
+.badge-fixture { background: var(--fs-amber-bg); color: var(--fs-amber); margin-left: auto; font-weight: 500; }
+.badge-green, .rung-AFFECTS_PRODUCT, .rung-ASSESSED { background: var(--fs-green-bg); color: var(--fs-green); }
+.badge-amber, .rung-MENTIONED { background: var(--fs-amber-bg); color: var(--fs-amber); }
+.badge-red, .rung-EXPLOITED { background: var(--fs-red-bg); color: var(--fs-red); }
+.badge-grey { background: var(--fs-grey-bg); color: var(--fs-muted); }
+table.cases { width: 100%; border-collapse: collapse; }
+.cases th { text-align: left; font-size: 12px; color: var(--fs-muted); padding: 4px 8px; border-bottom: 2px solid var(--fs-border); }
+.cases td { padding: 8px; border-bottom: 1px solid var(--fs-border); }
+.cases .badge { margin-left: 0; }
+.row { cursor: pointer; }
+.row.active { background: var(--fs-surface); }
+button.link { background: none; border: 0; padding: 0; color: var(--fs-primary); font: inherit; font-weight: 600; cursor: pointer; }
+.hero { border-left: 4px solid var(--fs-primary); }
+.gap { font-size: 18px; margin: 0 0 16px; }
+.gap strong { color: var(--fs-red); }
+.clocks { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.clock { background: var(--fs-surface); border-radius: 6px; padding: 12px 16px; }
+.clock-time { font-size: 16px; font-weight: 600; margin: 8px 0; }
+.deadlines { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0; font-size: 13px; }
+.deadlines dt { color: var(--fs-muted); }
+.deadlines dd { margin: 0; }
+.ladder { list-style: none; margin: 0; padding: 0; }
+.rung { display: grid; grid-template-columns: 24px 1fr; gap: 8px; padding-bottom: 16px; position: relative; opacity: 0.6; }
+.rung.reached { opacity: 1; }
+.rung:not(:last-child)::before { content: ""; position: absolute; left: 7px; top: 18px; bottom: 0; width: 2px; background: var(--fs-border); }
+.dot { width: 16px; height: 16px; border-radius: 50%; margin-top: 3px; background: var(--fs-grey-bg); border: 2px solid var(--fs-border); }
+.rung.reached .dot { background: var(--fs-primary); border-color: var(--fs-primary); }
+.evidence { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.when { font-weight: 600; }
+blockquote { margin: 4px 0 0; padding: 4px 12px; border-left: 3px solid var(--fs-border); color: var(--fs-muted); }
+.disclaimer { font-size: 12px; color: var(--fs-muted); border-top: 1px solid var(--fs-border); padding-top: 12px; }

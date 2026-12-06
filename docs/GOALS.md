@@ -87,9 +87,11 @@ There are no dates. Work on goals whenever you like, as many or as few at a time
 - [ ] **G-2.7** `[nice]` Scheduled daily feed refresh. *needs 2.4*
 
 ## M3 · UI (Custom UI, jira:globalPage)
-- [ ] **G-3.1** `[must]` App shell + resolvers wired + case list (CVE, product, gap). *needs 2.5*
-- [ ] **G-3.2** `[must]` Two-clock header for a case: started vs arguable, gap banner, deadlines. *needs 3.1, 1.3*
-- [ ] **G-3.3** `[must]` Evidence timeline: dots by rung, each linking to the exact Jira item or Confluence version. *needs 3.1*
+- [x] **G-3.1a** `[must]` Custom UI shell (`jira:globalPage`) + resolver wired to the real `ladder.ts` and `clocks.ts`, using the Brindlewarm Thermal / CVE-2026-48710 fixture, with a "Preview fixture data" badge. Read-only: case list, two-clock hero, evidence ladder. *needs 1.3*
+  - *Note:* Custom UI (Vite + React + TS in `static/ui`, built to `static/ui/build` by `npm run build:ui`), resolver `src/resolvers/` (`getCases`, `getCase`) over a fixture that goes through the real `ladder.ts`/`clocks.ts` (gap 3d 4h). Deployed to development (v7, no new scopes, so no upgrade needed). Not yet looked at in a browser by the developer. CSP: inline styles are blocked, so only CSS classes are used.
+- [ ] **G-3.1b** `[must]` Swap the fixture in the resolver for live Forge Storage (case list from storage, clocks computed from stored evidence); remove the preview badge. *needs 2.5, 3.1a*
+- [ ] **G-3.2** `[must]` Two-clock header for a case: started vs arguable, gap banner, deadlines. *needs 3.1a, 1.3*
+- [ ] **G-3.3** `[must]` Evidence timeline: dots by rung, each linking to the exact Jira item or Confluence version. *needs 3.1a*
 - [ ] **G-3.4** `[must]` Assess: accept/reject evidence with a reason; clocks recompute. *needs 3.2, 3.3*
 - [ ] **G-3.5** `[must]` "Confirm awareness" (starts the started clock) + "Scan now" button + scan progress. *needs 3.2*
   - *After M0:* "Scan now" must enqueue the backfill and return immediately; the UI polls the progress record.

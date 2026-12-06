@@ -7,6 +7,15 @@
 # `spike-*` triggers below are throwaway spike code and must be removed before
 # submission (G-6.1).
 modules:
+  # The app's page in Jira (Apps menu). Custom UI: React in static/ui, built into
+  # static/ui/build (see `resources` below). It talks to src/resolvers/index.ts.
+  # `render: native` is for UI Kit only, so it is left out (checked in the Forge docs).
+  jira:globalPage:
+    - key: firstseen-page
+      title: FirstSeen
+      resource: ui
+      resolver:
+        function: resolver
   webtrigger:
     # SPIKE ONLY (CLAUDE.md rule 10). Called with curl to run spike code.
     # URLs are unauthenticated: any spike that returns site data must check a
@@ -27,6 +36,9 @@ modules:
       events:
         - avi:confluence:updated:page
   function:
+    # The Custom UI resolver (handler = exported `handler` in src/resolvers/index.ts).
+    - key: resolver
+      handler: resolvers/index.handler
     - key: spike-on-comment
       handler: spikes/triggers.onJiraComment
     - key: spike-on-page
@@ -35,6 +47,10 @@ modules:
     # exported `handler` function in src/spikes/webtrigger.ts.
     - key: spike-webtrigger-fn
       handler: spikes/webtrigger.handler
+resources:
+  # The built Custom UI. Run `npm run build:ui` before `forge deploy`.
+  - key: ui
+    path: static/ui/build
 permissions:
   # FINAL SCOPE LIST (decided in G-0.13, see docs/SPEC.md 2.8). The app only reads
   # product data and stores its own records, so there is no write:* scope.
