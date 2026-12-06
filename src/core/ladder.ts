@@ -345,6 +345,8 @@ export interface FeedEntry {
   /** KEV: `YYYY-MM-DD` (dateAdded). EUVD: a UTC ISO instant, or a date. */
   date: string;
   productKey: string;
+  /** A short description to show with the entry (at most 240 characters). */
+  excerpt?: string;
 }
 
 /**
@@ -383,6 +385,7 @@ export function exploitedFromFeed(entry: FeedEntry): Evidence {
     ref,
     observedAt,
     precision,
+    ...(entry.excerpt ? { excerpt: entry.excerpt } : {}),
     basis: 'direct',
   };
 }

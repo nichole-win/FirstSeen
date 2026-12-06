@@ -1,6 +1,6 @@
 /**
- * PREVIEW DATA (goal G-3.1a): the demo story as evidence, so the UI can be seen
- * working before storage is wired. It is replaced by live storage in G-3.1b.
+ * TEST FIXTURE (was the preview data of G-3.1a): the demo story as evidence. The app now reads
+ * live storage (cases.ts); tests still use this for realistic evidence.
  *
  * The evidence is NOT typed in by hand where the real code can produce it: the
  * mention and the exploitation note go through `evidenceFromText`, and the KEV entry
@@ -8,10 +8,8 @@
  * builder (`sbomMatch.ts`) arrives in G-1.5. Times are the story's example times.
  */
 import { computeClocks } from '../core/clocks';
-import { DISCLAIMER } from '../core/packet';
 import { evidenceFromText, exploitedFromFeed, ladderStatus } from '../core/ladder';
 import type { Evidence } from '../core/types';
-import type { CaseDetail, CaseResponse, CasesResponse } from './types';
 
 const PRODUCT_KEY = 'th-200';
 const CVE = 'CVE-2026-48710';
@@ -65,31 +63,17 @@ function previewEvidence(): Evidence[] {
   return [...mention, affects, kev, ...exploitedNote];
 }
 
-/** The one preview case, with the clocks and ladder computed by the real core code. */
-export function previewDetail(): CaseDetail {
+/** The preview evidence (test fixture): the demo story as evidence, built by the real code. */
+export function previewDetail() {
   const evidence = previewEvidence();
   const clocks = computeClocks(evidence, { startedAt: STARTED_AT });
-  const ladder = ladderStatus(evidence);
   return {
     id: CASE_ID,
-    company: 'Brindlewarm Thermal',
-    productName: 'Heatwise TH-200',
     cveId: CVE,
-    gapMs: clocks.gapMs,
-    rung: ladder.rung,
+    productName: 'Heatwise TH-200',
     clocks,
-    ladder,
+    ladder: ladderStatus(evidence),
+    gapMs: clocks.gapMs,
     evidence: [...evidence].sort((a, b) => a.observedAt.localeCompare(b.observedAt)),
   };
-}
-
-export function previewCases(): CasesResponse {
-  const { clocks, ladder, evidence, ...summary } = previewDetail();
-  void clocks; void ladder; void evidence;
-  return { fixture: true, disclaimer: DISCLAIMER, cases: [summary] };
-}
-
-export function previewCase(id: string): CaseResponse {
-  const detail = previewDetail();
-  return { fixture: true, disclaimer: DISCLAIMER, detail: detail.id === id ? detail : null };
 }

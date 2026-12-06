@@ -84,6 +84,16 @@ export async function assessEvidence(
   return updated;
 }
 
+/** Remove a person's decision from one item (undo). */
+export async function clearAssessment(kv: KvStore, cveId: string, evidenceId: string): Promise<Evidence> {
+  const key = keys.evidence(cveId, evidenceId);
+  const existing = await kv.get<Evidence>(key);
+  if (!existing) throw new Error(`no evidence ${evidenceId} for ${cveId}`);
+  const { assessment: _removed, ...rest } = existing;
+  await kv.set(key, rest);
+  return rest;
+}
+
 // --- Case ---
 
 export async function getCase(kv: KvStore, productKey: string, cveId: string): Promise<Case | undefined> {

@@ -38,7 +38,7 @@ interface KevFile {
   catalogVersion?: string;
   dateReleased?: string;
   fetchedAt?: string;
-  vulnerabilities: { cveID: string; dateAdded: string }[];
+  vulnerabilities: { cveID: string; dateAdded: string; vulnerabilityName?: string; shortDescription?: string }[];
 }
 
 /** Is this a usable KEV document? (A changed or error page must not become "no vulnerabilities".) */
@@ -52,12 +52,12 @@ function isKev(value: unknown): value is KevFile {
 }
 
 export interface Kev extends FeedStatus {
-  /** CVE id to `dateAdded` (a bare date). */
-  added: Map<string, string>;
+  /** CVE id to its KEV entry: `dateAdded` (a bare date) plus the catalogue's name and description. */
+  added: Map<string, { date: string; name?: string; description?: string }>;
 }
 
 function kevFrom(file: KevFile, status: FeedStatus): Kev {
-  return { ...status, added: new Map(file.vulnerabilities.map((v) => [v.cveID.toUpperCase(), v.dateAdded])) };
+  return { ...status, added: new Map(file.vulnerabilities.map((v) => [v.cveID.toUpperCase(), { date: v.dateAdded, name: v.vulnerabilityName, description: v.shortDescription }])) };
 }
 
 /** Load the KEV catalogue: live if it works, otherwise the snapshot. */
@@ -76,8 +76,10 @@ export async function loadKev(http: FeedHttp, snapshot: unknown): Promise<Kev> {
 
 /** Direct EXPLOITED evidence if KEV lists the CVE, dated by KEV's `dateAdded` (day precision). */
 export function kevEvidence(kev: Kev, cveId: string, productKey: string): Evidence | undefined {
-  const date = kev.added.get(cveId.toUpperCase());
-  return date ? exploitedFromFeed({ source: 'kev', cveId, date, productKey }) : undefined;
+  const entry = kev.added.get(cveId.toUpperCase());
+  if (!entry) return undefined;
+  const text = [entry.name, entry.description].filter(Boolean).join(': ').replace(/\s+/g, ' ').trim();
+  return exploitedFromFeed({ source: 'kev', cveId, date: entry.date, productKey, ...(text ? { excerpt: text.length > 240 ? `${text.slice(0, 239)}…` : text } : {}) });
 }
 
 // --- OSV ---

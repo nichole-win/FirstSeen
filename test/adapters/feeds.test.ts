@@ -116,3 +116,12 @@ describe('OSV', () => {
     await expect(queryOsv(failing, null, purls)).rejects.toThrow(/snapshot is not usable/);
   });
 });
+
+describe('KEV description', () => {
+  it('puts the catalogue name and description on the evidence as its excerpt, at most 240 characters', async () => {
+    const kev = await loadKev(failing, kevSnap);
+    const e = kevEvidence(kev, CVE, 'th-200')!;
+    expect(e.excerpt).toMatch(/^Kludex Starlette HTTP Request\/Response Smuggling Vulnerability: /);
+    expect(e.excerpt!.length).toBeLessThanOrEqual(240);
+  });
+});
