@@ -1,0 +1,73 @@
+/**
+ * Shared data types for the pure core (SPEC 2.4).
+ *
+ * Types only: no code, no Forge imports. The store and the adapters import these
+ * so that every layer agrees on what "evidence" looks like.
+ */
+
+/**
+ * The rungs of the evidence ladder, lowest first:
+ * MENTIONED -> AFFECTS_PRODUCT -> EXPLOITED -> ASSESSED (a human confirmed it).
+ */
+export type EvidenceKind = 'MENTIONED' | 'AFFECTS_PRODUCT' | 'EXPLOITED' | 'ASSESSED';
+
+/** Where a piece of evidence came from. */
+export type Source =
+  | 'jira-issue'
+  | 'jira-comment'
+  | 'jira-desc-change'
+  | 'confluence-version'
+  | 'sbom'
+  | 'kev'
+  | 'euvd'
+  | 'osv'
+  | 'human';
+
+/** `direct`: the source states it. `inferred`: we concluded it from wording. */
+export type Basis = 'direct' | 'inferred';
+
+/**
+ * How exact `observedAt` is. KEV only publishes a date, so its evidence has
+ * precision `day` and means "on or before this day" (SPEC 2.5, Timestamps).
+ */
+export type Precision = 'instant' | 'day';
+
+/** Points back to the exact Jira or Confluence item, so the UI can link to it. */
+export interface EvidenceRef {
+  url: string;
+  issueKey?: string;
+  commentId?: string;
+  /** The Jira changelog entry, for description-change evidence. */
+  changeId?: string;
+  pageId?: string;
+  version?: number;
+}
+
+/** A human's decision about one piece of evidence. */
+export interface Assessment {
+  decision: 'accepted' | 'rejected';
+  by: string;
+  /** UTC ISO time the decision was made (set by the caller). */
+  at: string;
+  reason: string;
+}
+
+export interface Evidence {
+  /** Stable id, see `evidenceId` in ladder.ts. Re-scanning the same item yields the same id. */
+  id: string;
+  /** Normalised `CVE-YYYY-NNNN`. */
+  cveId: string;
+  productKey: string;
+  kind: EvidenceKind;
+  source: Source;
+  ref: EvidenceRef;
+  /** UTC ISO 8601 ending in Z, taken FROM THE SOURCE SYSTEM, never from the clock. */
+  observedAt: string;
+  precision: Precision;
+  /** Account id or display name of whoever wrote it, when known. */
+  actor?: string;
+  /** Up to 240 characters around the match. */
+  excerpt?: string;
+  basis: Basis;
+  assessment?: Assessment;
+}
