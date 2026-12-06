@@ -52,6 +52,7 @@ const jira = (issues: JiraIssue[] = [issue]): JiraClient => ({
     const i = token ? Number(token) : 0; // one issue per page
     return { issues: issues.slice(i, i + 1), nextPageToken: i + 1 < issues.length ? String(i + 1) : undefined };
   },
+  async getIssue(key) { return issues.find((i) => i.key === key); },
   async getComments() { return { comments: [comment], total: 1 }; },
   async getChangelog() { return { values: changes, total: 1 }; },
 });

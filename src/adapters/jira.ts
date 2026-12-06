@@ -48,6 +48,8 @@ export interface JiraChange {
 export interface JiraClient {
   /** POST /rest/api/3/search/jql */
   searchIssues(jql: string, pageToken?: string): Promise<{ issues: JiraIssue[]; nextPageToken?: string }>;
+  /** GET /rest/api/3/issue/{key}?fields=...: one issue, or undefined if it no longer exists (404). */
+  getIssue(issueKey: string): Promise<JiraIssue | undefined>;
   /** GET /rest/api/3/issue/{key}/comment */
   getComments(issueKey: string, startAt: number): Promise<{ comments: JiraComment[]; total: number }>;
   /** GET /rest/api/3/issue/{key}/changelog */

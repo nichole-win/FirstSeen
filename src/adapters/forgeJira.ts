@@ -20,6 +20,12 @@ export const forgeJira: JiraClient = {
     });
     return json(res, 'search');
   },
+  async getIssue(issueKey) {
+    // Same fields as the search above, so one issue looks the same however it was fetched.
+    const res = await asApp().requestJira(route`/rest/api/3/issue/${issueKey}?fields=summary,description,created,creator`, { headers: { Accept: 'application/json' } });
+    if (res.status === 404) return undefined; // deleted, or the app cannot see it
+    return json(res, 'issue');
+  },
   async getComments(issueKey, startAt) {
     const res = await asApp().requestJira(route`/rest/api/3/issue/${issueKey}/comment?startAt=${startAt}&maxResults=100`, { headers: { Accept: 'application/json' } });
     return json(res, 'comments');

@@ -19,6 +19,9 @@ function client(parts: { comments?: JiraComment[]; changes?: JiraChange[]; pages
       const i = token ? Number(token) : 0;
       return { issues: pages[i] ?? [], nextPageToken: i + 1 < pages.length ? String(i + 1) : undefined };
     },
+    async getIssue(k) {
+      return pages.flat().find((i) => i.key === k);
+    },
     async getComments(_k, startAt) {
       calls.push(`comments ${startAt}`);
       return { comments: comments.slice(startAt, startAt + 2), total: comments.length };

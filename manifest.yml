@@ -31,6 +31,14 @@ modules:
       response:
         type: dynamic
   trigger:
+    # Live updates (G-4.1): an issue or comment changed, so re-read that one issue.
+    # Event names are from the Forge Jira events reference; no extra scope is needed.
+    - key: live-jira
+      function: live-jira-fn
+      events:
+        - avi:jira:created:issue
+        - avi:jira:updated:issue
+        - avi:jira:commented:issue
     # SPIKE ONLY (G-0.5b / G-0.10): product events that write a storage record.
     - key: spike-jira-comment
       function: spike-on-comment
@@ -49,6 +57,8 @@ modules:
     - key: scan-consumer-fn
       handler: scan/consumer.handler
       timeoutSeconds: 900
+    - key: live-jira-fn
+      handler: scan/liveJira.handler
     - key: spike-on-comment
       handler: spikes/triggers.onJiraComment
     - key: spike-on-page
