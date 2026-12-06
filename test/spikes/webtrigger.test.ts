@@ -39,3 +39,11 @@ describe('jira search spike queries', () => {
     expect(() => buildQueries('')).toThrow();
   });
 });
+
+describe('confluence search spike queries', () => {
+  it('builds space-limited CQL and rejects odd space keys', async () => {
+    const { buildCql } = await import('../../src/spikes/confluenceSearch');
+    expect(buildCql('FSSPIKE').textPhrase).toBe('space = "FSSPIKE" AND type = page AND text ~ "\\"CVE-2024-3094\\""');
+    expect(() => buildCql('X" OR space = "Y')).toThrow();
+  });
+});

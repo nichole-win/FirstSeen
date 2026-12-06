@@ -26,7 +26,8 @@ There are no dates. Work on goals whenever you like, as many or as few at a time
   - *Note:* App installed in Jira (required) and Confluence. Project and space FSDEMO created via `npm run seed:setup` (idempotent); separate FSSPIKE project and space for spike content so the demo stays clean. Both accounts verified able to create issues and comments. Gotcha: API tokens must be unscoped (scoped tokens give 401 on the site URL).
 - [x] **G-0.2** `[must]` S1a: find a CVE ID in the Jira summary, description and comment via search. Measure index lag. *needs 0.1*
   - *Note:* PASS: all three placements found 5-7 s after creation by `text ~ "\"CVE-...\""`; look-alike id never a false positive. Bare `CVE` finds nothing but `CVE*` finds everything, which becomes the backfill query. Details in docs/spike-results.md.
-- [ ] **G-0.3** `[must]` S1b: find a CVE ID in a Confluence page via CQL. Decide the search strategy. *needs 0.1*
+- [x] **G-0.3** `[must]` S1b: find a CVE ID in a Confluence page via CQL. Decide the search strategy. *needs 0.1*
+  - *Note:* PASS: found in body, code macro and title in 16-18 s; look-alike not returned. Bare word `text ~ "CVE"` works here (unlike Jira), so backfill = `text ~ "CVE"` + local regex. Details in docs/spike-results.md.
 - [ ] **G-0.4** `[must]` S2a: list a page's versions and fetch the body of an old version. *needs 0.1*
 - [ ] **G-0.5a** `[must]` S2b: run firstVersion against a real 8-version page and get v4. *needs 0.4*
 - [ ] **G-0.5b** `[must]` S2c: from a Jira-context function, call `requestConfluence`; confirm storage is per product (Confluence-install data not readable from Jira). **Blocker for the Confluence design.** *needs 0.1b*

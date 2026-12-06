@@ -24,6 +24,8 @@ permissions:
   scopes:
     # G-0.2 spike: search issues as the app. Minimal classic scope for /search/jql.
     - read:jira-work
+    # G-0.3 spike: CQL search as the app (classic scope for GET /wiki/rest/api/search).
+    - search:confluence
   external:
     fetch:
       # Server-side calls to public vulnerability feeds only. No site data is

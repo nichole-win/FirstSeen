@@ -7,11 +7,13 @@
  *   - osv           : G-0.6, needs the secret
  *   - kev           : G-0.7, needs the secret
  *   - jira-search   : G-0.2, needs the secret; `&project=KEY`
+ *   - confluence-search : G-0.3, needs the secret; `&space=KEY`
  *
  * This folder and the webtrigger module are deleted before submission (G-6.1).
  */
 import type { WebTriggerRequest, WebTriggerResponse } from '@forge/api';
 import { isAuthorised } from './auth';
+import { runConfluenceSearchSpike } from './confluenceSearch';
 import { runJiraSearchSpike } from './jiraSearch';
 import { runKevSpike } from './kev';
 import { runOsvSpike } from './osv';
@@ -29,6 +31,7 @@ export function jsonResponse(statusCode: number, data: unknown): WebTriggerRespo
 const SPIKES: Record<string, (request: WebTriggerRequest) => Promise<unknown>> = {
   osv: () => runOsvSpike(),
   kev: () => runKevSpike(),
+  'confluence-search': (request) => runConfluenceSearchSpike(request.queryParameters?.space?.[0] ?? ''),
   'jira-search': (request) => runJiraSearchSpike(request.queryParameters?.project?.[0] ?? ''),
 };
 

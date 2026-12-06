@@ -56,3 +56,22 @@ Four issues were created through the REST API (`npm run spike:s1a`): id in the s
 - **Search is token-exact:** `CVE-2024-3094` is one token, so a look-alike with another digit is never a false positive. The "search for CVE and filter locally" fallback in SPEC section 5 does **not** work, but `CVE*` does.
 - **Strategy for the backfill (G-2.2):** `text ~ "CVE*"` and `text ~ "EUVD*"`, then run `cve.ts` on every returned issue's summary, description and comments, which also removes any other words that start with "CVE". Use phrase search (`text ~ "\"CVE-...\""`) when looking up one known id. Page with `nextPageToken`.
 - Search covers the Jira text fields only; description *history* (an id that was added and later removed) still needs the changelog (G-2.2b).
+
+## S1b: Confluence CQL search for CVE ids (G-0.3): PASS
+Docs: GET `/wiki/rest/api/search?cql=` (https://developer.atlassian.com/cloud/confluence/rest/v1/api-group-search/), classic scope `search:confluence`. Run as the app (`asApp().requestConfluence`) from the deployed spike against space FSSPIKE. Cursor pagination (`_links.next`); `limit` set to 50.
+Four pages created via the v2 API (`npm run spike:s1b`): id in the body, id only inside a code macro (how the SBOM is stored), id only in the title, and the look-alike `CVE-2024-30940`.
+
+| Query (all with `space = "FSSPIKE" AND type = page AND`) | body | code macro | title | look-alike |
+|---|---|---|---|---|
+| `text ~ "\"CVE-2024-3094\""` and `text ~ "CVE-2024-3094"` and `siteSearch ~ ...` | found | found | found | not returned |
+| `title ~ "\"CVE-2024-3094\""` | no | no | found | no |
+| `text ~ "CVE"` (bare word) | found | found | found | **found** |
+| `text ~ "CVE*"` | found | found | found | found |
+| `text ~ "CVE-2024*"` | **nothing** | | | |
+
+- **Index lag:** 16 to 18 seconds from creation until first returned (first poll that saw it; polling every 10 s). Slower than Jira (5-7 s). Text in a code macro is indexed like body text.
+- **Tokenising differs from Jira:** Confluence splits the id at hyphens, so the bare word `CVE` finds every page that mentions any CVE. A phrase query still demands the adjacent words, so the look-alike is not returned for the shorter id.
+- **Strategy for the backfill (G-2.3a):** CQL `space = "<key>" AND type = page AND text ~ "CVE"` (and `"EUVD"`), paged with the cursor, then run `cve.ts` on each returned page's current body (removes pages that only contain the word "CVE"). Use the phrase query to look up one known id. Do not rely on `CVE-2024*`.
+- **Scope of search:** pages only here. Footer/inline comments are separate content (`type = comment`) and are not covered; add only if the demo needs them.
+- **Permissions note:** the app user could see the space and its pages without extra setup. On a customer site, pages the app user cannot view will not be found, so the product-setup screen (G-2.6) should say which spaces to grant.
+- **Side result for G-0.5b:** the webtrigger URL is the same for the Jira and Confluence installs (there is one installation ID for both products), and a function that is not tied to a product module called `requestConfluence` successfully. The question that remains for G-0.5b is the same call from inside a Jira *module* (resolver or trigger).
