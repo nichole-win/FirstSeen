@@ -71,3 +71,33 @@ export interface Evidence {
   basis: Basis;
   assessment?: Assessment;
 }
+
+/** Where feed data came from for a case: "live" or the date of the snapshot used. */
+export interface FeedSnapshot {
+  kev: string;
+  osv: string;
+  euvd?: string;
+}
+
+/** One CVE in one product (SPEC 2.4). The clocks are computed from evidence, not stored here. */
+export interface Case {
+  cveId: string;
+  productKey: string;
+  /** A person confirmed awareness (UTC ISO). */
+  startedAt?: string;
+  correctiveAvailableAt?: string;
+  status: 'open' | 'reported-ew' | 'reported-notif' | 'closed';
+  feedSnapshot?: FeedSnapshot;
+}
+
+/** A product with digital elements and where FirstSeen looks for evidence about it. */
+export interface Product {
+  key: string;
+  name: string;
+  version?: string;
+  jiraProjectKeys: string[];
+  /** Confluence space keys to search (typed by an admin; no space-listing scope). */
+  confluenceSpaceKeys: string[];
+  /** Where the CycloneDX SBOM lives. */
+  sbom: { pageId?: string; attachmentId?: string; issueKey?: string };
+}

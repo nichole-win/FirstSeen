@@ -72,7 +72,8 @@ There are no dates. Work on goals whenever you like, as many or as few at a time
   - *Note:* `src/core/packet.ts`: `buildPacket(input)` gives 18 ordered fields (early warning, notification, final report; what only a person can supply is empty and flagged `needsInput`), a Markdown appendix (oldest first, every item linked, rejected items shown but marked excluded, untrusted text escaped by `escapeMarkdown`), the clocks and a note to compare labels with the live ENISA form. Reviewed snapshot in `test/core/__snapshots__/packet-appendix.md`. `DISCLAIMER` now lives here (preview.ts imports it). M1 is complete.
 
 ## M2 · Data in (adapters, storage, scanning)
-- [ ] **G-2.1** `[must]` Store layer: Evidence / Case / Product with stable ids + upsert. *needs 0.13*
+- [x] **G-2.1** `[must]` Store layer: Evidence / Case / Product with stable ids + upsert. *needs 0.13*
+  - *Note:* `src/store/`: `KvStore` interface, `forgeKv` (@forge/kvs, `WhereConditions.beginsWith`, cursor paging), `memoryKv` for tests, and `store.ts` (evidence/case/product upserts; a rescan keeps a person's assessment; key parts validated). Types `Case`, `Product`, `FeedSnapshot` added to core/types.ts. `list` is eventually consistent, `get` is not. Tested in memory only; the real kvs is exercised in G-2.5.
 - [ ] **G-2.2a** `[must]` Jira adapter: search + issue text (ADF) → normalised mentions. *needs 2.1, 1.1*
   - *After M0:* Query `project in (…) AND text ~ "CVE*"` (and `"EUVD*"`) with `POST /rest/api/3/search/jql`, paged by `nextPageToken`; confirm each hit with `cve.ts` on the returned text. `src/core/time.ts` already has the strict checks (`isUtcIso`, `parseUtcIso`, done in G-1.3); add the adapters' normaliser there: convert Jira `+hhmm` offsets to UTC ISO, reject unparseable input, never fall back to the current time. Tests first.
 - [ ] **G-2.2b** `[must]` Jira adapter: comments + description changelog → normalised mentions. *needs 2.2a*
