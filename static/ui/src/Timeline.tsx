@@ -13,7 +13,7 @@ import { sourceName } from './Icons';
 const W = 900; // drawing width in SVG units; the SVG scales to its container
 const LEFT = 128; // room for the row labels
 const RIGHT = 20;
-const TOP = 40; // room for the clock labels
+const TOP = 58; // room for the clock labels
 const LANE_H = 46;
 const AXIS_H = 28;
 const H = TOP + LANES.length * LANE_H + AXIS_H;
@@ -33,6 +33,8 @@ export function Timeline({ detail, onOpen }: { detail: CaseDetail; onOpen: (evid
 
   // Put the two clock labels on opposite sides of their lines so they never overlap.
   const argFirst = layout.arguableX === undefined || layout.startedX === undefined || layout.arguableX <= layout.startedX;
+  // A label that would run off the right edge sits on a second row, ending at its line.
+  const startedEnd = layout.startedX !== undefined && argFirst && x(layout.startedX) > W - RIGHT - 150;
 
   return (
     <section className="card" aria-label="Evidence timeline">
@@ -42,6 +44,7 @@ export function Timeline({ detail, onOpen }: { detail: CaseDetail; onOpen: (evid
           <li><span className="swatch swatch-arguable" />Arguable clock</li>
           <li><span className="swatch swatch-started" />Started clock</li>
           <li><span className="swatch swatch-gap" />Gap</li>
+          {layout.items.some((i) => i.clamped) && <li title="This evidence is much older than the rest, so it is pinned to the edge. Hover it for its date.">‹ Earlier than shown</li>}
         </ul>
       </div>
       {!hasEvidence ? (
@@ -74,8 +77,8 @@ export function Timeline({ detail, onOpen }: { detail: CaseDetail; onOpen: (evid
             )}
             {layout.startedX !== undefined && (
               <g>
-                <line className="tl-clock tl-started" x1={x(layout.startedX)} x2={x(layout.startedX)} y1={TOP - 6} y2={TOP + LANES.length * LANE_H} />
-                <text className="tl-clock-label tl-started-text" x={x(layout.startedX) + (argFirst ? 6 : -6)} y={TOP - 14} textAnchor={argFirst ? 'start' : 'end'}>Started · {shortDay(clocks.started!.at)}</text>
+                <line className="tl-clock tl-started" x1={x(layout.startedX)} x2={x(layout.startedX)} y1={startedEnd ? TOP - 24 : TOP - 6} y2={TOP + LANES.length * LANE_H} />
+                <text className="tl-clock-label tl-started-text" x={x(layout.startedX) + (argFirst && !startedEnd ? 6 : -6)} y={startedEnd ? TOP - 32 : TOP - 14} textAnchor={argFirst && !startedEnd ? 'start' : 'end'}>Started · {shortDay(clocks.started!.at)}</text>
               </g>
             )}
             {/* evidence: a bar for a whole day (date-only sources), a dot for an exact time */}
@@ -123,6 +126,7 @@ function Mark(props: { it: TimelineItem; e: Evidence; cx: number; cy: number; sp
       onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); props.onOpen(it.id); } }}
     >
       <title>{label}</title>
+      {it.clamped === 'before' && <path className="tl-edge" d={`M ${cx + 12} ${cy - 6} l -7 6 l 7 6`} />}
       {spanX !== undefined && <rect className="tl-day" x={cx} y={cy - 5} width={Math.max(spanX - cx, 6)} height={10} rx={5} />}
       <circle className="tl-dot" cx={cx} cy={cy} r={7} />
       {/* a larger invisible target so small dots are easy to hit */}

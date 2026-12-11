@@ -22,6 +22,7 @@ export function sourcePath(e: Evidence): string {
 function sourceTitle(e: Evidence): string {
   if (e.ref.title) return e.ref.title;
   if (e.ref.issueKey) return e.ref.issueKey;
+  if (e.source === 'sbom') return 'SBOM (Confluence)';
   if (e.ref.pageId) return `Confluence page ${e.ref.pageId}`;
   return e.source === 'kev' ? 'CISA KEV catalogue' : sourceName(e.source);
 }

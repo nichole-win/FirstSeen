@@ -55,4 +55,19 @@ describe('layoutTimeline', () => {
     expect(l.ticks.length).toBeGreaterThan(1);
     for (const t of l.ticks) expect(t.at.slice(11)).toBe('00:00:00.000Z');
   });
+  it('pins a date-only item months away to the edge so the gap stays readable', () => {
+    const l = layoutTimeline({
+      evidence: [ev('kev', 'EXPLOITED', '2026-08-30T00:00:00.000Z', 'day'), ev('m', 'MENTIONED', '2026-12-06T10:00:00.000Z'), ev('x', 'EXPLOITED', '2026-12-06T19:04:00.000Z')],
+      arguable: { at: '2026-12-06T19:04:00.000Z' },
+      started: { at: '2026-12-06T22:40:00.000Z' },
+    });
+    const kev = l.items.find((i) => i.id === 'kev')!;
+    expect(kev.clamped).toBe('before');
+    expect(kev.spanTo).toBeUndefined();
+    expect(l.gap!.to - l.gap!.from).toBeGreaterThan(0.1);
+  });
+  it('does not pin an item that is near the story', () => {
+    const l = layoutTimeline({ evidence: [ev('k', 'EXPLOITED', '2026-12-03T00:00:00.000Z', 'day'), ev('m', 'MENTIONED', '2026-12-05T00:00:00.000Z')] });
+    expect(l.items.every((i) => i.clamped === undefined)).toBe(true);
+  });
 });

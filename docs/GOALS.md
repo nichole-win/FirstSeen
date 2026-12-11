@@ -144,17 +144,28 @@ Decided after clicking through the live app. Skipped on purpose: the live Conflu
   - *Note:* Fixed all five; header and packet now share `src/core/duration.ts`. Deployed to development (v8.1.0, no new scopes); the exploitation note and the gap text were checked live, the other three by tests or code.
 
 ### Wave 2 · UI redesign
-- [ ] **G-7.3a** `[must]` (B3) Master-detail layout: wider page, case list left, case right. *Done:* switching cases needs no scrolling; still usable when narrow.
-- [ ] **G-7.3b** `[must]` (B3) Case tabs Timeline / Evidence / Packet and a compact header. *needs 7.3a*
-- [ ] **G-7.4a** `[must]` (B1) Hero: large gap number and a deadline bar for each 24 h / 72 h / final deadline (Passed / Due soon / Open; "Passed", never "Overdue", until 7.11 records submissions). State is computed in `src/core` with an injected `now` (display only, never evidence). *needs 7.3b*
-- [ ] **G-7.4b** `[must]` (B1) Summary strip of real counts (cases, passed deadlines, awaiting review) and state badges in the case list. *needs 7.4a*
-- [ ] **G-7.5a** `[must]` (B2) Timeline layout as a pure, tested function: evidence positions, both clocks, gap span, clustering of equal times, day-precision items. *needs 7.3b*
-- [ ] **G-7.5b** `[must]` (B2) SVG timeline: shaded gap, tooltips, click a dot to open its evidence. *needs 7.5a*
-- [ ] **G-7.6a** `[must]` (B4) Readable source names (page title, issue key) in place of internal ids; hidden for restricted sources. *Done:* titles stored by the scan and live trigger, filtered by `visibility.ts`.
-- [ ] **G-7.6b** `[must]` (B4) Evidence cards: source icons, compact accept/reject, tooltips instead of repeated helper text, review progress bar. *needs 7.6a*
-- [ ] **G-7.7** `[nice]` (B5) Packet as a checklist: collapsible 24 h / 72 h / 14 d stages with "x of y ready"; help behind a toggle. *needs 7.3b*
-- [ ] **G-7.8a** `[must]` (A3) Archive / restore a case (admin only, nothing deleted), so the CVE-2030-0001 test case can be hidden. A rescan must keep it archived.
-- [ ] **G-7.8b** `[nice]` (A3) Case list filter: open / archived, and text search. *needs 7.8a*
+- [x] **G-7.3a** `[must]` (B3) Master-detail layout: wider page, case list left, case right. *Done:* switching cases needs no scrolling; still usable when narrow.
+  - *Note:* Two-column master-detail (list left, case right, sticky list), stacks under 900 px.
+- [x] **G-7.3b** `[must]` (B3) Case tabs Timeline / Evidence / Packet and a compact header. *needs 7.3a*
+  - *Note:* Compact header, tabs Timeline / Evidence / Packet.
+- [x] **G-7.4a** `[must]` (B1) Hero: large gap number and a deadline bar for each 24 h / 72 h / final deadline (Passed / Due soon / Open; "Passed", never "Overdue", until 7.11 records submissions). State is computed in `src/core` with an injected `now` (display only, never evidence). *needs 7.3b*
+  - *Note:* `src/core/deadlines.ts` (injected now, tested); bars show Passed / Due soon / Open, never Overdue.
+- [x] **G-7.4b** `[must]` (B1) Summary strip of real counts (cases, passed deadlines, awaiting review) and state badges in the case list. *needs 7.4a*
+  - *Note:* Summary strip of 4 real counts and a state badge per case; summaries now carry both clocks and `unreviewed`.
+- [x] **G-7.5a** `[must]` (B2) Timeline layout as a pure, tested function: evidence positions, both clocks, gap span, clustering of equal times, day-precision items. *needs 7.3b*
+  - *Note:* `src/core/timeline.ts`, tested, incl. stacking, day spans and pinning a months-old KEV date to the edge.
+- [x] **G-7.5b** `[must]` (B2) SVG timeline: shaded gap, tooltips, click a dot to open its evidence. *needs 7.5a*
+  - *Note:* SVG timeline with shaded gap, hover readout, click opens the evidence. Checked live.
+- [x] **G-7.6a** `[must]` (B4) Readable source names (page title, issue key) in place of internal ids; hidden for restricted sources. *Done:* titles stored by the scan and live trigger, filtered by `visibility.ts`.
+  - *Note:* `ref.title` stored by the Jira and Confluence scans (not in the evidence id), dropped for restricted sources. Needs a rescan to fill old data; SBOM items read "SBOM (Confluence)".
+- [x] **G-7.6b** `[must]` (B4) Evidence cards: source icons, compact accept/reject, tooltips instead of repeated helper text, review progress bar. *needs 7.6a*
+  - *Note:* Source icons, icon accept/reject/undo, tooltips for hints, review progress bar.
+- [x] **G-7.7** `[nice]` (B5) Packet as a checklist: collapsible 24 h / 72 h / 14 d stages with "x of y ready"; help behind a toggle. *needs 7.3b*
+  - *Note:* Collapsible stages with "x of y ready", help behind a toggle.
+- [x] **G-7.8a** `[must]` (A3) Archive / restore a case (admin only, nothing deleted), so the CVE-2030-0001 test case can be hidden. A rescan must keep it archived.
+  - *Note:* `setArchived` resolver (admin only); rescan keeps the flag (tested and checked live on CVE-2030-0001, which is left archived).
+- [x] **G-7.8b** `[nice]` (A3) Case list filter: open / archived, and text search. *needs 7.8a*
+  - *Note:* Open / Archived filter with counts and text search.
 
 ### Wave 3 · Standout features
 - [ ] **G-7.9a** `[must]` (C2) `jira:issuePanel`: resolver that finds the cases cited by this issue, through the viewer permission filter. Check module keys in the current docs.

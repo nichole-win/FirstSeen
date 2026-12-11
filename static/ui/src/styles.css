@@ -233,3 +233,5 @@ blockquote { font-size: 13px; }
   .legend { margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .chevron { transition: none; } }
+
+.tl-edge { fill: none; stroke: var(--fs-muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

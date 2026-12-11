@@ -32,6 +32,8 @@ export interface TimelineItem {
   x: number;
   /** For day-precision items: where that UTC day ends. Absent for exact times. */
   spanTo?: number;
+  /** Set when the item lies far outside the part of the story being shown: it is pinned to that edge instead of stretching the axis. */
+  clamped?: 'before' | 'after';
   /** 0 for the first item at this exact time in this lane, then 1, 2 ... */
   stack: number;
   rejected: boolean;
@@ -82,9 +84,23 @@ export function layoutTimeline(input: TimelineInput): TimelineLayout {
   if (arguableMs !== undefined) times.push(arguableMs);
   if (startedMs !== undefined) times.push(startedMs);
 
+  // The part of the story to show: the clocks and the exact-time evidence. A date-only item
+  // months away (an old KEV listing) would stretch the axis until the gap became a hairline,
+  // so anything further out than twice that span (and at least 2 days) is pinned to the edge.
+  const core = [...parsed.filter((p) => p.e.precision === 'instant').map((p) => p.at)];
+  if (arguableMs !== undefined) core.push(arguableMs);
+  if (startedMs !== undefined) core.push(startedMs);
+  const coreTimes = core.length ? core : times;
+  const coreLo = coreTimes.length ? Math.min(...coreTimes) : 0;
+  const coreHi = coreTimes.length ? Math.max(...coreTimes) : MIN_SPAN_MS;
+  const reach = Math.max(2 * (coreHi - coreLo), 2 * DAY_MS);
+  const farBefore = (t: number) => t < coreLo - reach;
+  const farAfter = (t: number) => t > coreHi + reach;
+  const inView = times.filter((t) => !farBefore(t) && !farAfter(t));
+
   // Nothing to place: an empty axis over one day, so callers need no special case.
-  const lo = times.length ? Math.min(...times) : 0;
-  const hi = times.length ? Math.max(...times) : MIN_SPAN_MS;
+  const lo = inView.length ? Math.min(...inView) : 0;
+  const hi = inView.length ? Math.max(...inView) : MIN_SPAN_MS;
   // Pad each side by 4% (at least 3 hours) so the first and last marks do not touch the edge.
   const rawSpan = Math.max(hi - lo, MIN_SPAN_MS);
   const pad = Math.max(rawSpan * 0.04, 3 * 3_600_000);
@@ -100,12 +116,13 @@ export function layoutTimeline(input: TimelineInput): TimelineLayout {
     const slot = `${e.kind}|${at}`;
     const stack = seen.get(slot) ?? 0;
     seen.set(slot, stack + 1);
+    const clamped = farBefore(at) ? 'before' : farAfter(at) ? 'after' : undefined;
     return {
       id: e.id,
       kind: e.kind,
       lane: LANES.indexOf(e.kind),
-      x: pos(at),
-      ...(e.precision === 'day' ? { spanTo: pos(end) } : {}),
+      x: clamped === 'before' ? 0.012 : clamped === 'after' ? 0.988 : pos(at),
+      ...(clamped ? { clamped } : e.precision === 'day' ? { spanTo: pos(end) } : {}),
       stack,
       rejected: e.assessment?.decision === 'rejected',
     };
