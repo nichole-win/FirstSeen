@@ -9,3 +9,4 @@
 - 2026-12-06: story day 6 (Upgrade is discussed)
 - 2026-12-06: story day 7 (Exploitation wording appears internally)
 - 2026-12-06: story day 8 (Escalation)
+- 2026-12-11: story day 9 (Second story: the customer dashboard (CVE-2025-55182))
