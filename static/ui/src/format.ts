@@ -1,7 +1,8 @@
 /** Small display helpers. Presentation only: no clock logic lives here. */
 
 // Durations are formatted in the core, because the packet needs the same text.
-export { formatDuration } from '../../../src/core/duration';
+import { formatDuration } from '../../../src/core/duration';
+export { formatDuration };
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -26,4 +27,16 @@ export function feedTag(value: string): { className: string; title: string } {
   if (value === 'live') return { className: 'badge badge-green', title: 'Fetched live during the scan.' };
   if (value.startsWith('snapshot')) return { className: 'badge badge-amber', title: 'The saved snapshot was used, not live data.' };
   return { className: 'badge badge-grey', title: 'This feed was not checked for this case.' };
+}
+
+/** "12 Dec" from a UTC ISO string: short axis labels. */
+export function shortDay(iso: string): string {
+  const [, m, d] = iso.slice(0, 10).split('-').map(Number) as [number, number, number, ...number[]];
+  return `${d} ${MONTHS[m - 1]}`;
+}
+
+/** "in 5h 12m" / "passed 2d 3h ago": how far a deadline is from now. Display only. */
+export function formatRemaining(remainingMs: number): string {
+  const text = formatDuration(Math.abs(remainingMs));
+  return remainingMs <= 0 ? `passed ${text} ago` : `in ${text}`;
 }

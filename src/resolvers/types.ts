@@ -3,7 +3,7 @@
  * functions), because it crosses the iframe boundary through `invoke`.
  * The UI imports these as TYPES only, so no server code ends up in the browser bundle.
  */
-import type { ClockResult } from '../core/clocks';
+import type { Clock, ClockResult } from '../core/clocks';
 import type { LadderStatus } from '../core/ladder';
 import type { Packet } from '../core/packet';
 import type { Case, Evidence, Product } from '../core/types';
@@ -26,6 +26,11 @@ export interface CaseSummary {
   startedAt?: string;
   /** Hidden from the default list (an administrator archived it). */
   archived?: boolean;
+  /** The two clocks, so the list can show deadline states without loading every case. */
+  arguable?: Clock;
+  started?: Clock;
+  /** Affects/exploited evidence nobody has accepted or rejected yet ("awaiting review"). */
+  unreviewed: number;
 }
 
 /** Everything the case view needs. */

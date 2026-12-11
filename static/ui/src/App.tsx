@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { CaseDetail, CasesResponse, CaseSummary } from '../../../src/resolvers/types';
+import type { CaseDetail, CasesResponse } from '../../../src/resolvers/types';
 import { getCase, getCases, getSiteUrl } from './api';
 import { CaseView } from './CaseView';
-import { formatDuration } from './format';
+import { CaseList, SummaryStrip } from './CaseList';
+import { useNow } from './useWrite';
 import { SetupView } from './SetupView';
 
 type Tab = 'cases' | 'setup';
@@ -15,6 +16,7 @@ export function App() {
   const [detail, setDetail] = useState<CaseDetail | null>();
   const [siteUrl, setSiteUrl] = useState<string>();
   const [error, setError] = useState<string>();
+  const now = useNow();
 
   const refresh = useCallback(async () => {
     try {
@@ -68,30 +70,30 @@ export function App() {
 
       {list && tab === 'cases' && (
         <>
-          <section className="card" aria-label="Cases">
-            <h2>Cases</h2>
-            {list.cases.length === 0 ? (
-              <EmptyCases hasProducts={list.products.length > 0} goSetup={() => setTab('setup')} />
-            ) : (
-              <table className="cases">
-                <thead><tr><th>Vulnerability</th><th>Product</th><th>Highest evidence</th><th>Gap</th></tr></thead>
-                <tbody>
-                  {list.cases.map((c) => <CaseRow key={c.id} c={c} active={c.id === selected} onSelect={() => setSelected(c.id)} />)}
-                </tbody>
-              </table>
-            )}
-          </section>
-          {detail && (
-            <CaseView
-              key={detail.id}
-              detail={detail}
-              viewer={list.viewer}
-              siteUrl={siteUrl}
-              onChanged={onChanged}
-              onError={setError}
+          <SummaryStrip cases={list.cases} now={now} />
+          <div className="layout">
+            <CaseList
+              cases={list.cases}
+              selected={selected}
+              onSelect={setSelected}
+              now={now}
+              empty={<EmptyCases hasProducts={list.products.length > 0} goSetup={() => setTab('setup')} />}
             />
-          )}
-          {selected && detail === null && <div className="card muted">This case no longer exists.</div>}
+            <div className="detail">
+              {detail && (
+                <CaseView
+                  key={detail.id}
+                  detail={detail}
+                  viewer={list.viewer}
+                  siteUrl={siteUrl}
+                  onChanged={onChanged}
+                  onError={setError}
+                />
+              )}
+              {selected && detail === undefined && <div className="card muted">Loading the case…</div>}
+              {selected && detail === null && <div className="card muted">This case no longer exists.</div>}
+            </div>
+          </div>
         </>
       )}
 
@@ -111,20 +113,5 @@ function EmptyCases({ hasProducts, goSetup }: { hasProducts: boolean; goSetup: (
       </p>
       <button className="btn btn-primary" onClick={goSetup}>{hasProducts ? 'Go to Setup & scan' : 'Set up a product'}</button>
     </div>
-  );
-}
-
-function CaseRow({ c, active, onSelect }: { c: CaseSummary; active: boolean; onSelect: () => void }) {
-  return (
-    <tr className={active ? 'row active' : 'row'} onClick={onSelect}>
-      <td><button className="link" onClick={onSelect} aria-current={active}>{c.cveId}</button></td>
-      <td>{c.productName}</td>
-      <td><span className={`badge rung-${c.rung}`}>{c.rung.replace('_', ' ')}</span></td>
-      <td>
-        {c.gapMs === undefined
-          ? <span className="muted">{c.startedAt ? 'n/a' : 'awareness not started'}</span>
-          : <span className="badge badge-red">{c.gapMs > 0 ? `${formatDuration(c.gapMs)} earlier` : 'none'}</span>}
-      </td>
-    </tr>
   );
 }

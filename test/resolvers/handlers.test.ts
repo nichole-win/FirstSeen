@@ -243,3 +243,16 @@ describe('archive and restore (G-7.8a)', () => {
     expect((await a.h.getCase(ID)).detail?.evidence.length).toBe(before);
   });
 });
+
+describe('list summary (G-7.4b)', () => {
+  it('carries both clocks and counts affects/exploited evidence nobody has reviewed', async () => {
+    const { h } = await seeded();
+    const row = (await h.getCases()).cases.find((c) => c.id === ID)!;
+    expect(row.arguable?.deadlines.ew24).toBeTruthy();
+    expect(row.unreviewed).toBeGreaterThan(0);
+    const detail = (await h.getCase(ID)).detail!;
+    const first = detail.evidence.find((e) => e.kind === 'EXPLOITED')!;
+    await h.assess({ id: ID, evidenceId: first.id, decision: 'accepted' });
+    expect((await h.getCases()).cases.find((c) => c.id === ID)!.unreviewed).toBe(row.unreviewed - 1);
+  });
+});

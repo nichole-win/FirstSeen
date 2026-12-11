@@ -1,0 +1,132 @@
+import { useMemo, useState } from 'react';
+import { layoutTimeline, LANES, type TimelineItem } from '../../../src/core/timeline';
+import type { Evidence, EvidenceKind } from '../../../src/core/types';
+import type { CaseDetail } from '../../../src/resolvers/types';
+import { formatEvidenceTime, shortDay } from './format';
+import { sourceName } from './Icons';
+
+/**
+ * The evidence timeline: one row per evidence kind, the arguable and started clocks as
+ * vertical lines, and the gap between them shaded. Plain SVG, sized with attributes and
+ * coloured with CSS classes (Forge's CSP blocks inline styles).
+ */
+const W = 900; // drawing width in SVG units; the SVG scales to its container
+const LEFT = 128; // room for the row labels
+const RIGHT = 20;
+const TOP = 40; // room for the clock labels
+const LANE_H = 46;
+const AXIS_H = 28;
+const H = TOP + LANES.length * LANE_H + AXIS_H;
+
+const LANE_LABEL: Record<EvidenceKind, string> = { MENTIONED: 'Mentioned', AFFECTS_PRODUCT: 'Affects product', EXPLOITED: 'Exploited', ASSESSED: 'Assessed' };
+
+export function Timeline({ detail, onOpen }: { detail: CaseDetail; onOpen: (evidenceId: string) => void }) {
+  const { clocks, evidence } = detail;
+  const layout = useMemo(() => layoutTimeline({ evidence, arguable: clocks.arguable, started: clocks.started }), [evidence, clocks.arguable, clocks.started]);
+  const [hover, setHover] = useState<string>();
+  const byId = useMemo(() => new Map(evidence.map((e) => [e.id, e])), [evidence]);
+
+  const x = (f: number) => LEFT + f * (W - LEFT - RIGHT);
+  const laneY = (lane: number) => TOP + lane * LANE_H + LANE_H / 2;
+  const hovered = hover ? byId.get(hover) : undefined;
+  const hasEvidence = evidence.length > 0;
+
+  // Put the two clock labels on opposite sides of their lines so they never overlap.
+  const argFirst = layout.arguableX === undefined || layout.startedX === undefined || layout.arguableX <= layout.startedX;
+
+  return (
+    <section className="card" aria-label="Evidence timeline">
+      <div className="card-head">
+        <h2>Timeline</h2>
+        <ul className="legend" aria-label="Legend">
+          <li><span className="swatch swatch-arguable" />Arguable clock</li>
+          <li><span className="swatch swatch-started" />Started clock</li>
+          <li><span className="swatch swatch-gap" />Gap</li>
+        </ul>
+      </div>
+      {!hasEvidence ? (
+        <p className="muted">No evidence yet, so there is nothing to draw. Run a scan from Setup &amp; scan.</p>
+      ) : (
+        <>
+          <svg className="timeline" viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Evidence on a time axis. Each dot opens its evidence.">
+            {/* rows */}
+            {LANES.map((k, i) => (
+              <g key={k}>
+                <rect className={i % 2 === 0 ? 'tl-lane tl-lane-alt' : 'tl-lane'} x={LEFT} y={TOP + i * LANE_H} width={W - LEFT - RIGHT} height={LANE_H} />
+                <text className="tl-lane-label" x={LEFT - 10} y={laneY(i) + 4} textAnchor="end">{LANE_LABEL[k]}</text>
+              </g>
+            ))}
+            {/* the gap, behind everything else */}
+            {layout.gap && <rect className="tl-gap" x={x(layout.gap.from)} y={TOP} width={Math.max(x(layout.gap.to) - x(layout.gap.from), 1)} height={LANES.length * LANE_H} />}
+            {/* day ticks */}
+            {layout.ticks.map((t) => (
+              <g key={t.at}>
+                <line className="tl-tick" x1={x(t.x)} x2={x(t.x)} y1={TOP} y2={TOP + LANES.length * LANE_H} />
+                <text className="tl-axis-label" x={x(t.x)} y={H - 8} textAnchor="middle">{shortDay(t.at)}</text>
+              </g>
+            ))}
+            {/* the two clocks */}
+            {layout.arguableX !== undefined && (
+              <g>
+                <line className="tl-clock tl-arguable" x1={x(layout.arguableX)} x2={x(layout.arguableX)} y1={TOP - 6} y2={TOP + LANES.length * LANE_H} />
+                <text className="tl-clock-label tl-arguable-text" x={x(layout.arguableX) + (argFirst ? -6 : 6)} y={TOP - 14} textAnchor={argFirst ? 'end' : 'start'}>Arguable · {shortDay(clocks.arguable!.at)}</text>
+              </g>
+            )}
+            {layout.startedX !== undefined && (
+              <g>
+                <line className="tl-clock tl-started" x1={x(layout.startedX)} x2={x(layout.startedX)} y1={TOP - 6} y2={TOP + LANES.length * LANE_H} />
+                <text className="tl-clock-label tl-started-text" x={x(layout.startedX) + (argFirst ? 6 : -6)} y={TOP - 14} textAnchor={argFirst ? 'start' : 'end'}>Started · {shortDay(clocks.started!.at)}</text>
+              </g>
+            )}
+            {/* evidence: a bar for a whole day (date-only sources), a dot for an exact time */}
+            {layout.items.map((it) => {
+              const e = byId.get(it.id);
+              if (!e) return null;
+              return <Mark key={it.id} it={it} e={e} cx={x(it.x)} cy={laneY(it.lane) + dyFor(it)} spanX={it.spanTo === undefined ? undefined : x(it.spanTo)} active={hover === it.id} onHover={setHover} onOpen={onOpen} />;
+            })}
+          </svg>
+          <p className="readout" aria-live="polite">
+            {hovered ? describe(hovered) : <span className="muted">Hover or focus a dot for details; click it to open the evidence.</span>}
+          </p>
+        </>
+      )}
+    </section>
+  );
+}
+
+/** Items with an identical time in a row fan out vertically so none hides another. */
+const dyFor = (it: TimelineItem) => (it.stack === 0 ? 0 : (it.stack % 2 ? 1 : -1) * Math.ceil(it.stack / 2) * 11);
+
+function describe(e: Evidence): string {
+  const when = formatEvidenceTime(e.observedAt, e.precision);
+  if (e.restricted) return `${when} · Restricted source (you cannot open the original)`;
+  const what = e.ref.title ?? e.ref.issueKey ?? sourceName(e.source);
+  const decision = e.assessment ? ` · ${e.assessment.decision}` : '';
+  return `${when} · ${LANE_LABEL[e.kind]} · ${sourceName(e.source)}: ${what}${decision}`;
+}
+
+function Mark(props: { it: TimelineItem; e: Evidence; cx: number; cy: number; spanX?: number; active: boolean; onHover: (id?: string) => void; onOpen: (id: string) => void }) {
+  const { it, e, cx, cy, spanX, active } = props;
+  const cls = ['tl-mark', `tl-${it.kind}`, it.rejected ? 'tl-rejected' : '', e.restricted ? 'tl-restricted' : '', active ? 'tl-active' : ''].filter(Boolean).join(' ');
+  const label = describe(e);
+  return (
+    <g
+      className={cls}
+      tabIndex={0}
+      role="button"
+      aria-label={`${label}. Open this evidence.`}
+      onMouseEnter={() => props.onHover(it.id)}
+      onMouseLeave={() => props.onHover(undefined)}
+      onFocus={() => props.onHover(it.id)}
+      onBlur={() => props.onHover(undefined)}
+      onClick={() => props.onOpen(it.id)}
+      onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); props.onOpen(it.id); } }}
+    >
+      <title>{label}</title>
+      {spanX !== undefined && <rect className="tl-day" x={cx} y={cy - 5} width={Math.max(spanX - cx, 6)} height={10} rx={5} />}
+      <circle className="tl-dot" cx={cx} cy={cy} r={7} />
+      {/* a larger invisible target so small dots are easy to hit */}
+      <circle className="tl-hit" cx={cx} cy={cy} r={13} />
+    </g>
+  );
+}

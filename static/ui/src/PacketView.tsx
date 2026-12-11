@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { Packet } from '../../../src/resolvers/types';
 import { getPacket } from './api';
 import { CopyButton } from './Copy';
+import { ChevronIcon } from './Icons';
 
 const STAGES: { id: string; title: string }[] = [
   { id: 'early-warning', title: 'Early warning (within 24 h)' },
@@ -9,12 +10,17 @@ const STAGES: { id: string; title: string }[] = [
   { id: 'final-report', title: 'Final report (14 days after a measure is available)' },
 ];
 
-/** The CRA Art. 14 packet: ordered fields with copy buttons, and the Markdown evidence appendix. */
-/** `detail` is only a refresh signal: when a write above (corrective date, accept/reject) replaces it, the packet is rebuilt. */
+/**
+ * The CRA Art. 14 packet as a checklist: one collapsible section per stage, "x of y ready",
+ * and the Markdown evidence appendix. `detail` is only a refresh signal: when a write above
+ * (corrective date, accept/reject) replaces it, the packet is rebuilt.
+ */
 export function PacketView({ id, siteUrl, detail }: { id: string; siteUrl?: string; detail: unknown }) {
   const [packet, setPacket] = useState<Packet | null>();
   const [error, setError] = useState<string>();
   const [showAppendix, setShowAppendix] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
+  const [open, setOpen] = useState<Set<string>>(new Set(['early-warning']));
 
   useEffect(() => {
     setPacket(undefined);
@@ -26,31 +32,45 @@ export function PacketView({ id, siteUrl, detail }: { id: string; siteUrl?: stri
   if (packet === null) return <div className="card muted">This case no longer exists.</div>;
 
   const missing = packet.fields.filter((f) => f.needsInput).length;
+  const toggle = (stage: string) => setOpen((s) => { const n = new Set(s); if (n.has(stage)) n.delete(stage); else n.add(stage); return n; });
   return (
     <section className="card" aria-label="CRA Art. 14 packet">
-      <h2>CRA Art. 14 packet</h2>
+      <div className="card-head">
+        <h2>CRA Art. 14 packet</h2>
+        <span className={missing > 0 ? 'badge badge-amber' : 'badge badge-green'}>{missing > 0 ? `${missing} fields need your input` : 'All fields filled'}</span>
+        <button className="btn btn-small push-right" aria-pressed={showHelp} onClick={() => setShowHelp(!showHelp)}>{showHelp ? 'Hide help' : 'Show help'}</button>
+      </div>
       <p className="muted">{packet.formNote}</p>
-      <p><span className={missing > 0 ? 'badge badge-amber' : 'badge badge-green'}>{missing > 0 ? `${missing} fields need your input` : 'All fields filled'}</span></p>
 
-      {STAGES.map((stage) => (
-        <div key={stage.id} className="stage">
-          <h3>{stage.title}</h3>
-          {packet.fields.filter((f) => f.stage === stage.id).map((f) => (
-            <div key={f.id} className={f.needsInput ? 'field needs-input' : 'field'}>
-              <div className="field-head">
-                <strong>{f.label}</strong>
-                {f.needsInput && <span className="badge badge-amber">needs your input</span>}
-                <CopyButton text={f.value} disabled={f.needsInput} />
+      {STAGES.map((stage) => {
+        const fields = packet.fields.filter((f) => f.stage === stage.id);
+        const ready = fields.filter((f) => !f.needsInput).length;
+        const isOpen = open.has(stage.id);
+        return (
+          <div key={stage.id} className="stage">
+            <button className="stage-head" aria-expanded={isOpen} onClick={() => toggle(stage.id)}>
+              <span className={isOpen ? 'chevron open' : 'chevron'}><ChevronIcon /></span>
+              <span className="stage-title">{stage.title}</span>
+              <span className={ready === fields.length ? 'badge badge-green' : 'badge badge-amber'}>{ready} of {fields.length} ready</span>
+            </button>
+            {isOpen && fields.map((f) => (
+              <div key={f.id} className={f.needsInput ? 'field needs-input' : 'field'}>
+                <div className="field-head">
+                  <strong>{f.label}</strong>
+                  {f.needsInput && <span className="badge badge-amber">needs your input</span>}
+                  <CopyButton text={f.value} disabled={f.needsInput} />
+                </div>
+                {!f.needsInput && <pre className="value">{f.value}</pre>}
+                {(f.needsInput || showHelp) && <p className="muted small">{f.help}</p>}
               </div>
-              {f.needsInput ? <p className="muted">{f.help}</p> : <><pre className="value">{f.value}</pre><p className="muted">{f.help}</p></>}
-            </div>
-          ))}
-        </div>
-      ))}
+            ))}
+          </div>
+        );
+      })}
 
       <div className="stage">
         <h3>Evidence appendix (Markdown)</h3>
-        <p className="muted">Every item with its time, basis and a link back to the source, oldest first.</p>
+        {showHelp && <p className="muted small">Every item with its time, basis and a link back to the source, oldest first.</p>}
         <div className="decide">
           <CopyButton text={packet.appendix} label="Copy Markdown appendix" />
           <DownloadButton text={packet.appendix} />
