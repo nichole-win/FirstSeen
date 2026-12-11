@@ -257,6 +257,42 @@
           "text": "Escalating this. We should decide whether a CRA case is needed."
         }
       ]
+    },
+    {
+      "day": 9,
+      "title": "Second story: the customer dashboard (CVE-2025-55182)",
+      "steps": [
+        {
+          "id": "sbom-dashboard",
+          "actor": "engineer",
+          "do": "updatePage",
+          "page": "sbom",
+          "title": "Heatwise TH-200 SBOM",
+          "body": [
+            {
+              "p": "CycloneDX bill of materials for the TH-200, now including the companion cloud backend."
+            },
+            {
+              "code": "{\n  \"bomFormat\": \"CycloneDX\",\n  \"specVersion\": \"1.6\",\n  \"version\": 1,\n  \"metadata\": {\n    \"component\": {\n      \"type\": \"device\",\n      \"name\": \"Heatwise TH-200\",\n      \"version\": \"2.4.0\"\n    }\n  },\n  \"components\": [\n    {\n      \"type\": \"library\",\n      \"name\": \"paho-mqtt\",\n      \"version\": \"2.1.0\",\n      \"purl\": \"pkg:pypi/paho-mqtt@2.1.0\"\n    },\n    {\n      \"type\": \"library\",\n      \"name\": \"pydantic\",\n      \"version\": \"2.10.4\",\n      \"purl\": \"pkg:pypi/pydantic@2.10.4\"\n    },\n    {\n      \"type\": \"library\",\n      \"name\": \"requests\",\n      \"version\": \"2.32.3\",\n      \"purl\": \"pkg:pypi/requests@2.32.3\"\n    },\n    {\n      \"type\": \"library\",\n      \"name\": \"starlette\",\n      \"version\": \"0.40.0\",\n      \"purl\": \"pkg:pypi/starlette@0.40.0\"\n    },\n    {\n      \"type\": \"library\",\n      \"name\": \"uvicorn\",\n      \"version\": \"0.34.0\",\n      \"purl\": \"pkg:pypi/uvicorn@0.34.0\"\n    },\n    {\n      \"type\": \"library\",\n      \"name\": \"react-server-dom-webpack\",\n      \"version\": \"19.0.0\",\n      \"purl\": \"pkg:npm/react-server-dom-webpack@19.0.0\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "id": "web-issue",
+          "actor": "manager",
+          "do": "createIssue",
+          "issue": "web",
+          "summary": "Customer dashboard: review React server packages",
+          "text": "The TH-200 customer web dashboard renders on the server. Check which React server packages we ship and whether any of them need an update."
+        },
+        {
+          "id": "web-c1",
+          "actor": "engineer",
+          "do": "comment",
+          "issue": "web",
+          "text": "We ship react-server-dom-webpack 19.0.0. Does CVE-2025-55182 apply to our dashboard? Needs a look."
+        }
+      ]
     }
   ]
 }
