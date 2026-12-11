@@ -140,7 +140,8 @@ Decided after clicking through the live app. Skipped on purpose: the live Conflu
 ### Wave 1 · Demo readiness
 - [ ] **G-7.1** `[must]` (A2) Second story with a real multi-day gap: seed CVE-2025-55182 on 11 Dec, press **Start awareness clock** on or after 14 Dec. *Done:* the case shows a gap of 3 days or more.
   - *Note:* Seeded 11 Dec (story day 9, branch `chore/a2-second-story`); arguable clock 11 Dec 2026 04:54 UTC. CVE checked live in KEV and OSV. **Do not press Start before 14 Dec**: it cannot be undone in the app.
-- [ ] **G-7.2** `[must]` (A1) Copy and packet bugs from the audit. *Done:* tests green, none of the five bugs left.
+- [x] **G-7.2** `[must]` (A1) Copy and packet bugs from the audit. *Done:* tests green, none of the five bugs left.
+  - *Note:* Fixed all five; header and packet now share `src/core/duration.ts`. Deployed to development (v8.1.0, no new scopes); the exploitation note and the gap text were checked live, the other three by tests or code.
 
 ### Wave 2 · UI redesign
 - [ ] **G-7.3a** `[must]` (B3) Master-detail layout: wider page, case list left, case right. *Done:* switching cases needs no scrolling; still usable when narrow.

@@ -3,7 +3,7 @@ import type { Clock } from '../../../src/core/clocks';
 import type { Evidence, EvidenceKind } from '../../../src/core/types';
 import type { CaseDetail } from '../../../src/resolvers/types';
 import { assess, openLink, setCorrectiveDate, startAwareness } from './api';
-import { formatDuration, formatEvidenceTime, formatUtc } from './format';
+import { feedTag, formatDuration, formatEvidenceTime, formatUtc } from './format';
 import { PacketView } from './PacketView';
 
 interface Props {
@@ -107,8 +107,8 @@ function GapBanner({ detail }: { detail: CaseDetail }) {
 
 function FeedTag({ label, value }: { label: string; value?: string }) {
   if (!value) return null;
-  const live = value === 'live';
-  return <span className={live ? 'badge badge-green' : value.startsWith('snapshot') ? 'badge badge-amber' : 'badge badge-grey'} title={live ? 'Fetched live during the scan.' : 'The saved snapshot was used, not live data.'}>{label}: {value}</span>;
+  const { className, title } = feedTag(value);
+  return <span className={className} title={title}>{label}: {value}</span>;
 }
 
 function ClockCard({ title, note, clock, action }: { title: string; note: string; clock?: Clock; action?: React.ReactNode }) {
@@ -154,7 +154,7 @@ function EvidenceLadder(props: Props) {
               <span className="dot" aria-hidden="true" />
               <div>
                 <h3>{rung.title} {reached.has(rung.kind) ? <span className="badge badge-green">reached</span> : <span className="badge badge-grey">not yet</span>}</h3>
-                <p className="muted">{rung.hint}{rung.kind === 'ASSESSED' && ' Accept at least one affects item and one exploited item below.'}</p>
+                <p className="muted">{rung.hint}{rung.kind === 'ASSESSED' && ' Accept at least one affects item and one exploited item above.'}</p>
                 <ul className="evidence">{items.map((e) => <EvidenceItem key={e.id} e={e} props={props} />)}</ul>
               </div>
             </li>
