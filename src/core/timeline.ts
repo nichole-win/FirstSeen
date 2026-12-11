@@ -1,0 +1,126 @@
+/**
+ * Layout of the evidence timeline (goal G-7.5a).
+ *
+ * Turns evidence and the two clocks into plain numbers between 0 and 1 along the time axis,
+ * so the SVG only has to multiply by its width. Nothing here draws anything.
+ *
+ *  - one lane per evidence kind (rows of the swimlane chart);
+ *  - items with exactly the same time in the same lane are stacked (`stack` 0, 1, 2 ...), so
+ *    none hides another;
+ *  - day-precision items (KEV gives a date only) get a `spanTo`: they sit at the START of the
+ *    day and the UI draws a bar to the end of it, because the true time is "on or before"
+ *    that day, not a point;
+ *  - the gap is the stretch between the arguable and the started clock.
+ *
+ * Pure function: no Forge, no network, no `Date.now()`.
+ */
+import type { Clock } from './clocks';
+import { parseUtcIso } from './time';
+import type { Evidence, EvidenceKind } from './types';
+
+const DAY_MS = 24 * 3_600_000;
+const MIN_SPAN_MS = DAY_MS;
+
+export const LANES: EvidenceKind[] = ['MENTIONED', 'AFFECTS_PRODUCT', 'EXPLOITED', 'ASSESSED'];
+
+export interface TimelineItem {
+  id: string;
+  kind: EvidenceKind;
+  /** Row index into LANES. */
+  lane: number;
+  /** Position along the axis, 0 (left) to 1 (right). */
+  x: number;
+  /** For day-precision items: where that UTC day ends. Absent for exact times. */
+  spanTo?: number;
+  /** 0 for the first item at this exact time in this lane, then 1, 2 ... */
+  stack: number;
+  rejected: boolean;
+}
+
+export interface TimelineTick {
+  x: number;
+  /** UTC ISO midnight of this tick. */
+  at: string;
+}
+
+export interface TimelineLayout {
+  startMs: number;
+  endMs: number;
+  items: TimelineItem[];
+  /** Absent while that clock has not started. */
+  arguableX?: number;
+  startedX?: number;
+  /** The shaded gap: from the earlier clock to the later one. Only when both clocks exist and differ. */
+  gap?: { from: number; to: number };
+  /** Day (or multi-day) tick marks along the axis. */
+  ticks: TimelineTick[];
+}
+
+export interface TimelineInput {
+  evidence: Pick<Evidence, 'id' | 'kind' | 'observedAt' | 'precision' | 'assessment'>[];
+  arguable?: Pick<Clock, 'at'>;
+  started?: Pick<Clock, 'at'>;
+}
+
+/** A tick step that gives about 3 to 7 labels: 1, 2, 5, 7, 14 or 30 days. */
+function tickStepDays(spanMs: number): number {
+  const days = spanMs / DAY_MS;
+  for (const step of [1, 2, 5, 7, 14]) if (days / step <= 7) return step;
+  return 30;
+}
+
+export function layoutTimeline(input: TimelineInput): TimelineLayout {
+  const times: number[] = [];
+  const parsed = input.evidence.map((e) => {
+    const at = parseUtcIso(e.observedAt, `observedAt of evidence ${e.id}`);
+    const end = e.precision === 'day' ? at + DAY_MS : at;
+    times.push(at, end);
+    return { e, at, end };
+  });
+  const arguableMs = input.arguable ? parseUtcIso(input.arguable.at, 'arguable clock') : undefined;
+  const startedMs = input.started ? parseUtcIso(input.started.at, 'started clock') : undefined;
+  if (arguableMs !== undefined) times.push(arguableMs);
+  if (startedMs !== undefined) times.push(startedMs);
+
+  // Nothing to place: an empty axis over one day, so callers need no special case.
+  const lo = times.length ? Math.min(...times) : 0;
+  const hi = times.length ? Math.max(...times) : MIN_SPAN_MS;
+  // Pad each side by 4% (at least 3 hours) so the first and last marks do not touch the edge.
+  const rawSpan = Math.max(hi - lo, MIN_SPAN_MS);
+  const pad = Math.max(rawSpan * 0.04, 3 * 3_600_000);
+  const startMs = lo - pad;
+  const endMs = startMs + Math.max(rawSpan, MIN_SPAN_MS) + 2 * pad;
+  const span = endMs - startMs;
+  const pos = (ms: number) => (ms - startMs) / span;
+
+  // Stable order, then count how many items share an exact time in a lane.
+  const ordered = [...parsed].sort((a, b) => a.at - b.at || a.e.id.localeCompare(b.e.id));
+  const seen = new Map<string, number>();
+  const items: TimelineItem[] = ordered.map(({ e, at, end }) => {
+    const slot = `${e.kind}|${at}`;
+    const stack = seen.get(slot) ?? 0;
+    seen.set(slot, stack + 1);
+    return {
+      id: e.id,
+      kind: e.kind,
+      lane: LANES.indexOf(e.kind),
+      x: pos(at),
+      ...(e.precision === 'day' ? { spanTo: pos(end) } : {}),
+      stack,
+      rejected: e.assessment?.decision === 'rejected',
+    };
+  });
+
+  // Midnight UTC ticks, every `step` days, counted from the first midnight inside the axis.
+  const step = tickStepDays(span) * DAY_MS;
+  const ticks: TimelineTick[] = [];
+  for (let t = Math.ceil(startMs / DAY_MS) * DAY_MS; t <= endMs; t += step) ticks.push({ x: pos(t), at: new Date(t).toISOString() });
+
+  const layout: TimelineLayout = { startMs, endMs, items, ticks };
+  if (arguableMs !== undefined) layout.arguableX = pos(arguableMs);
+  if (startedMs !== undefined) layout.startedX = pos(startedMs);
+  if (arguableMs !== undefined && startedMs !== undefined && arguableMs !== startedMs) {
+    layout.gap = { from: pos(Math.min(arguableMs, startedMs)), to: pos(Math.max(arguableMs, startedMs)) };
+  }
+  return layout;
+}

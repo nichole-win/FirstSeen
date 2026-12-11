@@ -67,6 +67,11 @@ describe('dating a page by its first version', () => {
     para(`Partner report: ${CVE} is being actively exploited in the wild.`),
   ];
 
+  it('keeps the page title given by the search as a readable source name', async () => {
+    const r = await evidenceFromPage(client(notes), '1', 'th-200', { title: 'Weekly security notes' });
+    expect(r.evidence.every((e) => e.ref.title === 'Weekly security notes')).toBe(true);
+  });
+
   it('dates the mention at v3 and the exploitation at v7, by the versions\' own times', async () => {
     const r = await evidenceFromPage(client(notes), '1', 'th-200');
     expect(summary(r)).toEqual([`${CVE}:EXPLOITED@v7:2026-12-07:inferred`, `${CVE}:MENTIONED@v3:2026-12-03:direct`]);

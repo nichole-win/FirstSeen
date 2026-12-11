@@ -209,7 +209,7 @@ async function confluenceStep(
     const cache = kvFactsCache(deps.kv);
     for (const hit of page.results) {
       try {
-        const r = await evidenceFromPage(deps.confluence, hit.id, product.key, { cache });
+        const r = await evidenceFromPage(deps.confluence, hit.id, product.key, { cache, title: hit.title });
         await store(deps.kv, progress, r.evidence);
         for (const n of r.notes) addUnique(progress.notes, `Page ${hit.id}: ${n}`);
         for (const id of r.unresolved) addUnique(progress.notes, `${id} could not be mapped to a CVE.`);

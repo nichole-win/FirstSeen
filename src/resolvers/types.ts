@@ -24,6 +24,8 @@ export interface CaseSummary {
   /** Highest ladder rung reached. */
   rung: LadderStatus['rung'];
   startedAt?: string;
+  /** Hidden from the default list (an administrator archived it). */
+  archived?: boolean;
 }
 
 /** Everything the case view needs. */

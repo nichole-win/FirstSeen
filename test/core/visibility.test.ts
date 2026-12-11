@@ -75,3 +75,13 @@ describe('clocks stay the same when evidence is hidden', () => {
     expect(p.appendix).toContain(RESTRICTED_LABEL);
   });
 });
+
+describe('source titles (G-7.6a)', () => {
+  it('a restricted placeholder never carries the stored title', () => {
+    const e = { id: 'x', cveId: 'CVE-2026-1111', productKey: 'p', kind: 'MENTIONED', source: 'jira-issue', ref: { url: '/browse/SEC-1', issueKey: 'SEC-1', title: 'Secret customer outage' }, observedAt: '2026-12-01T00:00:00.000Z', precision: 'instant', basis: 'direct' } as const;
+    const [hidden] = restrictEvidence([e], { issueKeys: new Set(), pageIds: new Set() });
+    expect(JSON.stringify(hidden)).not.toContain('Secret');
+    const [shown] = restrictEvidence([e], { issueKeys: new Set(['SEC-1']), pageIds: new Set() });
+    expect(shown!.ref.title).toBe('Secret customer outage');
+  });
+});

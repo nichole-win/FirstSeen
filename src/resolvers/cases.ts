@@ -47,6 +47,7 @@ export async function loadDetail(kv: KvStore, id: unknown, overrides: Evidence[]
     gapMs: clocks.gapMs,
     rung: ladder.rung,
     startedAt: stored.startedAt,
+    archived: stored.archived === true,
     case: stored,
     product,
     clocks,

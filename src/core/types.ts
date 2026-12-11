@@ -41,6 +41,8 @@ export interface EvidenceRef {
   changeId?: string;
   pageId?: string;
   version?: number;
+  /** Readable name of the source (issue summary, page title), stored by the scan. Display only; never part of the evidence id. */
+  title?: string;
 }
 
 /** A human's decision about one piece of evidence. */
@@ -89,6 +91,8 @@ export interface Case {
   startedAt?: string;
   correctiveAvailableAt?: string;
   status: 'open' | 'reported-ew' | 'reported-notif' | 'closed';
+  /** Hidden from the default case list by an administrator. Nothing is deleted, and a rescan keeps it. */
+  archived?: boolean;
   feedSnapshot?: FeedSnapshot;
 }
 

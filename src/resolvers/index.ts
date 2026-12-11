@@ -31,6 +31,7 @@ resolver.define('getCases', ({ context }) => forRequest(context).getCases());
 resolver.define('getCase', ({ payload, context }) => forRequest(context).getCase(payload?.id));
 resolver.define('assess', ({ payload, context }) => forRequest(context).assess(payload ?? {}));
 resolver.define('startAwareness', ({ payload, context }) => forRequest(context).startAwareness(payload?.id));
+resolver.define('setArchived', ({ payload, context }) => forRequest(context).setArchived(payload ?? {}));
 resolver.define('setCorrectiveDate', ({ payload, context }) => forRequest(context).setCorrectiveDate(payload ?? {}));
 resolver.define('getPacket', ({ payload, context }) => forRequest(context).getPacket(payload ?? {}));
 resolver.define('getProducts', ({ context }) => forRequest(context).getProducts());

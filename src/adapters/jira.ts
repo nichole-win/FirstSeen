@@ -183,5 +183,7 @@ export async function evidenceFromIssue(
       ),
     );
   }
-  return { evidence, unresolved };
+  // A readable name for the source: the issue's current summary, cut to 120 characters.
+  const title = (issue.fields.summary ?? '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  return { evidence: title ? evidence.map((e) => ({ ...e, ref: { ...e.ref, title } })) : evidence, unresolved };
 }

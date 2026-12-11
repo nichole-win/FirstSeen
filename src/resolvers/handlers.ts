@@ -93,6 +93,15 @@ export function makeHandlers(deps: HandlerDeps) {
       return { detail: await forViewer(await loadDetail(deps.kv, id, [], next)) };
     },
 
+    /** Archive or restore a case (admin only). Nothing is deleted; a rescan keeps the flag. */
+    async setArchived(input: { id?: unknown; archived?: unknown }): Promise<CaseResponse> {
+      await requireAdmin();
+      const c = await writeCase(input.id);
+      if (typeof input.archived !== 'boolean') throw new Error('archived must be true or false.');
+      const next = await upsertCase(deps.kv, { cveId: c.cveId, productKey: c.productKey, archived: input.archived });
+      return { detail: await forViewer(await loadDetail(deps.kv, input.id, [], next)) };
+    },
+
     /** Set (or clear with null) when a corrective measure became available: a UTC ISO time or a date. */
     async setCorrectiveDate(input: { id?: unknown; date?: unknown }): Promise<CaseResponse> {
       await requireAdmin();

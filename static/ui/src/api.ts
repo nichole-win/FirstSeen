@@ -9,6 +9,7 @@ export const getCase = (id: string) => call<CaseResponse>('getCase', { id });
 export const assess = (id: string, evidenceId: string, decision: 'accepted' | 'rejected' | 'clear', reason?: string) =>
   call<CaseResponse>('assess', { id, evidenceId, decision, reason });
 export const startAwareness = (id: string) => call<CaseResponse>('startAwareness', { id });
+export const setArchived = (id: string, archived: boolean) => call<CaseResponse>('setArchived', { id, archived });
 export const setCorrectiveDate = (id: string, date: string | null) => call<CaseResponse>('setCorrectiveDate', { id, date });
 export const getPacket = async (id: string, siteUrl?: string): Promise<Packet | null> => {
   const p = await call<Packet | null>('getPacket', { id, siteUrl });

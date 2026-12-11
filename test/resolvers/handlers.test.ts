@@ -222,3 +222,24 @@ describe('viewer permission filter (G-3.10)', () => {
     expect(r.detail!.startedAt).toBeDefined();
   });
 });
+
+describe('archive and restore (G-7.8a)', () => {
+  it('an admin archives a case, it stays in the list flagged, and a rescan write keeps it archived', async () => {
+    const { h, kv } = await seeded();
+    const r = await h.setArchived({ id: ID, archived: true });
+    expect(r.detail?.archived).toBe(true);
+    // The scanner updates the feed state with upsertCase: that must not undo the archive.
+    await upsertCase(kv, { cveId: 'CVE-2026-48710', productKey: 'th-200', feedSnapshot: { kev: 'live', osv: 'live' } });
+    expect((await h.getCases()).cases.find((c) => c.id === ID)?.archived).toBe(true);
+    expect((await h.setArchived({ id: ID, archived: false })).detail?.archived).toBe(false);
+  });
+  it('is admin only, validates the flag, and changes no evidence', async () => {
+    const { h } = await seeded(false);
+    await expect(h.setArchived({ id: ID, archived: true })).rejects.toThrow(/administrator/);
+    const a = await seeded();
+    await expect(a.h.setArchived({ id: ID, archived: 'yes' })).rejects.toThrow(/true or false/);
+    const before = (await a.h.getCase(ID)).detail?.evidence.length;
+    await a.h.setArchived({ id: ID, archived: true });
+    expect((await a.h.getCase(ID)).detail?.evidence.length).toBe(before);
+  });
+});

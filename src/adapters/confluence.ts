@@ -94,7 +94,7 @@ export async function evidenceFromPage(
   client: ConfluenceClient,
   pageId: string,
   productKey: string,
-  options: { cache?: FactsCache; resolveAlias?: (euvdId: string) => string | undefined } = {},
+  options: { cache?: FactsCache; resolveAlias?: (euvdId: string) => string | undefined; /** The page title from the search hit, kept as a readable source name. */ title?: string } = {},
 ): Promise<PageScan> {
   const versions = await listAllVersions(client, pageId);
   const stats = { fetches: 0, cacheHits: 0 };
@@ -166,5 +166,7 @@ export async function evidenceFromPage(
   }
   // An id can appear both as a CVE and through an EUVD alias: keep one item per id.
   const unique = [...new Map(evidence.map((e) => [e.id, e])).values()];
-  return { evidence: unique, unresolved, ...stats, notes };
+  const title = options.title?.replace(/\s+/g, ' ').trim().slice(0, 120);
+  const named = title ? unique.map((e) => ({ ...e, ref: { ...e.ref, title } })) : unique;
+  return { evidence: named, unresolved, ...stats, notes };
 }

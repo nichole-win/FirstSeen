@@ -61,6 +61,13 @@ describe('dating by history', () => {
     expect(r.evidence[0]).toMatchObject({ actor: 'Manager', ref: { url: '/browse/FSDEMO-2', issueKey: 'FSDEMO-2' }, basis: 'direct' });
   });
 
+  it('stores the issue summary as a readable source title, without changing the evidence id', async () => {
+    const i = issue({ description: adf(`Check ${CVE}.`) });
+    const r = await evidenceFromIssue(client(), i, 'th-200');
+    expect(r.evidence[0]!.ref.title).toBe(i.fields.summary?.slice(0, 120));
+    expect(r.evidence[0]!.id).not.toContain(i.fields.summary ?? '\0');
+  });
+
   it('an id added by a later description edit is dated by that edit, not the creation', async () => {
     // The real seed story: created without the id, edited on day 6.
     const i = issue({ description: adf(`Now includes ${CVE}.`) });
