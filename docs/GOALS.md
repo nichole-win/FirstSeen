@@ -134,6 +134,36 @@ There are no dates. Work on goals whenever you like, as many or as few at a time
 - [ ] **G-5.1** `[nice]` Rovo agent + action "when did we first know about CVE-X?"
 - [ ] **G-5.2** `[nice]` Actions "explain the gap" + "draft early warning" (from stored data only).
 
+## M7 · Level up (UX audit, 11 Dec 2026)
+Decided after clicking through the live app. Skipped on purpose: the live Confluence trigger (G-4.2) and the Rovo agent (G-5.x). Audit labels are in brackets. Wave 2 replaces G-3.8, and G-7.9 replaces G-4.3. Keep the CSP rule (no inline styles; size SVG with attributes), real stored data only, and "evidence suggests / arguable" wording.
+
+### Wave 1 · Demo readiness
+- [ ] **G-7.1** `[must]` (A2) Second story with a real multi-day gap: seed CVE-2025-55182 on 11 Dec, press **Start awareness clock** on or after 14 Dec. *Done:* the case shows a gap of 3 days or more.
+  - *Note:* Seeded 11 Dec (story day 9, branch `chore/a2-second-story`); arguable clock 11 Dec 2026 04:54 UTC. CVE checked live in KEV and OSV. **Do not press Start before 14 Dec**: it cannot be undone in the app.
+- [ ] **G-7.2** `[must]` (A1) Copy and packet bugs from the audit. *Done:* tests green, none of the five bugs left.
+
+### Wave 2 · UI redesign
+- [ ] **G-7.3a** `[must]` (B3) Master-detail layout: wider page, case list left, case right. *Done:* switching cases needs no scrolling; still usable when narrow.
+- [ ] **G-7.3b** `[must]` (B3) Case tabs Timeline / Evidence / Packet and a compact header. *needs 7.3a*
+- [ ] **G-7.4a** `[must]` (B1) Hero: large gap number and a deadline bar for each 24 h / 72 h / final deadline (Passed / Due soon / Open; "Passed", never "Overdue", until 7.11 records submissions). State is computed in `src/core` with an injected `now` (display only, never evidence). *needs 7.3b*
+- [ ] **G-7.4b** `[must]` (B1) Summary strip of real counts (cases, passed deadlines, awaiting review) and state badges in the case list. *needs 7.4a*
+- [ ] **G-7.5a** `[must]` (B2) Timeline layout as a pure, tested function: evidence positions, both clocks, gap span, clustering of equal times, day-precision items. *needs 7.3b*
+- [ ] **G-7.5b** `[must]` (B2) SVG timeline: shaded gap, tooltips, click a dot to open its evidence. *needs 7.5a*
+- [ ] **G-7.6a** `[must]` (B4) Readable source names (page title, issue key) in place of internal ids; hidden for restricted sources. *Done:* titles stored by the scan and live trigger, filtered by `visibility.ts`.
+- [ ] **G-7.6b** `[must]` (B4) Evidence cards: source icons, compact accept/reject, tooltips instead of repeated helper text, review progress bar. *needs 7.6a*
+- [ ] **G-7.7** `[nice]` (B5) Packet as a checklist: collapsible 24 h / 72 h / 14 d stages with "x of y ready"; help behind a toggle. *needs 7.3b*
+- [ ] **G-7.8a** `[must]` (A3) Archive / restore a case (admin only, nothing deleted), so the CVE-2030-0001 test case can be hidden. A rescan must keep it archived.
+- [ ] **G-7.8b** `[nice]` (A3) Case list filter: open / archived, and text search. *needs 7.8a*
+
+### Wave 3 · Standout features
+- [ ] **G-7.9a** `[must]` (C2) `jira:issuePanel`: resolver that finds the cases cited by this issue, through the viewer permission filter. Check module keys in the current docs.
+- [ ] **G-7.9b** `[must]` (C2) Panel UI: both clocks, gap, link to the case. *needs 7.9a, 7.4a*
+- [ ] **G-7.10** `[nice]` (C3) "Preview sample case" on the empty state: read-only multi-day fixture through the real core, labelled **Sample data** on every view, no writes. *needs 7.5b*
+- [ ] **G-7.11a** `[nice]` (C1) "Mark as submitted" per stage: stored time and person, admin only, undoable.
+- [ ] **G-7.11b** `[nice]` (C1) Deadline bars and packet show Submitted / Overdue. *needs 7.11a, 7.4a*
+
+---
+
 ## M6 · Ship (leave enough time for this)
 - [x] **G-6.1** `[must]` Hardening: `forge lint` clean, no errors in `forge logs` during a full demo run, scopes minimal, spike code removed.
   - *Note:* Removed `src/spikes`, `test/spikes` (12 tests), `scripts/spikes`, the `spike:*` npm scripts, the webtrigger module and both spike triggers. Dropped scope `read:confluence-content.summary` (it was only for the cancelled G-4.2); the four remaining scopes are each used (read:jira-work, search:confluence, read:page:confluence, storage:app). That scope change made Forge ask for `--approve MAJOR_VERSION_RULE` (v8.0.0 on development, `install --upgrade` done for Jira; Confluence already current). `forge lint`: 0 errors, 0 warnings; the only line is that approval notice. Logs: 0 errors after load and live events. Kept on purpose: 4 operational `console` lines (counts and failure notes, no issue text). Still to do for production: the approval flag applies again on the first production deploy.
