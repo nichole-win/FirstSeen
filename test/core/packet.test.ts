@@ -42,7 +42,7 @@ describe('packet fields', () => {
     expect(field(p, 'exploitation').needsInput).toBe(false);
     expect(field(p, 'awareness').value).toContain('Started: 2026-12-12 14:00 UTC');
     expect(field(p, 'awareness').value).toContain('Arguable (evidence suggests): 2026-12-09 10:00 UTC');
-    expect(field(p, 'awareness').value).toContain('3 days 4 hours');
+    expect(field(p, 'awareness').value).toContain('3d 4h before the started clock');
   });
 
   it('shows deadlines for both clocks', () => {
@@ -128,5 +128,26 @@ describe('escapeMarkdown', () => {
     const out = escapeMarkdown('# hi *x* _y_ [a](http://evil) <script>\nnext | `c`');
     expect(out).not.toMatch(/\n/);
     expect(out).toBe('\\# hi \\*x\\* \\_y\\_ \\[a\\]\\(http://evil\\) \\<script\\> next \\| \\`c\\`');
+  });
+});
+
+// The three contradictions found in the 11 Dec UX audit: the text under a field must agree with it.
+describe('help text agrees with the field', () => {
+  it('does not say exploitation evidence is missing when it is filled in', () => {
+    const f = field(buildPacket(input()), 'exploitation');
+    expect(f.needsInput).toBe(false);
+    expect(f.help).not.toMatch(/No exploitation evidence/);
+    expect(field(buildPacket(input({ evidence: [] })), 'exploitation').help).toMatch(/No exploitation evidence/);
+  });
+
+  it('does not ask for a corrective-measure date once the deadline is shown', () => {
+    const set = buildPacket(input({ case: { status: 'open', startedAt: '2026-12-12T14:00:00.000Z', correctiveAvailableAt: '2026-12-20T08:00:00.000Z' } }));
+    expect(field(set, 'deadline-final-report').help).not.toMatch(/^Needs/);
+    expect(field(buildPacket(input()), 'deadline-final-report').help).toMatch(/^Needs/);
+  });
+
+  it('writes the gap the same way as the case header, minutes included', () => {
+    const p = buildPacket(input({ case: { status: 'open', startedAt: '2026-12-09T13:35:00.000Z' } }));
+    expect(field(p, 'awareness').value).toContain('3h 35m before the started clock');
   });
 });

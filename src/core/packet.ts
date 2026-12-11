@@ -14,6 +14,7 @@
 import { RESTRICTED_LABEL } from './visibility';
 import { computeClocks, type Clock, type ClockPart, type ClockResult } from './clocks';
 import type { Evidence } from './types';
+import { formatDuration } from './duration';
 
 /** Shown on every screen and in every appendix (CLAUDE.md rule 6). */
 export const DISCLAIMER =
@@ -80,14 +81,6 @@ function clockTime(c: Clock): string {
   return c.approximate ? `on or before ${utc(c.at)}` : utc(c.at);
 }
 
-function duration(ms: number): string {
-  const abs = Math.abs(ms);
-  const days = Math.floor(abs / 86_400_000);
-  const hours = Math.floor((abs % 86_400_000) / 3_600_000);
-  const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'}`;
-  return days > 0 ? `${plural(days, 'day')} ${plural(hours, 'hour')}` : plural(hours, 'hour');
-}
-
 const PART_LABEL: Record<ClockPart, string> = {
   internalMention: 'internal mention',
   affects: 'affects',
@@ -138,7 +131,9 @@ export function buildPacket(input: PacketInput): Packet {
     firstExploit
       ? `Evidence suggests this vulnerability is being actively exploited. Earliest signal: ${when(firstExploit)} (${firstExploit.source}, ${firstExploit.basis === 'direct' ? 'from a feed or source' : 'inferred from wording, confirm it'}).`
       : '',
-    'No exploitation evidence is recorded yet. Add or accept evidence in FirstSeen, or write your own statement.');
+    firstExploit
+      ? 'The earliest exploitation signal that has not been rejected. Check it in the evidence list before you copy it.'
+      : 'No exploitation evidence is recorded yet. Add or accept evidence in FirstSeen, or write your own statement.');
   add('early-warning', 'awareness', 'When the manufacturer became aware', awarenessText(clocks),
     'The started clock is your confirmed awareness. The arguable clock is what the evidence suggests; it is not a legal finding. Decide which to report.');
   add('early-warning', 'member-states', 'Member States where the product is made available', '',
@@ -167,9 +162,11 @@ export function buildPacket(input: PacketInput): Packet {
   add('final-report', 'severity-impact', 'Severity and impact', '', 'Describe the severity and the impact on users and on your product.');
   add('final-report', 'threat-actor', 'Information about the threat actor', '', 'Only if known. Leave out anything you cannot support.');
   add('final-report', 'security-update', 'Security update or other corrective measure', '', 'Describe the update or measure and how it is delivered.');
-  add('final-report', 'deadline-final-report', 'Final report due (14 days after a measure is available)',
-    finalDeadlineText(clocks),
-    'Needs the date a corrective or mitigating measure became available.');
+  const finalDue = finalDeadlineText(clocks);
+  add('final-report', 'deadline-final-report', 'Final report due (14 days after a measure is available)', finalDue,
+    finalDue
+      ? 'Counted from the date you entered for the corrective or mitigating measure.'
+      : 'Needs the date a corrective or mitigating measure became available.');
 
   return {
     fields,
@@ -187,8 +184,8 @@ function awarenessText(clocks: ClockResult): string {
     : `Arguable: not available yet (missing: ${clocks.missing.map((m) => PART_LABEL[m]).join(', ')})`;
   const gap =
     clocks.gapMs === undefined ? '' : clocks.gapMs > 0
-      ? `\nThe arguable clock started ${duration(clocks.gapMs)} before the started clock.`
-      : `\nThe started clock began ${duration(clocks.gapMs)} before the arguable clock.`;
+      ? `\nThe arguable clock started ${formatDuration(Math.abs(clocks.gapMs))} before the started clock.`
+      : `\nThe started clock began ${formatDuration(Math.abs(clocks.gapMs))} before the arguable clock.`;
   return `${started}\n${arguable}${gap}`;
 }
 
