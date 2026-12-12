@@ -76,8 +76,12 @@ export function PacketView({ id, siteUrl, detail, preset }: { id: string; siteUr
         <div className="decide">
           <CopyButton text={packet.appendix} label="Copy Markdown appendix" />
           <DownloadButton text={packet.appendix} />
+          <DownloadButton text={packet.audit.json} file="audit-bundle.json" mime="application/json" label="Download .json" title="The audit bundle: timestamps, decisions, clocks and source links with the SHA-256 digest" />
           <button className="btn btn-small" onClick={() => setShowAppendix(!showAppendix)}>{showAppendix ? 'Hide' : 'Show'} appendix</button>
         </div>
+        <p className="muted small digest" title="SHA-256 over the evidence timestamps, review decisions, both clocks and source links. It is inside the .json file and at the end of the Markdown appendix. A digest shows the data was not changed afterwards; it is not a signature.">
+          Integrity SHA-256: <code>{packet.audit.digest}</code> <CopyButton text={packet.audit.digest} label="Copy digest" />
+        </p>
         {showAppendix && <pre className="value appendix">{packet.appendix}</pre>}
       </div>
     </section>
@@ -85,14 +89,14 @@ export function PacketView({ id, siteUrl, detail, preset }: { id: string; siteUr
 }
 
 /** Offer the appendix as a file. (Downloads can be blocked inside Jira's iframe: Copy is the reliable way.) */
-function DownloadButton({ text }: { text: string }) {
+function DownloadButton({ text, file = 'evidence-appendix.md', mime = 'text/markdown', label = 'Download .md', title }: { text: string; file?: string; mime?: string; label?: string; title?: string }) {
   const click = () => {
-    const url = URL.createObjectURL(new Blob([text], { type: 'text/markdown' }));
+    const url = URL.createObjectURL(new Blob([text], { type: mime }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'evidence-appendix.md';
+    a.download = file;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-  return <button className="btn btn-small" onClick={click}>Download .md</button>;
+  return <button className="btn btn-small" title={title} onClick={click}>{label}</button>;
 }
