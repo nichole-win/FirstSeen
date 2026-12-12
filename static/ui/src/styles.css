@@ -236,3 +236,6 @@ blockquote { font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { .chevron { transition: none; } }
 
 .tl-edge { fill: none; stroke: var(--fs-muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.gap-col { display: grid; gap: 8px; align-content: start; }
+.gap-col .corrective label { flex-basis: 100%; font-size: 12px; }

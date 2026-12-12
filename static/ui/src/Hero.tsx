@@ -23,7 +23,16 @@ export function Hero(props: WriteProps) {
   return (
     <section className="card hero" aria-label="Two clocks">
       <div className="hero-grid">
-        <GapBlock detail={detail} />
+        <div className="gap-col">
+          <GapBlock detail={detail} />
+        <div className="corrective">
+          <label htmlFor="corrective">Corrective measure available</label>
+          <input id="corrective" type="date" value={date} onChange={(e) => setDate(e.target.value)} disabled={!viewer.isAdmin || busy} />
+          <button className="btn btn-small" disabled={!viewer.isAdmin || busy || !date || date === c.correctiveAvailableAt?.slice(0, 10)} onClick={() => run(() => setCorrectiveDate(detail.id, date))}>Save</button>
+          {c.correctiveAvailableAt && <button className="btn btn-small" disabled={!viewer.isAdmin || busy} onClick={() => run(() => setCorrectiveDate(detail.id, null))}>Clear</button>}
+          <span className="tip" title="Starts the 14-day final report deadline (shown as the start of that day, UTC)."><InfoIcon /></span>
+        </div>
+        </div>
         <ClockColumn
           title="Arguable clock"
           tip={clocks.arguable
@@ -44,13 +53,6 @@ export function Hero(props: WriteProps) {
             </button>
           )}
         />
-      </div>
-      <div className="corrective">
-        <label htmlFor="corrective">Corrective measure available</label>
-        <input id="corrective" type="date" value={date} onChange={(e) => setDate(e.target.value)} disabled={!viewer.isAdmin || busy} />
-        <button className="btn btn-small" disabled={!viewer.isAdmin || busy || !date || date === c.correctiveAvailableAt?.slice(0, 10)} onClick={() => run(() => setCorrectiveDate(detail.id, date))}>Save</button>
-        {c.correctiveAvailableAt && <button className="btn btn-small" disabled={!viewer.isAdmin || busy} onClick={() => run(() => setCorrectiveDate(detail.id, null))}>Clear</button>}
-        <span className="tip" title="Starts the 14-day final report deadline (shown as the start of that day, UTC)."><InfoIcon /></span>
       </div>
     </section>
   );
