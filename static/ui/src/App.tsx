@@ -85,10 +85,7 @@ export function App() {
       {list && tab === 'cases' && sample && (
         <div className="layout layout-single">
           <div className="detail">
-            <div className="card sample-exit">
-              <span><span className="badge badge-amber">Sample data</span> You are previewing a made-up case.</span>
-              <button className="btn btn-small push-right" onClick={() => setSample(undefined)}>Exit preview</button>
-            </div>
+            <div><button className="btn btn-small" onClick={() => setSample(undefined)}>← Exit preview</button></div>
             <CaseView detail={sample} viewer={{ isAdmin: false }} sample onChanged={() => undefined} onError={setError} />
           </div>
         </div>
