@@ -67,8 +67,14 @@ export function App() {
   return (
     <main className="page">
       <nav className="tabs" aria-label="Sections">
-        <button className={tab === 'cases' ? 'tab active' : 'tab'} onClick={() => setTab('cases')}>Cases</button>
-        <button className={tab === 'setup' ? 'tab active' : 'tab'} onClick={() => setTab('setup')}>Setup &amp; scan</button>
+        <button className={tab === 'cases' && !sample ? 'tab active' : 'tab'} onClick={() => { setSample(undefined); setTab('cases'); }}>Cases</button>
+        <button className={tab === 'setup' ? 'tab active' : 'tab'} onClick={() => { setSample(undefined); setTab('setup'); }}>Setup &amp; scan</button>
+        {/* Always reachable (G-8.3): the read-only 3d 4h sample, from any screen, and a clean way back. */}
+        <button className={sample ? 'tab tab-preview active push-right' : 'tab tab-preview push-right'} aria-pressed={!!sample}
+          title="A made-up, read-only case with a 3 day 4 hour gap. Nothing is stored and it is not about your products."
+          onClick={() => { if (sample) { setSample(undefined); } else { setSample(sampleDetail()); setTab('cases'); } }}>
+          {sample ? '← Exit preview' : 'Preview sample'}
+        </button>
       </nav>
 
       {error && <div className="card error" role="alert">{error} <button className="btn btn-small" onClick={() => { setError(undefined); void refresh(); }}>Retry</button></div>}

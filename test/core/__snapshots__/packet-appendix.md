@@ -45,3 +45,9 @@ Feeds used: KEV: live · OSV: live
 - Source: [page 1 v7](https://one-atlas-ilft.atlassian.net/wiki/spaces/FSDEMO/pages/1)
 
 > Partner report: CVE-2026-48710 is being actively exploited in the wild against sensor gateways.
+
+## Integrity
+
+SHA-256: `9e694acdb5951f42b52cf930d1c37634ae747c770272fa9411ffcc4b0e66ae47`
+
+The digest covers the evidence timestamps, source links, review decisions, both clocks and the case dates, as shown to the person who built this packet. The same digest is inside the downloadable `.json` audit bundle, which explains how to recompute it. A digest shows that the data was not changed afterwards; it is not a signature.

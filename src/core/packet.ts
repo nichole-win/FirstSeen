@@ -15,6 +15,7 @@ import { RESTRICTED_LABEL } from './visibility';
 import { computeClocks, type Clock, type ClockPart, type ClockResult } from './clocks';
 import type { Evidence } from './types';
 import { formatDuration } from './duration';
+import { buildAuditBundle, type AuditInput } from './audit';
 
 /** Shown on every screen and in every appendix (CLAUDE.md rule 6). */
 export const DISCLAIMER =
@@ -56,6 +57,8 @@ export interface PacketInput {
 
 export interface Packet {
   fields: PacketField[];
+  /** SHA-256 over timestamps, decisions, clocks and source links, and the JSON file it belongs to (G-8.3). */
+  audit: { digest: string; json: string };
   /** Markdown, ready to download or paste. */
   appendix: string;
   clocks: ClockResult;
@@ -168,9 +171,11 @@ export function buildPacket(input: PacketInput): Packet {
       ? 'Counted from the date you entered for the corrective or mitigating measure.'
       : 'Needs the date a corrective or mitigating measure became available.');
 
+  const audit = buildAuditBundle({ cveId: input.cveId, productKey: input.productKey, product: input.product, case: input.case, evidence, clocks, feedSnapshot: input.feedSnapshot as AuditInput['feedSnapshot'] }, DISCLAIMER);
   return {
     fields,
-    appendix: appendix(input, evidence, clocks),
+    audit: { digest: audit.digest, json: audit.json },
+    appendix: appendix(input, evidence, clocks, audit.digest),
     clocks,
     disclaimer: DISCLAIMER,
     formNote: FORM_NOTE,
@@ -205,7 +210,7 @@ function finalDeadlineText(clocks: ClockResult): string {
 // Evidence appendix (Markdown)
 // ---------------------------------------------------------------------------
 
-function appendix(input: PacketInput, evidence: Evidence[], clocks: ClockResult): string {
+function appendix(input: PacketInput, evidence: Evidence[], clocks: ClockResult, digest: string): string {
   const out: string[] = [];
   const title = [input.company, input.product.name].filter(Boolean).join(' · ');
   out.push(`# Evidence appendix: ${escapeMarkdown(input.cveId)} · ${escapeMarkdown(title)}`, '');
@@ -241,5 +246,8 @@ function appendix(input: PacketInput, evidence: Evidence[], clocks: ClockResult)
     if (e.excerpt) out.push('', `> ${escapeMarkdown(e.excerpt)}`);
     out.push('');
   });
+  out.push('## Integrity', '');
+  out.push(`SHA-256: \`${digest}\``, '');
+  out.push('The digest covers the evidence timestamps, source links, review decisions, both clocks and the case dates, as shown to the person who built this packet. The same digest is inside the downloadable `.json` audit bundle, which explains how to recompute it. A digest shows that the data was not changed afterwards; it is not a signature.', '');
   return `${out.join('\n').trimEnd()}\n`;
 }

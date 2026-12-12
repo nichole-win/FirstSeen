@@ -144,6 +144,12 @@ modules:
     - key: scan-consumer
       queue: firstseen-scan
       function: scan-consumer-fn
+  # Once a day (G-8.3): did a CVE we already track just enter CISA KEV? Opens or refreshes the
+  # case and queues a rescan (OSV). No new scopes.
+  scheduledTrigger:
+    - key: daily-watchdog
+      function: watchdog-fn
+      interval: day
   trigger:
     # Live updates (G-4.1): an issue or comment changed, so re-read that one issue.
     # Event names are from the Forge Jira events reference; no extra scope is needed.
@@ -164,6 +170,9 @@ modules:
       timeoutSeconds: 900
     - key: live-jira-fn
       handler: scan/liveJira.handler
+    - key: watchdog-fn
+      handler: scan/watchdogTrigger.handler
+      timeoutSeconds: 300
     # Label of the Confluence byline item (src/resolvers/bylineProps.ts).
     - key: byline-props-fn
       handler: resolvers/bylineProps.bylineProps

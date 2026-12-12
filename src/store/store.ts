@@ -69,6 +69,11 @@ export async function listEvidence(kv: KvStore, cveId: string, productKey?: stri
     .sort((a, b) => a.observedAt.localeCompare(b.observedAt) || a.id.localeCompare(b.id));
 }
 
+/** Every stored evidence item, for every CVE (the daily watchdog walks all of it). */
+export async function listAllEvidence(kv: KvStore): Promise<Evidence[]> {
+  return listAll<Evidence>(kv, 'evidence:');
+}
+
 /** Record a person's decision on one item. Throws if the item does not exist. */
 export async function assessEvidence(
   kv: KvStore,

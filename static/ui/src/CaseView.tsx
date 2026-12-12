@@ -1,4 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { describeClockShift, type ClockShift } from '../../../src/core/clockShift';
+import type { CaseDetail } from '../../../src/resolvers/types';
 import { setArchived } from './api';
 import { Hero } from './Hero';
 import { ArchiveIcon } from './Icons';
@@ -18,6 +20,18 @@ export function CaseView(props: WriteProps) {
   const { detail } = props;
   const [tab, setTab] = useState<CaseTab>('timeline');
   const [focusId, setFocusId] = useState<string>();
+  // What the last Accept / Reject / Undo did to the arguable clock (G-8.3). Shown for a few seconds.
+  const [shift, setShift] = useState<ClockShift>();
+  useEffect(() => {
+    if (!shift) return;
+    const t = setTimeout(() => setShift(undefined), 15_000);
+    return () => clearTimeout(t);
+  }, [shift]);
+  /** Evidence decisions go through here so the clocks before and after can be compared. */
+  const onDecided = (d: CaseDetail | null) => {
+    if (d) setShift(describeClockShift(detail.clocks.arguable, d.clocks.arguable));
+    props.onChanged(d);
+  };
   // Built once per case (a fresh object each render would make the packet reload in a loop).
   const presetPacket = useMemo(() => (props.sample ? samplePacket(detail) : undefined), [props.sample, detail]);
 
@@ -47,8 +61,14 @@ export function CaseView(props: WriteProps) {
           <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? 'tab active' : 'tab'} onClick={() => { setTab(t.id); if (t.id !== 'evidence') setFocusId(undefined); }}>{t.label}</button>
         ))}
       </nav>
+      {shift && (
+        <div className={`shift-banner shift-${shift.kind}`} role="status">
+          <span>{shift.text}</span>
+          <button className="icon-btn" aria-label="Dismiss" title="Dismiss" onClick={() => setShift(undefined)}>×</button>
+        </div>
+      )}
       {tab === 'timeline' && <Timeline detail={detail} onOpen={openEvidence} />}
-      {tab === 'evidence' && <EvidencePanel {...props} focusId={focusId} />}
+      {tab === 'evidence' && <EvidencePanel {...props} onChanged={onDecided} focusId={focusId} />}
       {tab === 'packet' && <PacketView id={detail.id} siteUrl={props.siteUrl} detail={detail} preset={presetPacket} />}
     </div>
   );
