@@ -21,6 +21,7 @@
  */
 import type { ClockResult } from './clocks';
 import { sha256Hex } from './sha256';
+import { opaqueId } from './visibility';
 import type { Case, Evidence } from './types';
 
 export const AUDIT_FORMAT = 'firstseen-audit/1';
@@ -86,9 +87,8 @@ export function buildAuditBundle(input: AuditInput, disclaimer: string): { bundl
   const evidence = [...input.evidence]
     .sort((a, b) => a.observedAt.localeCompare(b.observedAt) || a.id.localeCompare(b.id))
     .map((e) => ({
-      // A restricted placeholder keeps its id, which can contain the issue key or page id of a source
-      // the viewer cannot open. The file gets an opaque stand-in instead (still unique and stable).
-      id: e.restricted ? `restricted-${sha256Hex(e.id).slice(0, 16)}` : e.id,
+      // A restricted placeholder already has an opaque id; `opaqueId` is idempotent, so a raw id passed in is hidden too.
+      id: e.restricted ? opaqueId(e.id) : e.id,
       kind: e.kind,
       source: e.source,
       basis: e.basis,

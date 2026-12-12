@@ -6,7 +6,7 @@
 import { buildPacket, DISCLAIMER, type Packet } from '../core/packet';
 import { validateProduct } from '../core/product';
 import { isUtcIso } from '../core/time';
-import { redactClocks, restrictEvidence, type Viewable } from '../core/visibility';
+import { OPAQUE_PREFIX, redactClocks, restrictEvidence, type Viewable } from '../core/visibility';
 import type { Case, Evidence, Product } from '../core/types';
 import type { KvStore } from '../store/kv';
 import { assessEvidence, clearAssessment, getCase, getProduct, listProducts, saveProduct, upsertCase } from '../store/store';
@@ -62,7 +62,9 @@ export function makeHandlers(deps: HandlerDeps) {
   const forViewer = async (d: CaseDetail | null): Promise<CaseDetail | null> => {
     if (!d) return null;
     const evidence = restrictEvidence(d.evidence, await deps.viewable(d.evidence));
-    return { ...d, evidence, clocks: redactClocks(d.clocks, evidence) };
+    // The product's SBOM page id is admin setup, and that page may be one this viewer cannot open:
+    // the case view never needs it, so it is not sent (the settings screen reads products separately).
+    return { ...d, product: { ...d.product, sbom: {} }, evidence, clocks: redactClocks(d.clocks, d.evidence, evidence) };
   };
   /** Panel rows for every non-archived case that `cites` accepts, through the viewer filter. */
   const panelCases = async (cites: (d: CaseDetail) => boolean): Promise<IssuePanelResponse> => {
@@ -118,8 +120,12 @@ export function makeHandlers(deps: HandlerDeps) {
       if (typeof input.evidenceId !== 'string' || !input.evidenceId) throw new Error('Missing evidence id.');
       const reason = String(input.reason ?? '').trim().slice(0, 500);
       // A person who cannot open the source must not rule on it (G-3.10).
-      const visible = await forViewer(await loadDetail(deps.kv, input.id));
-      if (visible?.evidence.find((e) => e.id === input.evidenceId)?.restricted) throw new Error('You cannot open this source, so you cannot assess it.');
+      // Placeholders carry opaque ids, so check the REAL item against what the viewer may open
+      // (a guessed raw id must not slip through), and refuse an opaque id outright.
+      const full = await loadDetail(deps.kv, input.id);
+      const target = full?.evidence.find((e) => e.id === input.evidenceId);
+      const hidden = target ? restrictEvidence([target], await deps.viewable([target]))[0]!.restricted : false;
+      if (hidden || input.evidenceId.startsWith(OPAQUE_PREFIX)) throw new Error('You cannot open this source, so you cannot assess it.');
       let updated: Evidence;
       if (input.decision === 'clear') updated = await clearAssessment(deps.kv, c.cveId, input.evidenceId);
       else if (input.decision === 'accepted' || input.decision === 'rejected') {

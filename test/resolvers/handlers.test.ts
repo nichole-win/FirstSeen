@@ -220,7 +220,7 @@ describe('viewer permission filter (G-3.10)', () => {
     expect(hidden.length).toBeGreaterThan(0);
     for (const e of hidden) expect(e).toMatchObject({ ref: { url: '' } });
     expect(JSON.stringify(d)).not.toContain('starlette'); // no source text anywhere in the response
-    expect(d.evidence.map((e) => [e.id, e.observedAt])).toEqual(full.evidence.map((e) => [e.id, e.observedAt]));
+    expect(d.evidence.map((e) => [e.kind, e.observedAt])).toEqual(full.evidence.map((e) => [e.kind, e.observedAt]));
     expect(d.clocks.arguable?.at).toBe(full.clocks.arguable?.at);
     expect(d.gapMs).toBe(full.gapMs);
   });
@@ -236,6 +236,35 @@ describe('viewer permission filter (G-3.10)', () => {
     const { h } = await seeded(true, canOpenNothing);
     const target = (await h.getCase(ID)).detail!.evidence.find((e) => e.restricted)!;
     await expect(h.assess({ id: ID, evidenceId: target.id, decision: 'accepted' })).rejects.toThrow(/cannot open/);
+  });
+
+  it('no restricted issue key, page id or real evidence id appears anywhere in the case payload, packet or panels', async () => {
+    const full = (await (await seeded()).h.getCase(ID)).detail!;
+    const { h } = await seeded(true, canOpenNothing);
+    const sources = full.evidence.filter((e) => e.ref.issueKey || e.ref.pageId);
+    expect(sources.length).toBeGreaterThan(0);
+    const d = (await h.getCase(ID)).detail!;
+    const text = JSON.stringify([d, await h.getPacket({ id: ID })]);
+    for (const e of sources) {
+      expect(text).not.toContain(e.id);
+      if (e.ref.issueKey) expect(text).not.toContain(e.ref.issueKey);
+      if (e.ref.pageId) expect(text).not.toContain(`pageId=${e.ref.pageId}`);
+    }
+    expect(text).not.toContain('"pageId"');
+    expect(text).not.toContain('"issueKey"');
+    // Clock references use the same opaque ids as the list, and the clocks are unchanged.
+    const ids = new Set(d.evidence.map((e) => e.id));
+    for (const e of Object.values(d.clocks.firsts)) expect(ids.has(e!.id)).toBe(true);
+    expect(d.clocks.arguable?.at).toBe(full.clocks.arguable?.at);
+    // A restricted item is still excluded-from-view only: its decision stays readable.
+    expect(d.unreviewed).toBe(full.unreviewed);
+  });
+
+  it('a viewer who guesses the REAL id of a restricted item still cannot assess it', async () => {
+    const full = (await (await seeded()).h.getCase(ID)).detail!;
+    const { h } = await seeded(true, canOpenNothing);
+    const real = full.evidence.find((e) => e.ref.issueKey || e.ref.pageId)!;
+    await expect(h.assess({ id: ID, evidenceId: real.id, decision: 'rejected' })).rejects.toThrow(/cannot open/);
   });
 
   it('writes return the viewer-filtered case too', async () => {

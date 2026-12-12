@@ -142,6 +142,10 @@ describe('permission redaction (all four actions)', () => {
       if (e.excerpt) expect(all).not.toContain(e.excerpt);
       if (e.ref.issueKey) expect(all).not.toContain(e.ref.issueKey);
     }
+    // Real evidence ids spell out the issue key or page id: none may appear either.
+    for (const e of secrets) expect(all).not.toContain(e.id);
+    expect(all).not.toContain('"issueKey"');
+    expect(all).not.toContain('"pageId"');
     const exp = await a.checkCveExposure({ cveId: CVE });
     expect(exp.matches[0]!.restrictedItems).toBeGreaterThan(0);
     expect(exp.matches[0]!.sbomExcerpts).toEqual([]);
