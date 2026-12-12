@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { layoutTimeline, LANES, type TimelineItem } from '../../../src/core/timeline';
 import type { Evidence, EvidenceKind } from '../../../src/core/types';
 import type { CaseDetail } from '../../../src/resolvers/types';
-import { formatEvidenceTime, shortDay } from './format';
+import { formatEvidenceTime, shortDay, shortTime } from './format';
 import { sourceName } from './Icons';
 
 /**
@@ -12,7 +12,7 @@ import { sourceName } from './Icons';
  */
 const W = 900; // drawing width in SVG units; the SVG scales to its container
 const LEFT = 128; // room for the row labels
-const RIGHT = 20;
+const RIGHT = 16;
 const TOP = 58; // room for the clock labels
 const LANE_H = 46;
 const AXIS_H = 28;
@@ -30,6 +30,9 @@ export function Timeline({ detail, onOpen }: { detail: CaseDetail; onOpen: (evid
   const laneY = (lane: number) => TOP + lane * LANE_H + LANE_H / 2;
   const hovered = hover ? byId.get(hover) : undefined;
   const hasEvidence = evidence.length > 0;
+  // When both clocks fall on the same UTC day the date alone cannot tell them apart: add HH:MM.
+  const sameDay = !!clocks.arguable && !!clocks.started && clocks.arguable.at.slice(0, 10) === clocks.started.at.slice(0, 10);
+  const clockText = (name: string, at: string) => `${name} · ${shortDay(at)}${sameDay ? ` ${shortTime(at)}` : ''}`;
 
   // Put the two clock labels on opposite sides of their lines so they never overlap.
   const argFirst = layout.arguableX === undefined || layout.startedX === undefined || layout.arguableX <= layout.startedX;
@@ -65,20 +68,20 @@ export function Timeline({ detail, onOpen }: { detail: CaseDetail; onOpen: (evid
             {layout.ticks.map((t) => (
               <g key={t.at}>
                 <line className="tl-tick" x1={x(t.x)} x2={x(t.x)} y1={TOP} y2={TOP + LANES.length * LANE_H} />
-                <text className="tl-axis-label" x={x(t.x)} y={H - 8} textAnchor="middle">{shortDay(t.at)}</text>
+                <text className="tl-axis-label" x={x(t.x)} y={H - 8} textAnchor="middle">{layout.tickUnit === 'hour' ? shortTime(t.at) : shortDay(t.at)}</text>
               </g>
             ))}
             {/* the two clocks */}
             {layout.arguableX !== undefined && (
               <g>
                 <line className="tl-clock tl-arguable" x1={x(layout.arguableX)} x2={x(layout.arguableX)} y1={TOP - 6} y2={TOP + LANES.length * LANE_H} />
-                <text className="tl-clock-label tl-arguable-text" x={x(layout.arguableX) + (argFirst ? -6 : 6)} y={TOP - 14} textAnchor={argFirst ? 'end' : 'start'}>Arguable · {shortDay(clocks.arguable!.at)}</text>
+                <text className="tl-clock-label tl-arguable-text" x={x(layout.arguableX) + (argFirst ? -6 : 6)} y={TOP - 14} textAnchor={argFirst ? 'end' : 'start'}>{clockText('Arguable', clocks.arguable!.at)}</text>
               </g>
             )}
             {layout.startedX !== undefined && (
               <g>
                 <line className="tl-clock tl-started" x1={x(layout.startedX)} x2={x(layout.startedX)} y1={startedEnd ? TOP - 24 : TOP - 6} y2={TOP + LANES.length * LANE_H} />
-                <text className="tl-clock-label tl-started-text" x={x(layout.startedX) + (argFirst && !startedEnd ? 6 : -6)} y={startedEnd ? TOP - 32 : TOP - 14} textAnchor={argFirst && !startedEnd ? 'start' : 'end'}>Started · {shortDay(clocks.started!.at)}</text>
+                <text className="tl-clock-label tl-started-text" x={x(layout.startedX) + (argFirst && !startedEnd ? 6 : -6)} y={startedEnd ? TOP - 32 : TOP - 14} textAnchor={argFirst && !startedEnd ? 'start' : 'end'}>{clockText('Started', clocks.started!.at)}</text>
               </g>
             )}
             {/* evidence: a bar for a whole day (date-only sources), a dot for an exact time */}
@@ -126,7 +129,7 @@ function Mark(props: { it: TimelineItem; e: Evidence; cx: number; cy: number; sp
       onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); props.onOpen(it.id); } }}
     >
       <title>{label}</title>
-      {it.clamped === 'before' && <path className="tl-edge" d={`M ${cx + 12} ${cy - 6} l -7 6 l 7 6`} />}
+      {it.clamped === 'before' && <path className="tl-edge" d={`M ${cx - 9} ${cy - 6} l -6 6 l 6 6`} />}
       {spanX !== undefined && <rect className="tl-day" x={cx} y={cy - 5} width={Math.max(spanX - cx, 6)} height={10} rx={5} />}
       <circle className="tl-dot" cx={cx} cy={cy} r={7} />
       {/* a larger invisible target so small dots are easy to hit */}

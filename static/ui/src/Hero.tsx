@@ -78,7 +78,7 @@ function GapBlock({ detail }: { detail: CaseDetail }) {
   return (
     <div className="gap-block" role="status">
       <div className="gap-label">Gap</div>
-      <div className="gap-number gap-none">n/a</div>
+      <div className="gap-number gap-pending">{clocks.arguable ? 'Pending' : 'Not started'}</div>
       <p className="gap-text">
         {clocks.arguable
           ? `Evidence suggests the arguable clock started ${formatUtc(clocks.arguable.at)}. Start the awareness clock to measure the gap.`

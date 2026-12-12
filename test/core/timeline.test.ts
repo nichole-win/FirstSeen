@@ -55,6 +55,17 @@ describe('layoutTimeline', () => {
     expect(l.ticks.length).toBeGreaterThan(1);
     for (const t of l.ticks) expect(t.at.slice(11)).toBe('00:00:00.000Z');
   });
+  it('uses whole-hour ticks when the axis spans under 48 hours', () => {
+    const l = layoutTimeline({
+      evidence: [{ id: 'a', kind: 'MENTIONED', observedAt: '2026-12-11T04:54:00.000Z', precision: 'instant' }],
+      arguable: { at: '2026-12-11T04:54:00.000Z' },
+      started: { at: '2026-12-11T15:30:00.000Z' },
+    });
+    expect(l.tickUnit).toBe('hour');
+    expect(l.ticks.length).toBeGreaterThan(2);
+    for (const t of l.ticks) expect(t.at.slice(14)).toBe('00:00.000Z');
+    expect(l.endMs - l.startMs).toBeLessThan(24 * 3_600_000);
+  });
   it('pins a date-only item months away to the edge so the gap stays readable', () => {
     const l = layoutTimeline({
       evidence: [ev('kev', 'EXPLOITED', '2026-08-30T00:00:00.000Z', 'day'), ev('m', 'MENTIONED', '2026-12-06T10:00:00.000Z'), ev('x', 'EXPLOITED', '2026-12-06T19:04:00.000Z')],

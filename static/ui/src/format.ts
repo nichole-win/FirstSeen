@@ -40,3 +40,8 @@ export function formatRemaining(remainingMs: number): string {
   const text = formatDuration(Math.abs(remainingMs));
   return remainingMs <= 0 ? `passed ${text} ago` : `in ${text}`;
 }
+
+/** "04:54" (UTC) from an ISO string: hour-level axis labels and same-day clock labels. */
+export function shortTime(iso: string): string {
+  return iso.slice(11, 16);
+}

@@ -19,7 +19,10 @@ import { parseUtcIso } from './time';
 import type { Evidence, EvidenceKind } from './types';
 
 const DAY_MS = 24 * 3_600_000;
-const MIN_SPAN_MS = DAY_MS;
+const HOUR_MS = 3_600_000;
+const MIN_SPAN_MS = 6 * HOUR_MS;
+/** Below this span the axis is labelled in hours, not days. */
+const HOURLY_BELOW_MS = 2 * DAY_MS;
 
 export const LANES: EvidenceKind[] = ['MENTIONED', 'AFFECTS_PRODUCT', 'EXPLOITED', 'ASSESSED'];
 
@@ -41,7 +44,7 @@ export interface TimelineItem {
 
 export interface TimelineTick {
   x: number;
-  /** UTC ISO midnight of this tick. */
+  /** UTC ISO time of this tick: midnight for day ticks, a whole hour for hour ticks. */
   at: string;
 }
 
@@ -54,14 +57,23 @@ export interface TimelineLayout {
   startedX?: number;
   /** The shaded gap: from the earlier clock to the later one. Only when both clocks exist and differ. */
   gap?: { from: number; to: number };
-  /** Day (or multi-day) tick marks along the axis. */
+  /** Day (or multi-day) tick marks along the axis; hour marks when the whole axis spans under 48 hours. */
   ticks: TimelineTick[];
+  /** What a tick stands for, so the UI knows whether to print HH:MM. */
+  tickUnit: 'hour' | 'day';
 }
 
 export interface TimelineInput {
   evidence: Pick<Evidence, 'id' | 'kind' | 'observedAt' | 'precision' | 'assessment'>[];
   arguable?: Pick<Clock, 'at'>;
   started?: Pick<Clock, 'at'>;
+}
+
+/** An hour step that gives about 3 to 7 labels: 1, 2, 3, 6 or 12 hours. */
+function tickStepHours(spanMs: number): number {
+  const hours = spanMs / HOUR_MS;
+  for (const step of [1, 2, 3, 6]) if (hours / step <= 7) return step;
+  return 12;
 }
 
 /** A tick step that gives about 3 to 7 labels: 1, 2, 5, 7, 14 or 30 days. */
@@ -101,9 +113,10 @@ export function layoutTimeline(input: TimelineInput): TimelineLayout {
   // Nothing to place: an empty axis over one day, so callers need no special case.
   const lo = inView.length ? Math.min(...inView) : 0;
   const hi = inView.length ? Math.max(...inView) : MIN_SPAN_MS;
-  // Pad each side by 4% (at least 3 hours) so the first and last marks do not touch the edge.
+  // Pad each side by 4% (at least 1 hour) so the first and last marks do not touch the edge,
+  // without leaving a wide blank stretch after the latest marker.
   const rawSpan = Math.max(hi - lo, MIN_SPAN_MS);
-  const pad = Math.max(rawSpan * 0.04, 3 * 3_600_000);
+  const pad = Math.max(rawSpan * 0.04, HOUR_MS);
   const startMs = lo - pad;
   const endMs = startMs + Math.max(rawSpan, MIN_SPAN_MS) + 2 * pad;
   const span = endMs - startMs;
@@ -121,7 +134,7 @@ export function layoutTimeline(input: TimelineInput): TimelineLayout {
       id: e.id,
       kind: e.kind,
       lane: LANES.indexOf(e.kind),
-      x: clamped === 'before' ? 0.012 : clamped === 'after' ? 0.988 : pos(at),
+      x: clamped === 'before' ? 0.03 : clamped === 'after' ? 0.97 : pos(at),
       ...(clamped ? { clamped } : e.precision === 'day' ? { spanTo: pos(end) } : {}),
       stack,
       rejected: e.assessment?.decision === 'rejected',
@@ -129,11 +142,14 @@ export function layoutTimeline(input: TimelineInput): TimelineLayout {
   });
 
   // Midnight UTC ticks, every `step` days, counted from the first midnight inside the axis.
-  const step = tickStepDays(span) * DAY_MS;
+  // A short story (under 48 hours) gets whole-hour ticks instead of a single day tick.
+  const tickUnit: 'hour' | 'day' = span < HOURLY_BELOW_MS ? 'hour' : 'day';
+  const step = tickUnit === 'hour' ? tickStepHours(span) * HOUR_MS : tickStepDays(span) * DAY_MS;
   const ticks: TimelineTick[] = [];
-  for (let t = Math.ceil(startMs / DAY_MS) * DAY_MS; t <= endMs; t += step) ticks.push({ x: pos(t), at: new Date(t).toISOString() });
+  // Hour ticks align to multiples of the step (e.g. 00:00, 06:00, 12:00) so labels look regular.
+  for (let t = Math.ceil(startMs / step) * step; t <= endMs; t += step) ticks.push({ x: pos(t), at: new Date(t).toISOString() });
 
-  const layout: TimelineLayout = { startMs, endMs, items, ticks };
+  const layout: TimelineLayout = { startMs, endMs, items, ticks, tickUnit };
   if (arguableMs !== undefined) layout.arguableX = pos(arguableMs);
   if (startedMs !== undefined) layout.startedX = pos(startedMs);
   if (arguableMs !== undefined && startedMs !== undefined && arguableMs !== startedMs) {
