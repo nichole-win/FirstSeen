@@ -171,8 +171,10 @@ Decided after clicking through the live app. Skipped on purpose: the live Conflu
 - [ ] **G-7.9a** `[must]` (C2) `jira:issuePanel`: resolver that finds the cases cited by this issue, through the viewer permission filter. Check module keys in the current docs.
 - [ ] **G-7.9b** `[must]` (C2) Panel UI: both clocks, gap, link to the case. *needs 7.9a, 7.4a*
 - [ ] **G-7.10** `[nice]` (C3) "Preview sample case" on the empty state: read-only multi-day fixture through the real core, labelled **Sample data** on every view, no writes. *needs 7.5b*
-- [ ] **G-7.11a** `[nice]` (C1) "Mark as submitted" per stage: stored time and person, admin only, undoable.
-- [ ] **G-7.11b** `[nice]` (C1) Deadline bars and packet show Submitted / Overdue. *needs 7.11a, 7.4a*
+- [x] **G-7.11a** `[nice]` (C1) "Mark as submitted" per stage: stored time and person, admin only, undoable.
+  - *Note:* `setSubmitted` resolver stores `case.submissions[stage] = {at, by}`; admin only; undo removes it; a rescan keeps it (tested).
+- [x] **G-7.11b** `[nice]` (C1) Deadline bars and packet show Submitted / Overdue. *needs 7.11a, 7.4a*
+  - *Note:* Bars show Submitted (green) vs Passed / Due soon / Open; toggle on the arguable clock; packet stages and case list badge too. Kept "Passed", not "Overdue" (a legal judgement).
 
 ---
 

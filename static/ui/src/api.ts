@@ -10,6 +10,7 @@ export const assess = (id: string, evidenceId: string, decision: 'accepted' | 'r
   call<CaseResponse>('assess', { id, evidenceId, decision, reason });
 export const startAwareness = (id: string) => call<CaseResponse>('startAwareness', { id });
 export const setArchived = (id: string, archived: boolean) => call<CaseResponse>('setArchived', { id, archived });
+export const setSubmitted = (id: string, stage: 'ew24' | 'notif72' | 'final14', submitted: boolean) => call<CaseResponse>('setSubmitted', { id, stage, submitted });
 export const setCorrectiveDate = (id: string, date: string | null) => call<CaseResponse>('setCorrectiveDate', { id, date });
 export const getPacket = async (id: string, siteUrl?: string): Promise<Packet | null> => {
   const p = await call<Packet | null>('getPacket', { id, siteUrl });

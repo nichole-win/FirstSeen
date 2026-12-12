@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react';
 import type { Clock } from '../../../src/core/clocks';
 import { deadlineBars, type DeadlineBar } from '../../../src/core/deadlines';
 import type { CaseDetail } from '../../../src/resolvers/types';
-import { setCorrectiveDate, startAwareness } from './api';
+import { setCorrectiveDate, setSubmitted, startAwareness } from './api';
 import { formatDuration, formatRemaining, formatUtc } from './format';
 import { Bar, InfoIcon } from './Icons';
 import { useNow, useWrite, type WriteProps } from './useWrite';
 
-const STATE_LABEL: Record<DeadlineBar['state'], string> = { passed: 'Passed', 'due-soon': 'Due soon', open: 'Open', pending: 'Not set' };
+const STATE_LABEL: Record<DeadlineBar['state'], string> = { passed: 'Passed', 'due-soon': 'Due soon', open: 'Open', pending: 'Not set', submitted: 'Submitted' };
 
 const PART: Record<string, string> = { internalMention: 'an internal mention', affects: 'that it affects the product', exploited: 'exploitation' };
 
@@ -40,12 +40,16 @@ export function Hero(props: WriteProps) {
             : `Not started yet. Still missing: ${clocks.missing.map((m) => PART[m]).join(', ')}.`}
           clock={clocks.arguable}
           now={now}
+          detail={detail}
+          canMark={viewer.isAdmin && !busy}
+          onMark={(stage, submitted) => run(() => setSubmitted(detail.id, stage, submitted))}
         />
         <ClockColumn
           title="Started clock"
           tip="A person confirmed awareness in FirstSeen."
           clock={clocks.started}
           now={now}
+          detail={detail}
           action={!c.startedAt && (
             <button className="btn btn-primary" disabled={busy || !viewer.isAdmin} onClick={() => run(() => startAwareness(detail.id))}
               title={viewer.isAdmin ? 'Records now as the moment awareness was confirmed. This cannot be undone.' : 'Only a Jira administrator can start the clock'}>
@@ -90,7 +94,14 @@ function GapBlock({ detail }: { detail: CaseDetail }) {
   );
 }
 
-function ClockColumn({ title, tip, clock, now, action }: { title: string; tip: string; clock?: Clock; now: number; action?: React.ReactNode }) {
+type Mark = (stage: DeadlineBar['stage'], submitted: boolean) => void;
+
+/**
+ * One clock: its time and three deadline bars. The "Mark as submitted" toggle is offered on
+ * the arguable clock only (the prudent one); the pill shows on both, because a report sent is
+ * sent whichever clock is used.
+ */
+function ClockColumn({ title, tip, clock, now, action, detail, canMark, onMark }: { title: string; tip: string; clock?: Clock; now: number; action?: React.ReactNode; detail: CaseDetail; canMark?: boolean; onMark?: Mark }) {
   return (
     <div className="clock">
       <h3>{title} <span className="tip" title={tip}><InfoIcon /></span></h3>
@@ -98,7 +109,7 @@ function ClockColumn({ title, tip, clock, now, action }: { title: string; tip: s
         <>
           <p className="clock-time">{clock.approximate ? 'on or before ' : ''}{formatUtc(clock.at)}</p>
           <ul className="deadline-list">
-            {deadlineBars(clock, now).map((b) => (
+            {deadlineBars(clock, now, detail.submissions).map((b) => (
               <li key={b.stage} className={`deadline state-${b.state}`}>
                 <div className="deadline-head">
                   <span>{b.label}</span>
@@ -107,6 +118,13 @@ function ClockColumn({ title, tip, clock, now, action }: { title: string; tip: s
                 <Bar fraction={b.elapsed} className={`state-${b.state}`} />
                 <div className="deadline-meta">
                   {b.dueAt && b.remainingMs !== undefined ? <>{formatUtc(b.dueAt)} · {formatRemaining(b.remainingMs)}</> : <>14 days after a fix is available</>}
+                  {b.submission && <> · marked submitted {formatUtc(b.submission.at)}</>}
+                  {onMark && (b.state !== 'pending' || b.submission) && (
+                    <button className="btn btn-small mark-btn" disabled={!canMark} onClick={() => onMark(b.stage, !b.submission)}
+                      title={b.submission ? 'Undo: show this deadline as not submitted again' : 'Record that you sent this report outside FirstSeen. FirstSeen sends nothing and cannot check it.'}>
+                      {b.submission ? 'Undo' : 'Mark as submitted'}
+                    </button>
+                  )}
                 </div>
               </li>
             ))}

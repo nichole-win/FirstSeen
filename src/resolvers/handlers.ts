@@ -102,6 +102,25 @@ export function makeHandlers(deps: HandlerDeps) {
       return { detail: await forViewer(await loadDetail(deps.kv, input.id, [], next)) };
     },
 
+    /**
+     * "Mark as submitted" (or undo) for one deadline stage. Admin only. Records who and when
+     * the PERSON pressed it; FirstSeen sends nothing and cannot check that a report went out.
+     */
+    async setSubmitted(input: { id?: unknown; stage?: unknown; submitted?: unknown }): Promise<CaseResponse> {
+      await requireAdmin();
+      const c = await writeCase(input.id);
+      const stage = input.stage;
+      if (stage !== 'ew24' && stage !== 'notif72' && stage !== 'final14') throw new Error('Unknown deadline stage.');
+      if (typeof input.submitted !== 'boolean') throw new Error('submitted must be true or false.');
+      const { [stage]: _old, ...others } = c.submissions ?? {};
+      const submissions = input.submitted ? { ...others, [stage]: { at: deps.now(), by: deps.viewer?.accountId ?? 'unknown' } } : others;
+      const { submissions: _all, ...rest } = c;
+      const next: Case = Object.keys(submissions).length ? { ...rest, submissions } : rest;
+      // A full write (not upsert): upsert keeps fields it is not given, so it could not remove the last one.
+      await deps.kv.set(`case:${c.productKey}:${c.cveId}`, next);
+      return { detail: await forViewer(await loadDetail(deps.kv, input.id, [], next)) };
+    },
+
     /** Set (or clear with null) when a corrective measure became available: a UTC ISO time or a date. */
     async setCorrectiveDate(input: { id?: unknown; date?: unknown }): Promise<CaseResponse> {
       await requireAdmin();

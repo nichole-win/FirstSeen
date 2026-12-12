@@ -29,6 +29,8 @@ export interface CaseSummary {
   /** The two clocks, so the list can show deadline states without loading every case. */
   arguable?: Clock;
   started?: Clock;
+  /** Stages a person marked as submitted. */
+  submissions?: Case['submissions'];
   /** Affects/exploited evidence nobody has accepted or rejected yet ("awaiting review"). */
   unreviewed: number;
 }

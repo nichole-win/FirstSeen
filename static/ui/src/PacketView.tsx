@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
-import type { Packet } from '../../../src/resolvers/types';
+import type { CaseDetail, Packet } from '../../../src/resolvers/types';
 import { getPacket } from './api';
 import { CopyButton } from './Copy';
 import { ChevronIcon } from './Icons';
 
-const STAGES: { id: string; title: string }[] = [
-  { id: 'early-warning', title: 'Early warning (within 24 h)' },
-  { id: 'notification', title: 'Vulnerability notification (within 72 h)' },
-  { id: 'final-report', title: 'Final report (14 days after a measure is available)' },
+const STAGES: { id: string; deadline: 'ew24' | 'notif72' | 'final14'; title: string }[] = [
+  { id: 'early-warning', deadline: 'ew24', title: 'Early warning (within 24 h)' },
+  { id: 'notification', deadline: 'notif72', title: 'Vulnerability notification (within 72 h)' },
+  { id: 'final-report', deadline: 'final14', title: 'Final report (14 days after a measure is available)' },
 ];
 
 /**
@@ -15,7 +15,7 @@ const STAGES: { id: string; title: string }[] = [
  * and the Markdown evidence appendix. `detail` is only a refresh signal: when a write above
  * (corrective date, accept/reject) replaces it, the packet is rebuilt.
  */
-export function PacketView({ id, siteUrl, detail }: { id: string; siteUrl?: string; detail: unknown }) {
+export function PacketView({ id, siteUrl, detail }: { id: string; siteUrl?: string; detail: CaseDetail }) {
   const [packet, setPacket] = useState<Packet | null>();
   const [error, setError] = useState<string>();
   const [showAppendix, setShowAppendix] = useState(false);
@@ -51,6 +51,7 @@ export function PacketView({ id, siteUrl, detail }: { id: string; siteUrl?: stri
             <button className="stage-head" aria-expanded={isOpen} onClick={() => toggle(stage.id)}>
               <span className={isOpen ? 'chevron open' : 'chevron'}><ChevronIcon /></span>
               <span className="stage-title">{stage.title}</span>
+              {detail.submissions?.[stage.deadline] && <span className="badge badge-green" title="A person marked this report as submitted.">Submitted</span>}
               <span className={ready === fields.length ? 'badge badge-green' : 'badge badge-amber'}>{ready} of {fields.length} ready</span>
             </button>
             {isOpen && fields.map((f) => (

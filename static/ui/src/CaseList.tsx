@@ -8,9 +8,11 @@ type Filter = 'open' | 'archived';
 /** The worst state of a case's arguable clock, as a badge: what the list shows beside each case. */
 function stateOf(c: CaseSummary, now: number): { text: string; className: string } {
   if (!c.arguable) return { text: 'No clock yet', className: 'badge badge-grey' };
-  const bars = deadlineBars(c.arguable, now);
+  const bars = deadlineBars(c.arguable, now, c.submissions);
+  const submitted = bars.filter((b) => b.state === 'submitted').length;
   const passed = passedCount(bars);
   if (passed > 0) return { text: `${passed} passed`, className: 'badge badge-red' };
+  if (submitted > 0 && !bars.some((b) => b.state === 'due-soon')) return { text: `${submitted} submitted`, className: 'badge badge-green' };
   if (bars.some((b) => b.state === 'due-soon')) return { text: 'Due soon', className: 'badge badge-amber' };
   return { text: 'Open', className: 'badge badge-green' };
 }
@@ -18,12 +20,12 @@ function stateOf(c: CaseSummary, now: number): { text: string; className: string
 /** Four real counts across the cases that are not archived. */
 export function SummaryStrip({ cases, now }: { cases: CaseSummary[]; now: number }) {
   const live = cases.filter((c) => !c.archived);
-  const passed = live.reduce((n, c) => n + (c.arguable ? passedCount(deadlineBars(c.arguable, now)) : 0), 0);
+  const passed = live.reduce((n, c) => n + (c.arguable ? passedCount(deadlineBars(c.arguable, now, c.submissions)) : 0), 0);
   const awaiting = live.filter((c) => c.unreviewed > 0).length;
   const biggest = Math.max(0, ...live.map((c) => c.gapMs ?? 0));
   const items = [
     { label: 'Open cases', value: String(live.length), tip: 'Cases that are not archived.' },
-    { label: 'Deadlines passed', value: String(passed), tip: 'Deadlines of the arguable clock that are behind us. FirstSeen does not record whether a report was sent.' },
+    { label: 'Deadlines passed', value: String(passed), tip: 'Deadlines of the arguable clock that are behind us and not marked as submitted.' },
     { label: 'Awaiting review', value: String(awaiting), tip: 'Cases with affects or exploited evidence nobody has accepted or rejected yet.' },
     { label: 'Largest gap', value: biggest > 0 ? formatDuration(biggest) : 'none', tip: 'The biggest gap between the arguable and the started clock.' },
   ];

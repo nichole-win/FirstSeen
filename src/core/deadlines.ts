@@ -2,13 +2,14 @@
  * Deadline status for the three CRA Art. 14 stages (goal G-7.4a).
  *
  * DISPLAY ONLY. `now` is injected by the caller (the browser's clock) and is never used to
- * date evidence. "Passed" means the deadline time is behind us; it does NOT say whether a
- * report was sent, because FirstSeen does not record submissions yet. For that reason the
- * word is "Passed", never "Overdue".
+ * date evidence. "Passed" means the deadline time is behind us. "Submitted" means a person
+ * marked that stage as submitted (goal G-7.11); FirstSeen cannot verify it and sends nothing.
+ * The word stays "Passed", never "Overdue": that would be a legal judgement.
  *
  * Pure function: no Forge, no network, no `Date.now()`.
  */
 import type { Clock } from './clocks';
+import type { Case } from './types';
 import { parseUtcIso } from './time';
 
 const HOUR_MS = 3_600_000;
@@ -16,7 +17,10 @@ const DAY_MS = 24 * HOUR_MS;
 
 export type DeadlineStage = 'ew24' | 'notif72' | 'final14';
 /** `pending`: the deadline cannot be computed yet (no corrective measure date for the final report). */
-export type DeadlineState = 'passed' | 'due-soon' | 'open' | 'pending';
+/** `submitted`: a person recorded that this report went out. */
+export type DeadlineState = 'passed' | 'due-soon' | 'open' | 'pending' | 'submitted';
+
+export type Submissions = NonNullable<Case['submissions']>;
 
 export interface DeadlineBar {
   stage: DeadlineStage;
@@ -28,6 +32,8 @@ export interface DeadlineBar {
   elapsed: number;
   /** Milliseconds until the deadline (negative once passed). Absent while pending. */
   remainingMs?: number;
+  /** Who marked it submitted and when, when `state` is `submitted`. */
+  submission?: { at: string; by: string };
 }
 
 /** Per stage: label, how long the window is, and how close to the end counts as "due soon". */
@@ -37,16 +43,17 @@ const STAGES: { stage: DeadlineStage; label: string; windowMs: number; soonMs: n
   { stage: 'final14', label: 'Final report', windowMs: 14 * DAY_MS, soonMs: 3 * DAY_MS },
 ];
 
-/** The three bars for one clock. `now` is epoch milliseconds. */
-export function deadlineBars(clock: Clock, now: number): DeadlineBar[] {
+/** The three bars for one clock. `now` is epoch milliseconds. `submissions` are the stages a person marked as sent. */
+export function deadlineBars(clock: Clock, now: number, submissions?: Submissions): DeadlineBar[] {
   return STAGES.map(({ stage, label, windowMs, soonMs }) => {
     const dueAt = clock.deadlines[stage];
-    if (!dueAt) return { stage, label, state: 'pending', elapsed: 0 };
+    const submission = submissions?.[stage];
+    if (!dueAt) return { stage, label, state: submission ? 'submitted' : 'pending', elapsed: 0, ...(submission ? { submission } : {}) };
     const due = parseUtcIso(dueAt, `${stage} deadline`);
     const remainingMs = due - now;
     const elapsed = Math.min(1, Math.max(0, 1 - remainingMs / windowMs));
-    const state: DeadlineState = remainingMs <= 0 ? 'passed' : remainingMs <= soonMs ? 'due-soon' : 'open';
-    return { stage, label, dueAt, state, elapsed, remainingMs };
+    const state: DeadlineState = submission ? 'submitted' : remainingMs <= 0 ? 'passed' : remainingMs <= soonMs ? 'due-soon' : 'open';
+    return { stage, label, dueAt, state, elapsed, remainingMs, ...(submission ? { submission } : {}) };
   });
 }
 

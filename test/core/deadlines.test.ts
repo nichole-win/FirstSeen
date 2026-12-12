@@ -31,6 +31,14 @@ describe('deadlineBars', () => {
     expect(bars[2]).toMatchObject({ state: 'pending', elapsed: 0 });
     expect(bars[2]!.dueAt).toBeUndefined();
   });
+  it('shows submitted instead of passed or open once a person marked the stage', () => {
+    const sub = { ew24: { at: '2026-12-01T10:00:00.000Z', by: 'acc-1' } };
+    const bars = deadlineBars(clock(), T0 + 80 * H, sub);
+    expect(bars.map((b) => b.state)).toEqual(['submitted', 'passed', 'pending']);
+    expect(bars[0]!.submission).toEqual(sub.ew24);
+    expect(passedCount(bars)).toBe(1);
+    expect(deadlineBars(clock(), T0 + H, sub)[0]!.state).toBe('submitted');
+  });
   it('computes the final report from the deadline it is given', () => {
     const due = new Date(T0 + 14 * 24 * H).toISOString();
     expect(deadlineBars(clock(due), T0 + 12 * 24 * H)[2]!.state).toBe('due-soon');

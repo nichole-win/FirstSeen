@@ -48,6 +48,7 @@ export async function loadDetail(kv: KvStore, id: unknown, overrides: Evidence[]
     rung: ladder.rung,
     startedAt: stored.startedAt,
     archived: stored.archived === true,
+    submissions: stored.submissions,
     arguable: clocks.arguable,
     started: clocks.started,
     unreviewed: evidence.filter((e) => (e.kind === 'AFFECTS_PRODUCT' || e.kind === 'EXPLOITED') && !e.assessment).length,

@@ -83,6 +83,13 @@ export interface FeedSnapshot {
   euvd?: string;
 }
 
+/** A person's note that one report was sent. FirstSeen sends nothing itself. */
+export interface Submission {
+  /** UTC ISO time the person pressed "Mark as submitted" (not when the report was sent). */
+  at: string;
+  by: string;
+}
+
 /** One CVE in one product (SPEC 2.4). The clocks are computed from evidence, not stored here. */
 export interface Case {
   cveId: string;
@@ -93,6 +100,8 @@ export interface Case {
   status: 'open' | 'reported-ew' | 'reported-notif' | 'closed';
   /** Hidden from the default case list by an administrator. Nothing is deleted, and a rescan keeps it. */
   archived?: boolean;
+  /** Which deadlines a person marked as submitted (a report was sent outside FirstSeen). Keyed by stage. */
+  submissions?: Partial<Record<'ew24' | 'notif72' | 'final14', Submission>>;
   feedSnapshot?: FeedSnapshot;
 }
 

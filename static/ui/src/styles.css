@@ -145,12 +145,15 @@ input { font: inherit; padding: 4px 8px; border: 1px solid var(--fs-border); bor
 .state-pill.state-due-soon { background: var(--fs-amber-bg); color: var(--fs-amber); box-shadow: inset 0 0 0 1px var(--fs-state-soon); }
 .state-pill.state-open { background: var(--fs-state-open); }
 .state-pill.state-pending { background: var(--fs-state-pending); }
+.state-pill.state-submitted { background: var(--fs-green-bg); color: var(--fs-green); box-shadow: inset 0 0 0 1px var(--fs-green); }
+.mark-btn { margin-left: 6px; }
 .bar { display: block; width: 100%; height: 6px; margin: 3px 0 2px; }
 .bar-track { fill: var(--fs-grey-bg); stroke: var(--fs-border); stroke-width: 0.4; }
 .bar-fill { fill: var(--fs-state-open); }
 .bar.state-passed .bar-fill { fill: var(--fs-state-passed); }
 .bar.state-due-soon .bar-fill { fill: var(--fs-state-soon); }
 .bar.state-open .bar-fill { fill: var(--fs-state-open); }
+.bar.state-submitted .bar-fill { fill: var(--fs-green); }
 .corrective { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 2px; }
 .corrective label { font-weight: 600; }
 

@@ -152,12 +152,35 @@ describe('writing decisions and dates', () => {
     await expect(h.setCorrectiveDate({ id: ID, date: 'soon' })).rejects.toThrow(/real date/);
   });
 
+  it('marks a stage as submitted with who and when, and undoes it', async () => {
+    const { h, kv } = await seeded();
+    const d = (await h.setSubmitted({ id: ID, stage: 'ew24', submitted: true })).detail!;
+    expect(d.submissions).toEqual({ ew24: { at: '2026-12-12T14:00:00.000Z', by: 'acc-1' } });
+    expect((await h.getCases()).cases[0]!.submissions?.ew24?.by).toBe('acc-1');
+    await h.setSubmitted({ id: ID, stage: 'notif72', submitted: true });
+    const undone = (await h.setSubmitted({ id: ID, stage: 'ew24', submitted: false })).detail!;
+    expect(Object.keys(undone.submissions!)).toEqual(['notif72']);
+    const empty = (await h.setSubmitted({ id: ID, stage: 'notif72', submitted: false })).detail!;
+    expect(empty.submissions).toBeUndefined();
+    expect(kv.data.get('case:th-200:CVE-2026-48710')).not.toHaveProperty('submissions');
+    await expect(h.setSubmitted({ id: ID, stage: 'soon', submitted: true })).rejects.toThrow(/stage/);
+    await expect(h.setSubmitted({ id: ID, stage: 'ew24', submitted: 'yes' })).rejects.toThrow(/true or false/);
+  });
+
+  it('a rescan keeps the submissions', async () => {
+    const { h, kv } = await seeded();
+    await h.setSubmitted({ id: ID, stage: 'ew24', submitted: true });
+    await upsertCase(kv, { cveId: 'CVE-2026-48710', productKey: 'th-200', feedSnapshot: { kev: 'live', osv: 'live' } });
+    expect((await h.getCase(ID)).detail!.submissions?.ew24).toBeDefined();
+  });
+
   it('every write needs an administrator and changes nothing otherwise', async () => {
     const { h, kv } = await seeded(false);
     const before = JSON.stringify([...kv.data.entries()]);
     await expect(h.startAwareness(ID)).rejects.toThrow(/administrator/);
     await expect(h.assess({ id: ID, evidenceId: 'x', decision: 'accepted' })).rejects.toThrow(/administrator/);
     await expect(h.setCorrectiveDate({ id: ID, date: '2026-12-20' })).rejects.toThrow(/administrator/);
+    await expect(h.setSubmitted({ id: ID, stage: 'ew24', submitted: true })).rejects.toThrow(/administrator/);
     expect(JSON.stringify([...kv.data.entries()])).toBe(before);
     expect((await h.getCases()).viewer.isAdmin).toBe(false); // reading still works
   });
