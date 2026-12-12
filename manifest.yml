@@ -134,7 +134,7 @@ modules:
       tooltip: Tracked CVEs and their reporting clocks
       icon: resource:ui;icon.svg
       resource: ui
-      viewportSize: medium
+      viewportSize: large
       resolver:
         function: resolver
       dynamicProperties:
