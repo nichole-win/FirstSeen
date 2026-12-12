@@ -16,7 +16,9 @@ view.theme
   .catch(() => undefined)
   .then((ctx) => {
     // One bundle serves two modules: the Jira issue panel and the full FirstSeen page.
-    const isPanel = (ctx as { moduleKey?: string } | undefined)?.moduleKey === 'firstseen-issue-panel';
+    // (the Confluence byline popup, G-8.2, shows the same panel for a page instead of an issue)
+    const moduleKey = (ctx as { moduleKey?: string } | undefined)?.moduleKey;
+    const isPanel = moduleKey === 'firstseen-issue-panel' || moduleKey === 'firstseen-byline';
     createRoot(document.getElementById('root') as HTMLElement).render(
       <StrictMode>
         <ErrorBoundary>{isPanel ? <IssuePanel /> : <App />}</ErrorBoundary>

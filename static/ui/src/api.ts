@@ -7,6 +7,7 @@ const call = <T>(name: string, payload?: Record<string, unknown>) => invoke(name
 export const getCases = () => call<CasesResponse>('getCases');
 export const getCase = (id: string) => call<CaseResponse>('getCase', { id });
 export const getIssuePanel = (issueKey: string) => call<IssuePanelResponse>('getIssuePanel', { issueKey });
+export const getPagePanel = (pageId: string) => call<IssuePanelResponse>('getPagePanel', { pageId });
 export const assess = (id: string, evidenceId: string, decision: 'accepted' | 'rejected' | 'clear', reason?: string) =>
   call<CaseResponse>('assess', { id, evidenceId, decision, reason });
 export const startAwareness = (id: string) => call<CaseResponse>('startAwareness', { id });

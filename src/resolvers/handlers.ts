@@ -36,6 +36,8 @@ export interface HandlerDeps {
    * Optional: without it the panel uses stored evidence only.
    */
   issueCves?(issueKey: string): Promise<string[]>;
+  /** Same for one Confluence page (the byline item, G-8.2). Read as the viewer. */
+  pageCves?(pageId: string): Promise<string[]>;
   /** Who is using the app (for the `by` of a decision). */
   viewer?: { accountId?: string };
 }
@@ -62,6 +64,19 @@ export function makeHandlers(deps: HandlerDeps) {
     const evidence = restrictEvidence(d.evidence, await deps.viewable(d.evidence));
     return { ...d, evidence, clocks: redactClocks(d.clocks, evidence) };
   };
+  /** Panel rows for every non-archived case that `cites` accepts, through the viewer filter. */
+  const panelCases = async (cites: (d: CaseDetail) => boolean): Promise<IssuePanelResponse> => {
+    const { cases } = await loadCases(deps.kv);
+    const out: IssuePanelResponse['cases'] = [];
+    for (const s of cases) {
+      if (s.archived) continue;
+      const detail = await loadDetail(deps.kv, s.id);
+      if (!detail || !cites(detail)) continue;
+      const d = (await forViewer(detail))!;
+      out.push({ id: d.id, cveId: d.cveId, productName: d.productName, gapMs: d.gapMs, arguable: d.clocks.arguable, started: d.clocks.started, submissions: d.submissions, unreviewed: d.unreviewed });
+    }
+    return { cases: out };
+  };
   return {
     /** Case list for the home screen. */
     async getCases(): Promise<CasesResponse> {
@@ -82,18 +97,18 @@ export function makeHandlers(deps: HandlerDeps) {
     async getIssuePanel(issueKey: unknown): Promise<IssuePanelResponse> {
       if (typeof issueKey !== 'string' || !/^[A-Za-z][A-Za-z0-9_]*-\d+$/.test(issueKey)) return { cases: [] };
       const named = new Set((await (deps.issueCves?.(issueKey) ?? Promise.resolve([]))).map((c) => c.toUpperCase()));
-      const { cases } = await loadCases(deps.kv);
-      const out: IssuePanelResponse['cases'] = [];
-      for (const s of cases) {
-        if (s.archived) continue;
-        const detail = await loadDetail(deps.kv, s.id);
-        if (!detail) continue;
-        const cited = named.has(detail.cveId) || detail.evidence.some((e) => e.ref.issueKey === issueKey);
-        if (!cited) continue;
-        const d = (await forViewer(detail))!;
-        out.push({ id: d.id, cveId: d.cveId, productName: d.productName, gapMs: d.gapMs, arguable: d.clocks.arguable, started: d.clocks.started, submissions: d.submissions, unreviewed: d.unreviewed });
-      }
-      return { cases: out };
+      return panelCases((d) => named.has(d.cveId) || d.evidence.some((e) => e.ref.issueKey === issueKey));
+    },
+
+    /**
+     * The Confluence byline item (G-8.2): the tracked cases this page cites, same rules as the
+     * issue panel. A case counts when the page text names its CVE (read as the viewer) or stored
+     * evidence points at this page (for example it is the SBOM page).
+     */
+    async getPagePanel(pageId: unknown): Promise<IssuePanelResponse> {
+      if (typeof pageId !== 'string' || !/^\d{1,19}$/.test(pageId)) return { cases: [] };
+      const named = new Set((await (deps.pageCves?.(pageId) ?? Promise.resolve([]))).map((c) => c.toUpperCase()));
+      return panelCases((d) => named.has(d.cveId) || d.evidence.some((e) => e.ref.pageId === pageId));
     },
 
     /** Accept, reject or clear (undo) one evidence item; returns the recomputed case. */

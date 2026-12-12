@@ -124,6 +124,21 @@ modules:
         - get-case-clocks
         - get-cra-packet-readiness
         - check-cve-exposure
+  # The byline item on a Confluence page (G-8.2): "FirstSeen: N CVEs" under the title, and a
+  # popup with both clocks for the tracked CVEs the page cites (SBOM, security notes). Same
+  # Custom UI bundle again, told apart by moduleKey. Fields checked in the Forge docs
+  # (confluence:contentBylineItem); the label comes from dynamicProperties; no new scopes.
+  confluence:contentBylineItem:
+    - key: firstseen-byline
+      title: FirstSeen
+      tooltip: Tracked CVEs and their reporting clocks
+      icon: resource:ui;icon.svg
+      resource: ui
+      viewportSize: medium
+      resolver:
+        function: resolver
+      dynamicProperties:
+        function: byline-props-fn
   # The backfill scan runs as a chain of queue events (async events API v2: `function:`).
   consumer:
     - key: scan-consumer
@@ -149,6 +164,9 @@ modules:
       timeoutSeconds: 900
     - key: live-jira-fn
       handler: scan/liveJira.handler
+    # Label of the Confluence byline item (src/resolvers/bylineProps.ts).
+    - key: byline-props-fn
+      handler: resolvers/bylineProps.bylineProps
     # Rovo actions (M8.1), see src/agent/forge.ts.
     - key: act-list-cases
       handler: agent/forge.listOpenCases

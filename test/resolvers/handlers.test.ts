@@ -313,3 +313,38 @@ describe('the Jira issue panel', () => {
     expect((await h.getIssuePanel('FSDEMO-99')).cases).toEqual([]);
   });
 });
+
+describe('the Confluence byline item', () => {
+  const withPageCves = async (cves: string[], viewable?: HandlerDeps['viewable']) => {
+    const x = await seeded(true, viewable);
+    const h = makeHandlers({ kv: x.kv, isAdmin: async () => true, viewable: viewable ?? allVisible, pushScan: async () => 'j', now: () => '2026-12-12T14:00:00.000Z', pageCves: async () => cves });
+    return { ...x, h };
+  };
+  it('finds a case through the CVE named in the page text', async () => {
+    const { h } = await withPageCves(['cve-2026-48710']);
+    const r = await h.getPagePanel('12345');
+    expect(r.cases.map((c) => c.id)).toEqual([ID]);
+    expect(r.cases[0]!.arguable).toBeDefined();
+  });
+  it('finds a case through stored evidence that points at the page (the SBOM page)', async () => {
+    const { h } = await withPageCves([]);
+    const pageId = previewDetail().evidence.find((e) => e.ref.pageId)!.ref.pageId!;
+    expect((await h.getPagePanel(pageId)).cases).toHaveLength(1);
+  });
+  it('is empty for a page that cites nothing tracked, a malformed id, and archived cases', async () => {
+    const { h, kv } = await withPageCves(['CVE-2020-0001']);
+    expect((await h.getPagePanel('999')).cases).toEqual([]);
+    expect((await h.getPagePanel('1; DROP')).cases).toEqual([]);
+    expect((await h.getPagePanel(undefined)).cases).toEqual([]);
+    const named = makeHandlers({ kv, isAdmin: async () => true, viewable: allVisible, pushScan: async () => 'j', now: () => '2026-12-12T14:00:00.000Z', pageCves: async () => ['CVE-2026-48710'] });
+    await upsertCase(kv, { cveId: 'CVE-2026-48710', productKey: 'th-200', archived: true });
+    expect((await named.getPagePanel('999')).cases).toEqual([]);
+  });
+  it('applies the viewer filter: the clocks stay, hidden sources reveal nothing', async () => {
+    const none = async () => ({ issueKeys: new Set<string>(), pageIds: new Set<string>() });
+    const { h } = await withPageCves(['CVE-2026-48710'], none);
+    const r = await h.getPagePanel('12345');
+    expect(r.cases).toHaveLength(1);
+    expect(JSON.stringify(r)).not.toMatch(/excerpt|FSDEMO-\d/);
+  });
+});

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { router, view } from '@forge/bridge';
 import { deadlineBars } from '../../../src/core/deadlines';
 import type { PanelCase } from '../../../src/resolvers/types';
-import { getIssuePanel } from './api';
+import { getIssuePanel, getPagePanel } from './api';
 import { formatDuration, formatUtc } from './format';
 import { useNow } from './useWrite';
 
@@ -17,46 +17,52 @@ function openFirstSeen(caseId?: string) {
 }
 
 /**
- * The panel on a Jira issue (goal G-7.9b). If the issue cites a tracked CVE it shows both
+ * The panel on a Jira issue (goal G-7.9b), also the popup of the Confluence byline item (G-8.2). If the issue cites a tracked CVE it shows both
  * clocks, the gap and the three deadline pills, with a link to the case. Otherwise a short
  * "nothing tracked here" line. Read-only: all changes happen on the FirstSeen page.
  */
 export function IssuePanel() {
   const [cases, setCases] = useState<PanelCase[]>();
   const [error, setError] = useState<string>();
+  // On a Confluence page (the byline popup) the FirstSeen page lives in Jira, so no link.
+  const [onPage, setOnPage] = useState(false);
   const now = useNow();
 
   useEffect(() => {
     view
       .getContext()
       .then((ctx) => {
-        const key = (ctx as { extension?: { issue?: { key?: string } } }).extension?.issue?.key;
-        if (!key) throw new Error('This panel only works on a Jira issue.');
-        return getIssuePanel(key);
+        const ext = (ctx as { extension?: { issue?: { key?: string }; content?: { id?: string } } }).extension;
+        if (ext?.content?.id) {
+          setOnPage(true);
+          return getPagePanel(String(ext.content.id));
+        }
+        if (!ext?.issue?.key) throw new Error('This panel only works on a Jira issue or a Confluence page.');
+        return getIssuePanel(ext.issue.key);
       })
       .then((r) => setCases(r.cases))
       .catch((e) => setError(String(e).replace(/^Error: /, '')));
   }, []);
 
   if (error) return <p className="muted panel-note" role="alert">FirstSeen could not load: {error}</p>;
-  if (!cases) return <p className="muted panel-note">Checking this issue…</p>;
+  if (!cases) return <p className="muted panel-note">Checking this {onPage ? 'page' : 'issue'}…</p>;
   if (cases.length === 0) {
     return (
       <div className="panel panel-empty">
-        <p className="muted">No tracked CVE is cited in this issue.</p>
-        <button className="btn btn-small" onClick={() => openFirstSeen()}>Open FirstSeen</button>
+        <p className="muted">No tracked CVE is cited in this {onPage ? 'page' : 'issue'}.</p>
+        {!onPage && <button className="btn btn-small" onClick={() => openFirstSeen()}>Open FirstSeen</button>}
       </div>
     );
   }
   return (
     <div className="panel">
-      {cases.map((c) => <PanelCaseView key={c.id} c={c} now={now} />)}
-      <p className="muted small">Evidence suggests, it is not a legal determination.</p>
+      {cases.map((c) => <PanelCaseView key={c.id} c={c} now={now} canOpen={!onPage} />)}
+      <p className="muted small">Evidence suggests, it is not a legal determination.{onPage && ' Open FirstSeen from the Jira Apps menu to act on a case.'}</p>
     </div>
   );
 }
 
-function PanelCaseView({ c, now }: { c: PanelCase; now: number }) {
+function PanelCaseView({ c, now, canOpen }: { c: PanelCase; now: number; canOpen: boolean }) {
   const hasGap = c.gapMs !== undefined && c.arguable;
   return (
     <section className="panel-case" aria-label={c.cveId}>
@@ -81,7 +87,7 @@ function PanelCaseView({ c, now }: { c: PanelCase; now: number }) {
           ))}
         </ul>
       )}
-      <button className="btn btn-small btn-primary" onClick={() => openFirstSeen(c.id)}>Open in FirstSeen</button>
+      {canOpen && <button className="btn btn-small btn-primary" onClick={() => openFirstSeen(c.id)}>Open in FirstSeen</button>}
     </section>
   );
 }
