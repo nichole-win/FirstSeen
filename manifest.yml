@@ -14,6 +14,17 @@ modules:
       resource: ui
       resolver:
         function: resolver
+  # The panel on a Jira issue (G-7.9): both clocks, the gap and the deadline pills for the tracked
+  # CVEs this issue cites. Same Custom UI bundle as the page above; the bundle tells the two
+  # apart by `moduleKey`. Fields checked in the Forge docs (jira:issuePanel).
+  jira:issuePanel:
+    - key: firstseen-issue-panel
+      title: FirstSeen
+      icon: resource:ui;icon.svg
+      resource: ui
+      resolver:
+        function: resolver
+      viewportSize: small
   # The backfill scan runs as a chain of queue events (async events API v2: `function:`).
   consumer:
     - key: scan-consumer

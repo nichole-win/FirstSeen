@@ -279,3 +279,37 @@ describe('list summary (G-7.4b)', () => {
     expect((await h.getCases()).cases.find((c) => c.id === ID)!.unreviewed).toBe(row.unreviewed - 1);
   });
 });
+
+describe('the Jira issue panel', () => {
+  const withIssueCves = async (cves: string[], viewable?: HandlerDeps['viewable']) => {
+    const x = await seeded(true, viewable);
+    const h = makeHandlers({ kv: x.kv, isAdmin: async () => true, viewable: viewable ?? allVisible, pushScan: async () => 'j', now: () => '2026-12-12T14:00:00.000Z', issueCves: async () => cves });
+    return { ...x, h };
+  };
+  it('finds a tracked case through the CVE named in the issue text', async () => {
+    const { h } = await withIssueCves(['CVE-2026-48710']);
+    const r = await h.getIssuePanel('FSDEMO-99');
+    expect(r.cases.map((c) => c.id)).toEqual([ID]);
+    expect(r.cases[0]).toMatchObject({ cveId: 'CVE-2026-48710', productName: 'Heatwise TH-200' });
+    expect(r.cases[0]!.arguable).toBeDefined();
+  });
+  it('finds a case through stored evidence that points at the issue, even if the text read failed', async () => {
+    const { h, kv } = await withIssueCves([]);
+    await saveEvidence(kv, { ...previewDetail().evidence[0]!, id: 'x1', source: 'jira-issue', ref: { url: '/browse/FSDEMO-7', issueKey: 'FSDEMO-7' } });
+    expect((await h.getIssuePanel('FSDEMO-7')).cases).toHaveLength(1);
+  });
+  it('is empty for an issue that cites nothing tracked, and for a malformed key', async () => {
+    const { h } = await withIssueCves(['CVE-2020-0001']);
+    expect((await h.getIssuePanel('FSDEMO-1')).cases).toEqual([]);
+    expect((await h.getIssuePanel('not a key')).cases).toEqual([]);
+    expect((await h.getIssuePanel(undefined)).cases).toEqual([]);
+  });
+  it('leaves out archived cases and applies the viewer filter', async () => {
+    const none = async () => ({ issueKeys: new Set<string>(), pageIds: new Set<string>() });
+    const { h, kv } = await withIssueCves(['CVE-2026-48710'], none);
+    const r = await h.getIssuePanel('FSDEMO-99');
+    expect(r.cases).toHaveLength(1); // the clocks stay; the sources are hidden (see visibility tests)
+    await upsertCase(kv, { cveId: 'CVE-2026-48710', productKey: 'th-200', archived: true });
+    expect((await h.getIssuePanel('FSDEMO-99')).cases).toEqual([]);
+  });
+});

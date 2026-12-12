@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { view } from '@forge/bridge';
 import { App } from './App';
+import { IssuePanel } from './IssuePanel';
 import { ErrorBoundary } from './ErrorBoundary';
 import './styles.css';
 
@@ -11,12 +12,14 @@ import './styles.css';
 view.theme
   .enable()
   .catch(() => undefined)
-  .finally(() => {
+  .then(() => view.getContext())
+  .catch(() => undefined)
+  .then((ctx) => {
+    // One bundle serves two modules: the Jira issue panel and the full FirstSeen page.
+    const isPanel = (ctx as { moduleKey?: string } | undefined)?.moduleKey === 'firstseen-issue-panel';
     createRoot(document.getElementById('root') as HTMLElement).render(
       <StrictMode>
-        <ErrorBoundary>
-          <App />
-        </ErrorBoundary>
+        <ErrorBoundary>{isPanel ? <IssuePanel /> : <App />}</ErrorBoundary>
       </StrictMode>,
     );
   });

@@ -1,11 +1,12 @@
 import { invoke, router, view } from '@forge/bridge';
-import type { CaseResponse, CasesResponse, Packet, Product, ScanProgress } from '../../../src/resolvers/types';
+import type { CaseResponse, CasesResponse, IssuePanelResponse, Packet, Product, ScanProgress } from '../../../src/resolvers/types';
 
 /** Typed calls to the resolver functions defined in src/resolvers/index.ts. */
 const call = <T>(name: string, payload?: Record<string, unknown>) => invoke(name, payload) as Promise<T>;
 
 export const getCases = () => call<CasesResponse>('getCases');
 export const getCase = (id: string) => call<CaseResponse>('getCase', { id });
+export const getIssuePanel = (issueKey: string) => call<IssuePanelResponse>('getIssuePanel', { issueKey });
 export const assess = (id: string, evidenceId: string, decision: 'accepted' | 'rejected' | 'clear', reason?: string) =>
   call<CaseResponse>('assess', { id, evidenceId, decision, reason });
 export const startAwareness = (id: string) => call<CaseResponse>('startAwareness', { id });

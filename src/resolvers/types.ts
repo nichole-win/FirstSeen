@@ -52,6 +52,23 @@ export interface CasesResponse {
   cases: CaseSummary[];
 }
 
+/** What the Jira issue panel shows for one tracked CVE (goal G-7.9). */
+export interface PanelCase {
+  id: string;
+  cveId: string;
+  productName: string;
+  gapMs?: number;
+  arguable?: Clock;
+  started?: Clock;
+  submissions?: Case['submissions'];
+  /** Evidence nobody has accepted or rejected yet. */
+  unreviewed: number;
+}
+
+export interface IssuePanelResponse {
+  cases: PanelCase[];
+}
+
 export interface CaseResponse {
   detail: CaseDetail | null;
 }

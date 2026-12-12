@@ -12,7 +12,7 @@ import type { KvStore } from '../store/kv';
 import { assessEvidence, clearAssessment, getCase, getProduct, listProducts, saveProduct, upsertCase } from '../store/store';
 import { beginScan, getProgress, type ScanEvent, type ScanProgress } from '../scan/scanner';
 import { loadCases, loadDetail, parseCaseId } from './cases';
-import type { CaseDetail, CaseResponse, CasesResponse } from './types';
+import type { CaseDetail, CaseResponse, CasesResponse, IssuePanelResponse } from './types';
 
 export interface HandlerDeps {
   kv: KvStore;
@@ -31,6 +31,11 @@ export interface HandlerDeps {
    * Anything they cannot open is hidden from what they receive (G-3.10). Must fail closed.
    */
   viewable(evidence: Evidence[]): Promise<Viewable>;
+  /**
+   * CVE ids named in one Jira issue's text, read as the viewer (the issue panel, G-7.9a).
+   * Optional: without it the panel uses stored evidence only.
+   */
+  issueCves?(issueKey: string): Promise<string[]>;
   /** Who is using the app (for the `by` of a decision). */
   viewer?: { accountId?: string };
 }
@@ -66,6 +71,29 @@ export function makeHandlers(deps: HandlerDeps) {
 
     async getCase(id: unknown): Promise<CaseResponse> {
       return { detail: await forViewer(await loadDetail(deps.kv, id)) };
+    },
+
+    /**
+     * The Jira issue panel (G-7.9a): the tracked cases that this issue cites. A case counts when
+     * the issue's own text names its CVE, or when stored evidence points at this issue. Each case
+     * goes through the same viewer filter as the main page, so nothing restricted is revealed.
+     * Archived cases are left out. Read-only, so any viewer may call it.
+     */
+    async getIssuePanel(issueKey: unknown): Promise<IssuePanelResponse> {
+      if (typeof issueKey !== 'string' || !/^[A-Za-z][A-Za-z0-9_]*-\d+$/.test(issueKey)) return { cases: [] };
+      const named = new Set((await (deps.issueCves?.(issueKey) ?? Promise.resolve([]))).map((c) => c.toUpperCase()));
+      const { cases } = await loadCases(deps.kv);
+      const out: IssuePanelResponse['cases'] = [];
+      for (const s of cases) {
+        if (s.archived) continue;
+        const detail = await loadDetail(deps.kv, s.id);
+        if (!detail) continue;
+        const cited = named.has(detail.cveId) || detail.evidence.some((e) => e.ref.issueKey === issueKey);
+        if (!cited) continue;
+        const d = (await forViewer(detail))!;
+        out.push({ id: d.id, cveId: d.cveId, productName: d.productName, gapMs: d.gapMs, arguable: d.clocks.arguable, started: d.clocks.started, submissions: d.submissions, unreviewed: d.unreviewed });
+      }
+      return { cases: out };
     },
 
     /** Accept, reject or clear (undo) one evidence item; returns the recomputed case. */

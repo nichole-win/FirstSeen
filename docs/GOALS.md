@@ -168,8 +168,10 @@ Decided after clicking through the live app. Skipped on purpose: the live Conflu
   - *Note:* Open / Archived filter with counts and text search.
 
 ### Wave 3 · Standout features
-- [ ] **G-7.9a** `[must]` (C2) `jira:issuePanel`: resolver that finds the cases cited by this issue, through the viewer permission filter. Check module keys in the current docs.
-- [ ] **G-7.9b** `[must]` (C2) Panel UI: both clocks, gap, link to the case. *needs 7.9a, 7.4a*
+- [x] **G-7.9a** `[must]` (C2) `jira:issuePanel`: resolver that finds the cases cited by this issue, through the viewer permission filter. Check module keys in the current docs.
+  - *Note:* `getIssuePanel` resolver (tested): a case counts if the issue text names its CVE (read as the viewer) or stored evidence points at the issue; same viewer filter; archived left out. Module fields checked in the Forge docs; no new scopes.
+- [x] **G-7.9b** `[must]` (C2) Panel UI: both clocks, gap, link to the case. *needs 7.9a, 7.4a*
+  - *Note:* `IssuePanel.tsx` (same bundle, chosen by `moduleKey`): clocks, gap, deadline pills, link to the case via `router.navigate` module + path `/case/<id>` (read back with `view.createHistory`). Empty state is one line + link. Verify live after deploy.
 - [ ] **G-7.10** `[nice]` (C3) "Preview sample case" on the empty state: read-only multi-day fixture through the real core, labelled **Sample data** on every view, no writes. *needs 7.5b*
 - [x] **G-7.11a** `[nice]` (C1) "Mark as submitted" per stage: stored time and person, admin only, undoable.
   - *Note:* `setSubmitted` resolver stores `case.submissions[stage] = {at, by}`; admin only; undo removes it; a rescan keeps it (tested).

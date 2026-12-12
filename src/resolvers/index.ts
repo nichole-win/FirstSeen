@@ -11,6 +11,7 @@ import { Queue } from '@forge/events';
 import { SCAN_QUEUE_KEY } from '../scan/consumer';
 import { forgeKv } from '../store/forgeKv';
 import { isJiraAdmin } from './forgeAuth';
+import { lookupIssueCves } from './forgeIssue';
 import { lookupViewable } from './forgeVisibility';
 import { makeHandlers } from './handlers';
 
@@ -22,6 +23,7 @@ const forRequest = (context: { accountId?: string } | undefined) =>
     kv: forgeKv,
     isAdmin: isJiraAdmin,
     pushScan: async (event) => (await new Queue({ key: SCAN_QUEUE_KEY }).push({ body: event })).jobId,
+    issueCves: lookupIssueCves, // the issue panel: CVE ids in the issue the viewer is looking at
     viewable: lookupViewable, // asked as the viewer: Jira and Confluence apply their own permissions
     now: () => new Date().toISOString(), // stamps a person's action only, never evidence
     viewer: { accountId: context?.accountId },
@@ -29,6 +31,7 @@ const forRequest = (context: { accountId?: string } | undefined) =>
 
 resolver.define('getCases', ({ context }) => forRequest(context).getCases());
 resolver.define('getCase', ({ payload, context }) => forRequest(context).getCase(payload?.id));
+resolver.define('getIssuePanel', ({ payload, context }) => forRequest(context).getIssuePanel(payload?.issueKey));
 resolver.define('assess', ({ payload, context }) => forRequest(context).assess(payload ?? {}));
 resolver.define('startAwareness', ({ payload, context }) => forRequest(context).startAwareness(payload?.id));
 resolver.define('setArchived', ({ payload, context }) => forRequest(context).setArchived(payload ?? {}));

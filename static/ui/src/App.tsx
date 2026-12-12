@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { view } from '@forge/bridge';
 import type { CaseDetail, CasesResponse } from '../../../src/resolvers/types';
 import { getCase, getCases, getSiteUrl } from './api';
 import { CaseView } from './CaseView';
@@ -27,6 +28,16 @@ export function App() {
     } catch (e) {
       setError(String(e));
     }
+  }, []);
+
+  // A link from the Jira issue panel arrives as /case/<id>: select that case.
+  useEffect(() => {
+    view.createHistory()
+      .then((h) => {
+        const m = /\/case\/([^/]+)$/.exec(h.location.pathname);
+        if (m?.[1]) setSelected(decodeURIComponent(m[1]));
+      })
+      .catch(() => undefined);
   }, []);
 
   useEffect(() => {
