@@ -24,6 +24,103 @@ modules:
       resource: ui
       resolver:
         function: resolver
+  # ---- M8.1: Rovo agent + read-only actions + MCP server -----------------------------------
+  # Four READ-ONLY actions (actionVerb GET). They run as the person asking, so Jira and
+  # Confluence apply that person's permissions (src/agent/actions.ts). Fields checked in the
+  # Forge docs (rovo:agent, action, rovo:mcp). The same four actions back the agent and the MCP
+  # server, so an outside client sees exactly what the agent can do and nothing more.
+  action:
+    - key: list-open-cases
+      name: List open cases
+      function: act-list-cases
+      actionVerb: GET
+      description: |
+        List open (not archived) CVE cases: arguable and started clocks, the gap, 24h/72h/final deadline states, evidence awaiting review, and counts of passed and due-soon deadlines.
+    - key: get-case-clocks
+      name: Get case clocks
+      function: act-case-clocks
+      actionVerb: GET
+      description: |
+        Get the clocks, gap and CRA deadline states for one CVE. With no cveId and the assistant open on a Jira issue, uses the CVEs that issue cites. Times come from stored evidence.
+      inputs:
+        cveId:
+          title: CVE id
+          type: string
+          required: false
+          description: "A CVE id such as CVE-2025-55182. Leave empty to use the current Jira issue."
+    - key: get-cra-packet-readiness
+      name: Get CRA packet readiness
+      function: act-cra-readiness
+      actionVerb: GET
+      description: |
+        For the 24h, 72h and 14-day CRA reports: how many fields are ready and which a person must still fill in. Optionally for one CVE.
+      inputs:
+        cveId:
+          title: CVE id
+          type: string
+          required: false
+          description: "A CVE id such as CVE-2025-55182. Leave empty for all open cases."
+    - key: check-cve-exposure
+      name: Check CVE exposure
+      function: act-cve-exposure
+      actionVerb: GET
+      description: |
+        Check whether a CVE id or package name appears in the SBOM and internal Jira/Confluence evidence, and in CISA KEV. Only sources the asker may open are searched.
+      inputs:
+        cveId:
+          title: CVE id
+          type: string
+          required: false
+          description: "A CVE id such as CVE-2025-55182."
+        packageName:
+          title: Package name
+          type: string
+          required: false
+          description: "A package name such as log4j-core. Used only when no cveId is given."
+  rovo:agent:
+    - key: firstseen-agent
+      name: FirstSeen Compliance Assistant
+      description: Answers EU CRA Art. 14 reporting-clock questions from stored evidence.
+      prompt: |
+        You are the FirstSeen Compliance Assistant. FirstSeen records when an organisation first
+        had evidence of an actively exploited vulnerability and shows two clocks for EU Cyber
+        Resilience Act Art. 14 reporting: the "arguable" clock (the latest of: first internal
+        mention, evidence the product is affected, evidence of active exploitation) and the
+        "started" clock (when a person confirmed awareness).
+
+        Rules, always:
+        - Answer ONLY from what the actions return. Call an action for every question about a
+          case, a clock, a deadline, a report or exposure. Never guess, estimate or compute a
+          date, a gap or a deadline yourself. If an action returns nothing, say so.
+        - Copy times as UTC exactly as returned. Say "evidence suggests" and "arguable". Never say
+          the organisation "was legally aware" or "is in breach".
+        - End every answer about clocks or deadlines with: "Arguable is not a legal determination
+          and not legal advice."
+        - You can only read. You cannot start a clock, accept evidence or mark anything as
+          submitted; for that, point the person to the FirstSeen page in Jira (an administrator
+          is needed).
+        - If asked from a Jira issue and no CVE id is given, call get-case-clocks without a cveId.
+        - If some evidence is restricted for this person, say that part is hidden from them.
+      conversationStarters:
+        - What cases are open and what is due soon?
+        - What are the clocks for this issue?
+        - How ready is our 24h early warning?
+        - Are we exposed to CVE-2025-55182?
+      actions:
+        - list-open-cases
+        - get-case-clocks
+        - get-cra-packet-readiness
+        - check-cve-exposure
+  # MCP server (Preview): the same four actions for outside MCP clients such as Claude Code.
+  # An admin must switch them on under Connected apps. See skill.md.
+  rovo:mcp:
+    - key: firstseen-mcp
+      name: FirstSeen compliance clocks
+      tools:
+        - list-open-cases
+        - get-case-clocks
+        - get-cra-packet-readiness
+        - check-cve-exposure
   # The backfill scan runs as a chain of queue events (async events API v2: `function:`).
   consumer:
     - key: scan-consumer
@@ -49,6 +146,15 @@ modules:
       timeoutSeconds: 900
     - key: live-jira-fn
       handler: scan/liveJira.handler
+    # Rovo actions (M8.1), see src/agent/forge.ts.
+    - key: act-list-cases
+      handler: agent/forge.listOpenCases
+    - key: act-case-clocks
+      handler: agent/forge.getCaseClocks
+    - key: act-cra-readiness
+      handler: agent/forge.getCraPacketReadiness
+    - key: act-cve-exposure
+      handler: agent/forge.checkCveExposure
 resources:
   # The built Custom UI. Run `npm run build:ui` before `forge deploy`.
   - key: ui
@@ -76,6 +182,15 @@ permissions:
         - address: "api.osv.dev"
         - address: "www.cisa.gov"
 app:
+  # Rovo metadata, required for rovo:mcp (tag max 8 chars, description max 100, keywords max 50 in total).
+  rovo:
+    tag: fseen
+    description: CRA Art. 14 clocks, deadlines and report readiness from stored evidence.
+    keywords:
+      - cra
+      - cve
+      - deadline
+      - clock
   runtime:
     name: nodejs24.x
     # 512 MB (the Forge default) leaves room to parse the CISA KEV feed.

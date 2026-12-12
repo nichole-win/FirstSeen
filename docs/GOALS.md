@@ -181,6 +181,17 @@ Decided after clicking through the live app. Skipped on purpose: the live Conflu
 
 ---
 
+## M8 · Winning Sprint (12 Dec 2026)
+Aim: Specialized Industries track plus the Best Agents, Best MCP App and Best Marketplace App prizes. Same rules as before: real stored data, "evidence suggests / arguable", CSP, no new scopes without explanation.
+
+- [ ] **G-8.1** `[must]` Read-only Rovo agent (`rovo:agent`) + four GET actions + `rovo:mcp` + `skill.md`. Actions: `list-open-cases`, `get-case-clocks` (CVE id, or `payload.context.jira.issueKey`), `get-cra-packet-readiness`, `check-cve-exposure`; viewer permissions always from the platform (`asUser`), never from arguments. *Done:* tests (incl. redaction and issue-key detection), lint clean, deployed to development, agent asked live on FSDEMO.
+  - *Note:* `src/agent/actions.ts` (pure, tested) + `src/agent/forge.ts`; manifest has `app.rovo` (required for MCP). No new scopes. Forge CLI is 16.0.0 (needs >= 13.3.0).
+- [ ] **G-8.2** `[must]` Confluence Content Byline (`confluence:contentBylineItem`): tracked CVE count + two-clock popover on matched pages (SBOM / security notes).
+- [ ] **G-8.3** `[must]` Daily KEV/OSV watchdog (`scheduledTrigger`, G-4.3); tamper-evident audit export (SHA-256 digest + `.json` download); live clock-shift toast on Accept/Reject; always-visible Sample Preview button.
+- [ ] **G-8.4** `[must]` Custom FirstSeen app icon; `README.md` (Mermaid architecture, legal stance); `PRIVACY.md` (Marketplace review); demo script in `docs/DEMO.md` (< 4 min).
+
+---
+
 ## M6 · Ship (leave enough time for this)
 - [x] **G-6.1** `[must]` Hardening: `forge lint` clean, no errors in `forge logs` during a full demo run, scopes minimal, spike code removed.
   - *Note:* Removed `src/spikes`, `test/spikes` (12 tests), `scripts/spikes`, the `spike:*` npm scripts, the webtrigger module and both spike triggers. Dropped scope `read:confluence-content.summary` (it was only for the cancelled G-4.2); the four remaining scopes are each used (read:jira-work, search:confluence, read:page:confluence, storage:app). That scope change made Forge ask for `--approve MAJOR_VERSION_RULE` (v8.0.0 on development, `install --upgrade` done for Jira; Confluence already current). `forge lint`: 0 errors, 0 warnings; the only line is that approval notice. Logs: 0 errors after load and live events. Kept on purpose: 4 operational `console` lines (counts and failure notes, no issue text). Still to do for production: the approval flag applies again on the first production deploy.
