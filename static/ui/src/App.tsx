@@ -6,6 +6,7 @@ import { CaseView } from './CaseView';
 import { CaseList, SummaryStrip } from './CaseList';
 import { useNow } from './useWrite';
 import { SetupView } from './SetupView';
+import { sampleDetail } from '../../../src/resolvers/sample';
 
 type Tab = 'cases' | 'setup';
 
@@ -18,6 +19,8 @@ export function App() {
   const [siteUrl, setSiteUrl] = useState<string>();
   const [error, setError] = useState<string>();
   const now = useNow();
+  // The read-only sample case (G-7.10): built in the browser, never stored.
+  const [sample, setSample] = useState<CaseDetail>();
 
   const refresh = useCallback(async () => {
     try {
@@ -79,7 +82,19 @@ export function App() {
         />
       )}
 
-      {list && tab === 'cases' && (
+      {list && tab === 'cases' && sample && (
+        <div className="layout layout-single">
+          <div className="detail">
+            <div className="card sample-exit">
+              <span><span className="badge badge-amber">Sample data</span> You are previewing a made-up case.</span>
+              <button className="btn btn-small push-right" onClick={() => setSample(undefined)}>Exit preview</button>
+            </div>
+            <CaseView detail={sample} viewer={{ isAdmin: false }} sample onChanged={() => undefined} onError={setError} />
+          </div>
+        </div>
+      )}
+
+      {list && tab === 'cases' && !sample && (
         <>
           <SummaryStrip cases={list.cases} now={now} />
           <div className="layout">
@@ -88,7 +103,8 @@ export function App() {
               selected={selected}
               onSelect={setSelected}
               now={now}
-              empty={<EmptyCases hasProducts={list.products.length > 0} goSetup={() => setTab('setup')} />}
+              onPreview={() => setSample(sampleDetail())}
+              empty={<EmptyCases hasProducts={list.products.length > 0} goSetup={() => setTab('setup')} onPreview={() => setSample(sampleDetail())} />}
             />
             <div className="detail">
               {detail && (
@@ -113,7 +129,7 @@ export function App() {
   );
 }
 
-function EmptyCases({ hasProducts, goSetup }: { hasProducts: boolean; goSetup: () => void }) {
+function EmptyCases({ hasProducts, goSetup, onPreview }: { hasProducts: boolean; goSetup: () => void; onPreview: () => void }) {
   return (
     <div className="empty">
       <p><strong>{hasProducts ? 'No cases yet.' : 'Nothing is set up yet.'}</strong></p>
@@ -122,7 +138,10 @@ function EmptyCases({ hasProducts, goSetup }: { hasProducts: boolean; goSetup: (
           ? 'A case appears when a scan finds evidence that a vulnerability affecting your product is being actively exploited. Run a scan from Setup & scan.'
           : 'Add a product and say where to look (Jira projects, Confluence spaces, the SBOM page), then run a scan.'}
       </p>
-      <button className="btn btn-primary" onClick={goSetup}>{hasProducts ? 'Go to Setup & scan' : 'Set up a product'}</button>
+      <div className="decide">
+        <button className="btn btn-primary" onClick={goSetup}>{hasProducts ? 'Go to Setup & scan' : 'Set up a product'}</button>
+        <button className="btn" onClick={onPreview} title="Opens a made-up case with a 3 day gap so you can see the timeline, evidence and CRA packet. Nothing is stored.">Preview sample case</button>
+      </div>
     </div>
   );
 }

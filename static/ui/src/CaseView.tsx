@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { setArchived } from './api';
 import { Hero } from './Hero';
 import { ArchiveIcon } from './Icons';
 import { EvidencePanel } from './Evidence';
 import { feedTag } from './format';
 import { PacketView } from './PacketView';
+import { samplePacket } from '../../../src/resolvers/sample';
 import { Timeline } from './Timeline';
 import { useWrite, type WriteProps } from './useWrite';
 
@@ -17,6 +18,8 @@ export function CaseView(props: WriteProps) {
   const { detail } = props;
   const [tab, setTab] = useState<CaseTab>('timeline');
   const [focusId, setFocusId] = useState<string>();
+  // Built once per case (a fresh object each render would make the packet reload in a loop).
+  const presetPacket = useMemo(() => (props.sample ? samplePacket(detail) : undefined), [props.sample, detail]);
 
   /** A click on a timeline dot: show that evidence. */
   const openEvidence = (id: string) => {
@@ -31,6 +34,12 @@ export function CaseView(props: WriteProps) {
 
   return (
     <div className="case">
+      {props.sample && (
+        <div className="sample-banner" role="note">
+          <span className="badge badge-amber">Sample data</span>
+          <span>A made-up case so you can explore FirstSeen. It is read-only, stored nowhere, and not about your products.</span>
+        </div>
+      )}
       <CaseHeader {...props} />
       <Hero {...props} />
       <nav className="tabs case-tabs" aria-label="Case sections" role="tablist">
@@ -40,7 +49,7 @@ export function CaseView(props: WriteProps) {
       </nav>
       {tab === 'timeline' && <Timeline detail={detail} onOpen={openEvidence} />}
       {tab === 'evidence' && <EvidencePanel {...props} focusId={focusId} />}
-      {tab === 'packet' && <PacketView id={detail.id} siteUrl={props.siteUrl} detail={detail} />}
+      {tab === 'packet' && <PacketView id={detail.id} siteUrl={props.siteUrl} detail={detail} preset={presetPacket} />}
     </div>
   );
 }
@@ -55,6 +64,7 @@ function CaseHeader(props: WriteProps) {
       <div className="tags">
         <FeedTag label="KEV" value={c.feedSnapshot?.kev} />
         <FeedTag label="OSV" value={c.feedSnapshot?.osv} />
+        {props.sample && <span className="badge badge-amber">Sample data</span>}
         {detail.archived && <span className="badge badge-grey" title="Hidden from the default case list. Nothing was deleted.">Archived</span>}
       </div>
       {viewer.isAdmin && (

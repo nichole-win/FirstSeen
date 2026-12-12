@@ -15,7 +15,7 @@ const STAGES: { id: string; deadline: 'ew24' | 'notif72' | 'final14'; title: str
  * and the Markdown evidence appendix. `detail` is only a refresh signal: when a write above
  * (corrective date, accept/reject) replaces it, the packet is rebuilt.
  */
-export function PacketView({ id, siteUrl, detail }: { id: string; siteUrl?: string; detail: CaseDetail }) {
+export function PacketView({ id, siteUrl, detail, preset }: { id: string; siteUrl?: string; detail: CaseDetail; preset?: Packet }) {
   const [packet, setPacket] = useState<Packet | null>();
   const [error, setError] = useState<string>();
   const [showAppendix, setShowAppendix] = useState(false);
@@ -23,9 +23,10 @@ export function PacketView({ id, siteUrl, detail }: { id: string; siteUrl?: stri
   const [open, setOpen] = useState<Set<string>>(new Set(['early-warning']));
 
   useEffect(() => {
+    if (preset) { setPacket(preset); return; } // the sample case: built in the browser, no resolver call
     setPacket(undefined);
     getPacket(id, siteUrl).then(setPacket).catch((e) => setError(String(e)));
-  }, [id, siteUrl, detail]);
+  }, [id, siteUrl, detail, preset]);
 
   if (error) return <div className="card error" role="alert">Could not build the packet: {error}</div>;
   if (packet === undefined) return <div className="card muted">Building the packet…</div>;

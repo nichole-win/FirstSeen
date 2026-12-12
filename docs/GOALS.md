@@ -172,7 +172,8 @@ Decided after clicking through the live app. Skipped on purpose: the live Conflu
   - *Note:* `getIssuePanel` resolver (tested): a case counts if the issue text names its CVE (read as the viewer) or stored evidence points at the issue; same viewer filter; archived left out. Module fields checked in the Forge docs; no new scopes.
 - [x] **G-7.9b** `[must]` (C2) Panel UI: both clocks, gap, link to the case. *needs 7.9a, 7.4a*
   - *Note:* `IssuePanel.tsx` (same bundle, chosen by `moduleKey`): clocks, gap, deadline pills, link to the case via `router.navigate` module + path `/case/<id>` (read back with `view.createHistory`). Empty state is one line + link. Verify live after deploy.
-- [ ] **G-7.10** `[nice]` (C3) "Preview sample case" on the empty state: read-only multi-day fixture through the real core, labelled **Sample data** on every view, no writes. *needs 7.5b*
+- [x] **G-7.10** `[nice]` (C3) "Preview sample case" on the empty state: read-only multi-day fixture through the real core, labelled **Sample data** on every view, no writes. *needs 7.5b*
+  - *Note:* `src/resolvers/sample.ts` builds a 3d 4h story with the real core (tested), in the browser, no writes; Sample data banner + badge on every view, links and write controls off. Button on the empty state, plus a small link under a non-empty case list (so it can be tried on a site that has cases).
 - [x] **G-7.11a** `[nice]` (C1) "Mark as submitted" per stage: stored time and person, admin only, undoable.
   - *Note:* `setSubmitted` resolver stores `case.submissions[stage] = {at, by}`; admin only; undo removes it; a rescan keeps it (tested).
 - [x] **G-7.11b** `[nice]` (C1) Deadline bars and packet show Submitted / Overdue. *needs 7.11a, 7.4a*

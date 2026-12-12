@@ -6,6 +6,8 @@ export interface WriteProps {
   detail: CaseDetail;
   viewer: { isAdmin: boolean; accountId?: string };
   siteUrl?: string;
+  /** The read-only sample case (G-7.10): nothing is stored, links are off, every write control is disabled. */
+  sample?: boolean;
   onChanged: (detail: CaseDetail | null) => void;
   onError: (message: string) => void;
 }

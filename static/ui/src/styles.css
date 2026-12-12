@@ -258,3 +258,10 @@ blockquote { font-size: 13px; }
 .panel-pills { list-style: none; margin: 0; padding: 0; display: flex; gap: 12px; flex-wrap: wrap; }
 .panel-case .btn { justify-self: start; }
 body:has(.panel) { background: transparent; }
+
+/* sample preview (G-7.10) */
+.layout-single { grid-template-columns: minmax(0, 1fr); }
+.sample-banner, .sample-exit { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 12px; border: 1px dashed var(--fs-amber); background: var(--fs-amber-bg); border-radius: 6px; font-size: 13px; }
+.sample-exit { padding: 8px 12px; }
+.link-btn { background: none; border: 0; padding: 0; font: inherit; color: var(--fs-primary); cursor: pointer; text-align: left; }
+.link-btn:hover { text-decoration: underline; }

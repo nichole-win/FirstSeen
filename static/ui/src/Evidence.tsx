@@ -121,7 +121,9 @@ function EvidenceCard({ e, props, focused }: { e: Evidence; props: WriteProps; f
       <span className="src-icon" title={sourceName(e.source)}><SourceIcon source={e.source} /></span>
       <div className="item-main">
         <div className="item-title">
-          <a className="source" href={href} onClick={(ev) => { ev.preventDefault(); void openLink(sourcePath(e)); }}>{sourceTitle(e)} ↗</a>
+          {props.sample
+            ? <span className="source" title="Sample source: there is nothing to open.">{sourceTitle(e)}</span>
+            : <a className="source" href={href} onClick={(ev) => { ev.preventDefault(); void openLink(sourcePath(e)); }}>{sourceTitle(e)} ↗</a>}
           <span className="muted">{when}</span>
           {e.basis === 'inferred' && <span className="badge badge-amber" title="Read from wording or dated by a quick search; a person should confirm it.">inferred</span>}
           {a && <span className={a.decision === 'accepted' ? 'badge badge-green' : 'badge badge-red'}>{a.decision} by {who}</span>}

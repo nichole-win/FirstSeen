@@ -42,7 +42,7 @@ export function SummaryStrip({ cases, now }: { cases: CaseSummary[]; now: number
 }
 
 /** The case list: filter (open / archived), text search, one button per case. */
-export function CaseList({ cases, selected, onSelect, now, empty }: { cases: CaseSummary[]; selected?: string; onSelect: (id: string) => void; now: number; empty: React.ReactNode }) {
+export function CaseList({ cases, selected, onSelect, now, empty, onPreview }: { cases: CaseSummary[]; selected?: string; onSelect: (id: string) => void; now: number; empty: React.ReactNode; onPreview?: () => void }) {
   const [filter, setFilter] = useState<Filter>('open');
   const [query, setQuery] = useState('');
   const archivedCount = cases.filter((c) => c.archived).length;
@@ -81,6 +81,7 @@ export function CaseList({ cases, selected, onSelect, now, empty }: { cases: Cas
           })}
         </ul>
       )}
+      {cases.length > 0 && onPreview && <button className="link-btn small" onClick={onPreview} title="A made-up case, read-only and stored nowhere.">Preview sample case</button>}
     </section>
   );
 }
