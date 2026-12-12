@@ -16,6 +16,7 @@
  * Pure with injected dependencies, so it is tested without Forge (src/agent/forge.ts wires it).
  */
 import { deadlineBars, type DeadlineBar } from '../core/deadlines';
+import { formatDuration } from '../core/duration';
 import { DISCLAIMER, type PacketStage } from '../core/packet';
 import type { Clock } from '../core/clocks';
 import { loadCases } from '../resolvers/cases';
@@ -47,7 +48,17 @@ function cveArg(v: unknown): string | undefined {
 
 const clockOut = (c?: Clock) => (c ? { at: c.at, ...(c.approximate ? { approximate: true } : {}), deadlines: c.deadlines } : null);
 const bars = (c: Clock | undefined, now: number, sub?: Parameters<typeof deadlineBars>[2]) =>
-  c ? deadlineBars(c, now, sub).map((b: DeadlineBar) => ({ stage: b.stage, state: b.state, ...(b.dueAt ? { dueAt: b.dueAt } : {}) })) : [];
+  c
+    ? deadlineBars(c, now, sub).map((b: DeadlineBar) => ({
+        stage: b.stage,
+        state: b.state,
+        ...(b.dueAt ? { dueAt: b.dueAt } : {}),
+        // Ready-made wording, so the agent copies it instead of doing date arithmetic.
+        ...(b.remainingMs !== undefined && b.state !== 'submitted'
+          ? { timing: b.remainingMs > 0 ? `due in ${formatDuration(b.remainingMs)}` : `passed ${formatDuration(-b.remainingMs)} ago` }
+          : {}),
+      }))
+    : [];
 
 const STAGE_LABEL: Record<PacketStage, string> = { 'early-warning': '24h early warning', notification: '72h notification', 'final-report': '14-day final report' };
 
@@ -89,7 +100,7 @@ export function makeAgentActions(deps: AgentDeps) {
         return {
           caseId: c.id, cveId: c.cveId, product: c.productName,
           arguableClock: clockOut(c.arguable), startedClock: clockOut(c.started),
-          gapMs: c.gapMs ?? null,
+          gap: c.gapMs === undefined ? null : formatDuration(c.gapMs),
           awarenessStarted: Boolean(c.startedAt),
           arguableDeadlines: arguableBars, startedDeadlines: bars(c.started, now, c.submissions),
           evidenceAwaitingReview: c.unreviewed,
@@ -97,7 +108,7 @@ export function makeAgentActions(deps: AgentDeps) {
       });
       return ok({
         openCases: rows.length,
-        counts: { deadlinesPassed: passed, deadlinesDueSoon: dueSoon, basis: 'arguable clock, stages not marked submitted', evidenceAwaitingReview: unreviewed },
+        counts: { deadlinesPassed: passed, deadlinesDueSoon: dueSoon, basis: 'arguable clock, stages not marked submitted', dueSoonMeans: 'less than 25% of the stage window left (6h of 24h, 18h of 72h, 3 days of 14)', evidenceAwaitingReview: unreviewed },
         cases: rows,
       });
     },
@@ -108,7 +119,7 @@ export function makeAgentActions(deps: AgentDeps) {
       const now = deps.nowMs();
       const pack = (d: { id: string; cveId: string; productName: string; gapMs?: number; clocks: { arguable?: Clock; started?: Clock }; submissions?: Parameters<typeof deadlineBars>[2] }) => ({
         caseId: d.id, cveId: d.cveId, product: d.productName,
-        arguableClock: clockOut(d.clocks.arguable), startedClock: clockOut(d.clocks.started), gapMs: d.gapMs ?? null,
+        arguableClock: clockOut(d.clocks.arguable), startedClock: clockOut(d.clocks.started), gap: d.gapMs === undefined ? null : formatDuration(d.gapMs),
         arguableDeadlines: bars(d.clocks.arguable, now, d.submissions), startedDeadlines: bars(d.clocks.started, now, d.submissions),
       });
       if (cveId) return ok({ source: 'cveId', cases: (await detailsFor(cveId)).map(pack) });

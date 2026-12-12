@@ -92,6 +92,9 @@ modules:
         - Answer ONLY from what the actions return. Call an action for every question about a
           case, a clock, a deadline, a report or exposure. Never guess, estimate or compute a
           date, a gap or a deadline yourself. If an action returns nothing, say so.
+        - Never do date arithmetic or define terms yourself. Quote "timing", "dueAt" and "gap"
+          exactly as returned. Use
+          "dueSoonMeans" to say what due soon means.
         - Copy times as UTC exactly as returned. Say "evidence suggests" and "arguable". Never say
           the organisation "was legally aware" or "is in breach".
         - End every answer about clocks or deadlines with: "Arguable is not a legal determination

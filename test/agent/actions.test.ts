@@ -51,12 +51,18 @@ describe('list-open-cases', () => {
 });
 
 describe('get-case-clocks', () => {
+  it('words the gap as text once a person has started the clock', async () => {
+    const { a, kv } = await setup();
+    await upsertCase(kv, { cveId: CVE, productKey: 'th-200', startedAt: '2026-12-12T12:00:00.000Z' });
+    expect((await a.getCaseClocks({ cveId: CVE })).cases[0]!.gap).toEqual(expect.any(String));
+  });
   it('answers for a CVE id (case-insensitive)', async () => {
     const { a } = await setup();
     const r = await a.getCaseClocks({ cveId: CVE.toLowerCase() });
     expect(r).toMatchObject({ source: 'cveId' });
     expect(r.cases[0]).toMatchObject({ cveId: CVE });
-    expect(r.cases[0]!.gapMs).not.toBeUndefined();
+    expect(r.cases[0]!.gap).toBeNull(); // nobody has started the awareness clock yet: no gap is invented
+    expect(r.cases[0]!.arguableDeadlines.some((b) => /^(due in|passed) /.test(b.timing ?? ''))).toBe(true);
   });
   it('reads payload.context.jira.issueKey when no CVE is given, and asks the issue as the viewer', async () => {
     const asked: string[] = [];
