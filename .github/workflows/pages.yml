@@ -1,0 +1,44 @@
+# Publishes the browser sandbox to https://nichole-win.github.io/FirstSeen/.
+# One-time setup, after the repo is public: Settings -> Pages -> Source: "GitHub Actions".
+# It does not touch Forge: no deploy, no secrets.
+name: Sandbox to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    # Skipped (not failed) while the repo is private.
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - run: npm ci --prefix static/ui
+      - run: npm run build:sandbox
+        env:
+          VITE_INSTALL_URL: ${{ vars.INSTALL_URL }}
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs-site
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "types": ["vite/client"] },
+  "include": ["sandbox", "src/vite-env.d.ts", "vite.sandbox.config.ts"]
+}
