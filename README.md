@@ -8,6 +8,12 @@ A Forge app for Jira and Confluence, built for Codegeist 2026 (category: **Apps 
 
 > **Not legal advice.** FirstSeen shows evidence that a person must assess. It never states that anyone "was legally aware". See [Legal stance](#legal-stance).
 
+<h3 align="center"><a href="https://nichole-win.github.io/FirstSeen/">▶ Try it in your browser, no install needed</a></h3>
+
+<p align="center">The real UI on made-up sample data. Read-only, nothing is stored.</p>
+
+![A sample case: a 3 day 4 hour gap between the arguable and started clocks, the reporting deadlines of both, and the evidence timeline](docs/assets/screens/timeline.png)
+
 ---
 
 ## The problem: the awareness gap in EU CRA Article 14
@@ -36,10 +42,26 @@ FirstSeen measures it.
 | **Tamper-evident audit export** | Case view, CRA packet | `.md` evidence appendix and `.json` audit bundle, each carrying a **SHA-256 digest** over evidence timestamps, review decisions, both clocks and source links. Verify it with one `jq | shasum` line (printed in the file). A digest shows the data was not changed afterwards; it is **not** a signature. |
 | **Permission-aware opaque redaction** | Everywhere | Evidence from a Jira issue or Confluence page the *viewer* cannot open becomes a placeholder: time and kind stay (so the clocks stay honest), but text, links, issue keys, page ids and even the evidence id are replaced by an opaque hash. Applies to the case view, issue/page panels, packet, export and Rovo/MCP answers. |
 | **Human review, live clock shift** | Evidence list | Accept or reject each item with a reason. A banner shows exactly how the arguable clock moved ("shifted +2d 4h", "lost", "unchanged"). Rejecting is how a team says "this mention was not about our product". |
-| **CRA packet** | Case view | Fields in the order of the ENISA form with copy buttons, plus the evidence appendix. FirstSeen submits nothing: ENISA's platform has no public API. |
+| **CRA packet** | Case view | Fields grouped by the three reports, named after the CRA Art. 14 wording, with copy buttons, plus the evidence appendix. FirstSeen submits nothing: ENISA's platform has no public API. |
 | **One-click Sample Preview** | Top navigation, always visible | A read-only, made-up case with a 3 day 4 hour gap. Nothing is stored. Works with no setup. |
 
 No LLM decides anything. Every clock, ladder rung and redaction is deterministic and unit-tested. Rovo only explains and reads stored data; the app works fully without it.
+
+## Screenshots
+
+From the browser sandbox, which runs the same UI components as the app, on sample data.
+
+**Every clock is backed by evidence** you can open, accept or reject.
+
+![The evidence ladder: mentioned, affects our product, exploited, assessed](docs/assets/screens/evidence.png)
+
+**The CRA Art. 14 packet** shows which fields are ready and which a person must fill in, with a SHA-256 digest on the export.
+
+![The CRA packet with the early warning fields, copy buttons and downloads](docs/assets/screens/packet.png)
+
+**On the Jira issue itself**, both clocks and the gap (the Confluence byline popup shows the same).
+
+<img src="docs/assets/screens/issue-panel.png" width="560" alt="The FirstSeen issue panel with both clocks, the gap and deadline states">
 
 ## Architecture
 
@@ -51,9 +73,9 @@ flowchart LR
   end
 
   subgraph FORGE["FirstSeen (Forge app)"]
-    LT["Live triggers<br/>issue / comment / page events"]
+    LT["Live trigger<br/>issue and comment events"]
     ST["Scheduled trigger<br/>daily watchdog"]
-    Q["Async queue<br/>extract and backfill consumers"]
+    Q["Async queue<br/>scan consumer"]
     CORE["Pure core<br/>ladder, clocks, packet, audit digest"]
     KVS[("Forge KVS<br/>cases, evidence, products")]
     RES["Resolvers<br/>viewer filter + opaque redaction"]
@@ -70,8 +92,8 @@ flowchart LR
   end
 
   J -- events --> LT
-  C -- events --> LT
-  LT --> Q
+  LT -- read as app --> J
+  LT <--> CORE
   ST --> Q
   Q -- read as app --> J
   Q -- read as app --> C
@@ -95,6 +117,8 @@ Design rules (full detail in [`docs/SPEC.md`](docs/SPEC.md)):
 
 ## Quick start for judges
 
+In a hurry? Open the [browser sandbox](https://nichole-win.github.io/FirstSeen/). To see it on real Jira and Confluence data:
+
 1. Open **Jira → Apps → FirstSeen** on the demo site (install link: *to be added at submission*).
 2. Click **Preview sample** (top right of the app, visible on every screen). You see a complete case, no setup needed:
    - the two clocks and the **3 day 4 hour gap**,
@@ -111,10 +135,12 @@ Requirements: Node 24, the [Forge CLI](https://developer.atlassian.com/platform/
 
 ```bash
 npm install
-npm test                  # 420 unit tests (vitest), core + resolvers + agent actions
+npm test                  # 423 unit tests (vitest), core + resolvers + agent actions
 npm run typecheck
 npm run build:ui          # builds the Custom UI into static/ui/build
 forge lint
+# optional: the browser sandbox (GitHub Pages), written to docs-site/
+npm run build:sandbox
 forge deploy -e development
 forge install -e development --site <your-site>.atlassian.net --product jira
 forge install -e development --site <your-site>.atlassian.net --product confluence
@@ -126,7 +152,7 @@ Demo data: `npm run seed:setup` then `npm run seed:day` creates a fictional stor
 
 Scopes (all read-only plus app storage): `read:jira-work`, `search:confluence`, `read:page:confluence`, `storage:app`. Egress: `api.osv.dev`, `www.cisa.gov`. See [`PRIVACY.md`](PRIVACY.md).
 
-Repository map: `src/core` (pure logic) · `src/adapters` (Jira, Confluence, OSV, KEV) · `src/scan` (scanner, watchdog) · `src/resolvers` (handlers, viewer filter) · `src/agent` (Rovo/MCP actions) · `static/ui` (React UI) · `test` (vitest) · `docs` (spec, goals, demo script).
+Repository map: `src/core` (pure logic) · `src/adapters` (Jira, Confluence, OSV, KEV) · `src/scan` (scanner, watchdog) · `src/resolvers` (handlers, viewer filter) · `src/agent` (Rovo/MCP actions) · `static/ui` (React UI, and `sandbox/` for the browser demo) · `test` (vitest) · `docs` (spec, goals, demo script).
 
 ## Legal stance
 
@@ -139,4 +165,4 @@ Repository map: `src/core` (pure logic) · `src/adapters` (Jira, Confluence, OSV
 
 ## Privacy
 
-All data stays in Atlassian Forge storage; outbound calls go only to the public OSV and CISA KEV services; no issue or page text leaves the site. Details: [`PRIVACY.md`](PRIVACY.md).
+All data stays in Atlassian Forge storage; outbound calls go only to the public OSV and CISA KEV services; neither receives issue or page text. If an admin connects an outside MCP client, it receives the action results its user may see, including SBOM component excerpts. Details: [`PRIVACY.md`](PRIVACY.md).
