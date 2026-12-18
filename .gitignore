@@ -3,5 +3,6 @@ node_modules/
 *.log
 coverage/
 static/*/build/
+docs-site/
 .env
 scripts/seed/state.json

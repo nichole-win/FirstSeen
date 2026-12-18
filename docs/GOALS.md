@@ -194,6 +194,9 @@ Aim: Specialized Industries track plus the Best Agents, Best MCP App and Best Ma
 
 ---
 
+- [x] **G-8.5** `[nice]` Browser sandbox on GitHub Pages: the real components on the sample case, no Forge needed. *Done:* tests, both builds, typecheck and `forge lint` green, Forge bundle byte-identical, checked in a browser.
+  - *Note:* Separate Vite build (`npm run build:sandbox` -> `docs-site/`, gitignored); `@forge/bridge` is aliased to `static/ui/sandbox/bridge.ts` in that build only. Clicked through in headless Chrome with no errors. `pages.yml` skips while the repo is private and has never run; after going public set Settings -> Pages -> Source: GitHub Actions. The install link comes from the `INSTALL_URL` repository variable.
+
 ## M6 · Ship (leave enough time for this)
 - [x] **G-6.1** `[must]` Hardening: `forge lint` clean, no errors in `forge logs` during a full demo run, scopes minimal, spike code removed.
   - *Note:* Removed `src/spikes`, `test/spikes` (12 tests), `scripts/spikes`, the `spike:*` npm scripts, the webtrigger module and both spike triggers. Dropped scope `read:confluence-content.summary` (it was only for the cancelled G-4.2); the four remaining scopes are each used (read:jira-work, search:confluence, read:page:confluence, storage:app). That scope change made Forge ask for `--approve MAJOR_VERSION_RULE` (v8.0.0 on development, `install --upgrade` done for Jira; Confluence already current). `forge lint`: 0 errors, 0 warnings; the only line is that approval notice. Logs: 0 errors after load and live events. Kept on purpose: 4 operational `console` lines (counts and failure notes, no issue text). Still to do for production: the approval flag applies again on the first production deploy.

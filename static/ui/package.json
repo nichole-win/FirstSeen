@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "build": "tsc --noEmit && vite build",
-    "typecheck": "tsc --noEmit"
+    "build:sandbox": "tsc --noEmit -p tsconfig.sandbox.json && vite build --config vite.sandbox.config.ts",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.sandbox.json"
   },
   "dependencies": {
     "@forge/bridge": "latest",

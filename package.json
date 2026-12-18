@@ -8,6 +8,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "build:ui": "npm --prefix static/ui install && npm --prefix static/ui run build",
+    "build:sandbox": "npm --prefix static/ui run build:sandbox",
     "lint": "forge lint",
     "seed:day": "node --env-file-if-exists=.env scripts/seed/seed.mjs",
     "snapshots": "node scripts/snapshots.mjs",

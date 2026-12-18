@@ -1,0 +1,9 @@
+/* Only the browser sandbox loads this file. */
+.sandbox-banner { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; padding: 8px 16px; font-size: 13px; background: var(--fs-primary); color: #fff; }
+.sandbox-links { display: flex; gap: 12px; }
+.sandbox-banner a { color: #fff; font-weight: 700; }
+.sandbox-host { display: grid; gap: 10px; max-width: 560px; }
+/* The panel styles make the page transparent inside Jira; keep our own background here. */
+body:has(.panel) { background: var(--fs-surface); }
+/* styles.css gives .detail a display value, which would beat the hidden attribute. */
+.detail[hidden] { display: none; }
