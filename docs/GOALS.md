@@ -224,8 +224,8 @@ Aim: Specialized Industries track plus the Best Agents, Best MCP App and Best Ma
 - [x] **G-10.5** `[must]` `JUDGES.md`: a 3-minute path and every number linked to its proof. *Note:* linked from the README; its install step is true once M10 is merged and deployed to production.
 
 ## M11 · Found on the clean-site test
-- [ ] **G-10.6** `[must]` On a Jira-only install the demo card shows the Jira projects and says in plain words that Confluence is needed, not a raw 404. **Done:** test passes and the card is seen on `firstseen.atlassian.net` or in development.
-  - *Note:* Fixed; test written first (457 pass). Card checked in a headless render with Confluence failing (desktop and phone). Not yet seen live, so not ticked: needs a production deploy while Confluence is still unconnected.
+- [x] **G-10.6** `[must]` On a Jira-only install the demo card shows the Jira projects and says in plain words that Confluence is needed, not a raw 404. **Done:** test passes and the card is seen on `firstseen.atlassian.net` or in development.
+  - *Note:* Fixed; test written first (457 pass). Card checked in a headless render with Confluence failing (desktop and phone). Seen live 19 Dec on the Jira-only site firstseen.atlassian.net (production 4.1.0).
 
 ## M6 · Ship (leave enough time for this)
 - [x] **G-6.1** `[must]` Hardening: `forge lint` clean, no errors in `forge logs` during a full demo run, scopes minimal, spike code removed.
