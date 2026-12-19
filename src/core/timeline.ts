@@ -57,6 +57,9 @@ export interface TimelineLayout {
   startedX?: number;
   /** The shaded gap: from the earlier clock to the later one. Only when both clocks exist and differ. */
   gap?: { from: number; to: number };
+  /** While no started clock exists: the stretch from the arguable clock to now, and where now is. */
+  waiting?: { from: number; to: number };
+  nowX?: number;
   /** Day (or multi-day) tick marks along the axis; hour marks when the whole axis spans under 48 hours. */
   ticks: TimelineTick[];
   /** What a tick stands for, so the UI knows whether to print HH:MM. */
@@ -67,6 +70,8 @@ export interface TimelineInput {
   evidence: Pick<Evidence, 'id' | 'kind' | 'observedAt' | 'precision' | 'assessment'>[];
   arguable?: Pick<Clock, 'at'>;
   started?: Pick<Clock, 'at'>;
+  /** The screen's current time, injected. Display only; used while no clock is started. */
+  now?: number;
 }
 
 /** An hour step that gives about 3 to 7 labels: 1, 2, 3, 6 or 12 hours. */
@@ -95,6 +100,8 @@ export function layoutTimeline(input: TimelineInput): TimelineLayout {
   const startedMs = input.started ? parseUtcIso(input.started.at, 'started clock') : undefined;
   if (arguableMs !== undefined) times.push(arguableMs);
   if (startedMs !== undefined) times.push(startedMs);
+  const waitingTo = startedMs === undefined && arguableMs !== undefined && input.now !== undefined && input.now > arguableMs ? input.now : undefined;
+  if (waitingTo !== undefined) times.push(waitingTo);
 
   // The part of the story to show: the clocks and the exact-time evidence. A date-only item
   // months away (an old KEV listing) would stretch the axis until the gap became a hairline,
@@ -102,6 +109,7 @@ export function layoutTimeline(input: TimelineInput): TimelineLayout {
   const core = [...parsed.filter((p) => p.e.precision === 'instant').map((p) => p.at)];
   if (arguableMs !== undefined) core.push(arguableMs);
   if (startedMs !== undefined) core.push(startedMs);
+  if (waitingTo !== undefined) core.push(waitingTo);
   const coreTimes = core.length ? core : times;
   const coreLo = coreTimes.length ? Math.min(...coreTimes) : 0;
   const coreHi = coreTimes.length ? Math.max(...coreTimes) : MIN_SPAN_MS;
@@ -152,6 +160,10 @@ export function layoutTimeline(input: TimelineInput): TimelineLayout {
   const layout: TimelineLayout = { startMs, endMs, items, ticks, tickUnit };
   if (arguableMs !== undefined) layout.arguableX = pos(arguableMs);
   if (startedMs !== undefined) layout.startedX = pos(startedMs);
+  if (waitingTo !== undefined) {
+    layout.nowX = pos(waitingTo);
+    layout.waiting = { from: pos(arguableMs!), to: layout.nowX };
+  }
   if (arguableMs !== undefined && startedMs !== undefined && arguableMs !== startedMs) {
     layout.gap = { from: pos(Math.min(arguableMs, startedMs)), to: pos(Math.max(arguableMs, startedMs)) };
   }

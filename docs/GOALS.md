@@ -201,6 +201,9 @@ Aim: Specialized Industries track plus the Best Agents, Best MCP App and Best Ma
 - [x] **G-8.6** `[must]` A judge's first minute: show the waiting time when no awareness clock is started (page and issue panel), sample first on an empty install, README judge steps for an install on their own site.
   - *Note:* `msSince` in `src/core/deadlines.ts` (tested). Checked live on CVE-2025-55182 (page and issue panel: 7d 19h). The empty-install screen was not seen live: it needs a clean site (G-6.2a).
 
+- [x] **G-8.7** `[must]` Design pass: one full-width headline, level clock columns, the wait shaded up to now, and FirstSeen in the issue's right-hand column.
+  - *Note:* `layoutTimeline` takes an injected `now` (tested); new `jira:issueContext` with a CVE-count label (no new scopes). Checked live on FSDEMO-3 and CVE-2025-55182.
+
 ## M6 · Ship (leave enough time for this)
 - [x] **G-6.1** `[must]` Hardening: `forge lint` clean, no errors in `forge logs` during a full demo run, scopes minimal, spike code removed.
   - *Note:* Removed `src/spikes`, `test/spikes` (12 tests), `scripts/spikes`, the `spike:*` npm scripts, the webtrigger module and both spike triggers. Dropped scope `read:confluence-content.summary` (it was only for the cancelled G-4.2); the four remaining scopes are each used (read:jira-work, search:confluence, read:page:confluence, storage:app). That scope change made Forge ask for `--approve MAJOR_VERSION_RULE` (v8.0.0 on development, `install --upgrade` done for Jira; Confluence already current). `forge lint`: 0 errors, 0 warnings; the only line is that approval notice. Logs: 0 errors after load and live events. Kept on purpose: 4 operational `console` lines (counts and failure notes, no issue text). Still to do for production: the approval flag applies again on the first production deploy.

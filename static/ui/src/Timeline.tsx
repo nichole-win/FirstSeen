@@ -4,6 +4,7 @@ import type { Evidence, EvidenceKind } from '../../../src/core/types';
 import type { CaseDetail } from '../../../src/resolvers/types';
 import { formatEvidenceTime, shortDay, shortTime } from './format';
 import { sourceName } from './Icons';
+import { useNow } from './useWrite';
 
 /**
  * The evidence timeline: one row per evidence kind, the arguable and started clocks as
@@ -22,7 +23,8 @@ const LANE_LABEL: Record<EvidenceKind, string> = { MENTIONED: 'Mentioned', AFFEC
 
 export function Timeline({ detail, onOpen }: { detail: CaseDetail; onOpen: (evidenceId: string) => void }) {
   const { clocks, evidence } = detail;
-  const layout = useMemo(() => layoutTimeline({ evidence, arguable: clocks.arguable, started: clocks.started }), [evidence, clocks.arguable, clocks.started]);
+  const now = useNow();
+  const layout = useMemo(() => layoutTimeline({ evidence, arguable: clocks.arguable, started: clocks.started, now }), [evidence, clocks.arguable, clocks.started, now]);
   const [hover, setHover] = useState<string>();
   const byId = useMemo(() => new Map(evidence.map((e) => [e.id, e])), [evidence]);
 
@@ -45,8 +47,9 @@ export function Timeline({ detail, onOpen }: { detail: CaseDetail; onOpen: (evid
         <h2>Timeline</h2>
         <ul className="legend" aria-label="Legend">
           <li><span className="swatch swatch-arguable" />Arguable clock</li>
-          <li><span className="swatch swatch-started" />Started clock</li>
-          <li><span className="swatch swatch-gap" />Gap</li>
+          {layout.waiting
+            ? <li><span className="swatch swatch-gap" />No awareness clock yet</li>
+            : <><li><span className="swatch swatch-started" />Started clock</li><li><span className="swatch swatch-gap" />Gap</li></>}
           {layout.items.some((i) => i.clamped) && <li title="This evidence is much older than the rest, so it is pinned to the edge. Hover it for its date.">‹ Earlier than shown</li>}
         </ul>
       </div>
@@ -64,6 +67,14 @@ export function Timeline({ detail, onOpen }: { detail: CaseDetail; onOpen: (evid
             ))}
             {/* the gap, behind everything else */}
             {layout.gap && <rect className="tl-gap" x={x(layout.gap.from)} y={TOP} width={Math.max(x(layout.gap.to) - x(layout.gap.from), 1)} height={LANES.length * LANE_H} />}
+            {/* nobody has started the clock: shade from the arguable clock to now */}
+            {layout.waiting && (
+              <g>
+                <rect className="tl-gap" x={x(layout.waiting.from)} y={TOP} width={Math.max(x(layout.waiting.to) - x(layout.waiting.from), 1)} height={LANES.length * LANE_H} />
+                <line className="tl-now" x1={x(layout.nowX!)} x2={x(layout.nowX!)} y1={TOP - 6} y2={TOP + LANES.length * LANE_H} />
+                <text className="tl-clock-label tl-now-text" x={x(layout.nowX!)} y={TOP - 14} textAnchor="end">Now</text>
+              </g>
+            )}
             {/* day ticks */}
             {layout.ticks.map((t) => (
               <g key={t.at}>
