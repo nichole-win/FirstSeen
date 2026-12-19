@@ -256,6 +256,9 @@ Aim: Specialized Industries track plus the Best Agents, Best MCP App and Best Ma
 - [ ] **G-14.4** `[must]` Rovo agent and MCP tools tried for real (needed for the two bonus categories). **Done:** each of the four actions answered once, or the failure written down.
   - *So far (19 Dec, development):* the Rovo agent answered one question using all four actions (6 open cases, both clocks, report readiness 5 of 6, exposure to CVE-2021-44228). Left: the outside MCP client (needs an administrator to switch it on).
 
+## M15 · Teamwork Graph bonus (19 Dec 2026)
+- [ ] **G-15.1** `[nice]` Case summaries (CVE id, product, clock times; no source text) go to Teamwork Graph once an administrator connects it. **Done:** tests and lint pass; connected on the development site and a case found in Atlassian search or Rovo. Merge only if that works.
+
 ## M6 · Ship (leave enough time for this)
 - [x] **G-6.1** `[must]` Hardening: `forge lint` clean, no errors in `forge logs` during a full demo run, scopes minimal, spike code removed.
   - *Note:* Removed `src/spikes`, `test/spikes` (12 tests), `scripts/spikes`, the `spike:*` npm scripts, the webtrigger module and both spike triggers. Dropped scope `read:confluence-content.summary` (it was only for the cancelled G-4.2); the four remaining scopes are each used (read:jira-work, search:confluence, read:page:confluence, storage:app). That scope change made Forge ask for `--approve MAJOR_VERSION_RULE` (v8.0.0 on development, `install --upgrade` done for Jira; Confluence already current). `forge lint`: 0 errors, 0 warnings; the only line is that approval notice. Logs: 0 errors after load and live events. Kept on purpose: 4 operational `console` lines (counts and failure notes, no issue text). Still to do for production: the approval flag applies again on the first production deploy.

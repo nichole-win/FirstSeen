@@ -1,6 +1,6 @@
 # FirstSeen: Privacy and Security Policy
 
-_Last updated: 12 December 2026_
+_Last updated: 19 December 2026_
 
 FirstSeen is a Forge app for Atlassian Jira and Confluence. It helps a manufacturer see when its own records first showed evidence of an actively exploited vulnerability (EU Cyber Resilience Act, Art. 14). This page says what the app reads, where data is kept, and what leaves your Atlassian site.
 
@@ -19,10 +19,13 @@ FirstSeen is a Forge app for Atlassian Jira and Confluence. It helps a manufactu
 | `read:jira-work` | Search issues, read issue text, comments and change history for CVE identifiers; receive Jira events. |
 | `search:confluence` | Find Confluence pages that mention a CVE identifier. |
 | `read:page:confluence` | Read page versions and historical page bodies to date the first mention and read the SBOM page you point to. |
+| `write:object:jira`, `read:object:jira`, `delete:object:jira` | The optional Teamwork Graph connector only (below). |
 | `storage:app` | Keep the app's own records in Forge storage. |
 | `report:personal-data` | Report stored account ids to Atlassian's personal data reporting API. |
 | `read:space:confluence` | List spaces for the one-click demo. |
 | `write:jira-work`, `write:page:confluence` | The one-click demo only (below). |
+
+**Teamwork Graph (optional).** Nothing is sent until an administrator connects the connector under Connected apps. Then, after each scan, FirstSeen sends one summary per open case: the CVE id, the product name, the two clock times and a link. No issue or page text, keys or titles. Everyone in the workspace can find these summaries. Disconnecting removes them.
 
 **Writing.** Scanning and everything else only reads product data. There are two write scopes, `write:jira-work` and `write:page:confluence`, used for one thing: the **one-click demo**. When a Jira administrator presses "Create the demo", FirstSeen creates one Confluence page, one Jira issue and one comment, all labelled "safe to delete", as that administrator. It never edits or deletes anything, and writes nothing unless the button is pressed. `read:space:confluence` is used to list spaces for that screen.
 
