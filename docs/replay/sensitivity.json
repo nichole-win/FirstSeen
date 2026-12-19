@@ -1,0 +1,202 @@
+[
+ {
+  "project": "AMQ",
+  "key": "AMQ-8430",
+  "created": "2021-12-13T09:20:26.000+0000",
+  "early": false
+ },
+ {
+  "project": "ARTEMIS",
+  "key": "ARTEMIS-3611",
+  "created": "2021-12-16T09:53:57.000+0000",
+  "early": false
+ },
+ {
+  "project": "AXIOM",
+  "key": "AXIOM-510",
+  "created": "2021-12-13T16:43:49.000+0000",
+  "early": false
+ },
+ {
+  "project": "AXIS2",
+  "key": "AXIS2-6017",
+  "created": "2021-12-11T13:09:41.000+0000",
+  "early": true
+ },
+ {
+  "project": "BEAM",
+  "key": "BEAM-13434",
+  "created": "2021-12-10T04:42:14.000+0000",
+  "early": true
+ },
+ {
+  "project": "CALCITE",
+  "key": "CALCITE-4930",
+  "created": "2021-12-10T11:25:46.000+0000",
+  "early": true
+ },
+ {
+  "project": "CASSANDRA",
+  "key": "CASSANDRA-17204",
+  "created": "2021-12-14T15:24:05.000+0000",
+  "early": false
+ },
+ {
+  "project": "DAFFODIL",
+  "key": "DAFFODIL-2610",
+  "created": "2021-12-16T19:17:24.000+0000",
+  "early": false
+ },
+ {
+  "project": "FELIX",
+  "key": "FELIX-6485",
+  "created": "2021-12-15T08:01:26.000+0000",
+  "early": false
+ },
+ {
+  "project": "FLINK",
+  "key": "FLINK-25240",
+  "created": "2021-12-10T06:04:18.000+0000",
+  "early": true
+ },
+ {
+  "project": "GEODE",
+  "key": "GEODE-9888",
+  "created": "2021-12-10T17:24:27.000+0000",
+  "early": true
+ },
+ {
+  "project": "GUACAMOLE",
+  "key": "GUACAMOLE-1474",
+  "created": "2021-12-12T06:51:28.000+0000",
+  "early": false
+ },
+ {
+  "project": "HADOOP",
+  "key": "HADOOP-18050",
+  "created": "2021-12-17T13:50:20.000+0000",
+  "early": false
+ },
+ {
+  "project": "HUDI",
+  "key": "HUDI-2983",
+  "created": "2021-12-11T01:35:30.000+0000",
+  "early": true
+ },
+ {
+  "project": "JENA",
+  "key": "JENA-2211",
+  "created": "2021-12-10T11:14:11.000+0000",
+  "early": true
+ },
+ {
+  "project": "JSPWIKI",
+  "key": "JSPWIKI-1166",
+  "created": "2021-12-15T21:43:42.000+0000",
+  "early": false
+ },
+ {
+  "project": "KARAF",
+  "key": "KARAF-7292",
+  "created": "2021-12-14T06:38:17.000+0000",
+  "early": false
+ },
+ {
+  "project": "KNOX",
+  "key": "KNOX-2696",
+  "created": "2021-12-11T21:04:35.000+0000",
+  "early": true
+ },
+ {
+  "project": "KUDU",
+  "early": false
+ },
+ {
+  "project": "KYLIN",
+  "key": "KYLIN-5143",
+  "created": "2021-12-15T03:26:48.000+0000",
+  "early": false
+ },
+ {
+  "project": "LIVY",
+  "key": "LIVY-878",
+  "created": "2021-12-17T12:59:48.000+0000",
+  "early": false
+ },
+ {
+  "project": "MAHOUT",
+  "key": "MAHOUT-2140",
+  "created": "2021-12-14T00:17:13.000+0000",
+  "early": false
+ },
+ {
+  "project": "MESOS",
+  "key": "MESOS-10234",
+  "created": "2021-12-23T06:06:38.000+0000",
+  "early": false
+ },
+ {
+  "project": "MRM",
+  "key": "MRM-2023",
+  "created": "2021-12-12T17:24:14.000+0000",
+  "early": false
+ },
+ {
+  "project": "NUTCH",
+  "key": "NUTCH-2915",
+  "created": "2021-12-12T19:56:45.000+0000",
+  "early": false
+ },
+ {
+  "project": "OAK",
+  "key": "OAK-9639",
+  "created": "2021-12-14T10:27:06.000+0000",
+  "early": false
+ },
+ {
+  "project": "PHOENIX",
+  "key": "PHOENIX-6609",
+  "created": "2021-12-13T11:51:53.000+0000",
+  "early": false
+ },
+ {
+  "project": "PLUTO",
+  "early": false
+ },
+ {
+  "project": "RANGER",
+  "key": "RANGER-3547",
+  "created": "2021-12-11T16:04:13.000+0000",
+  "early": true
+ },
+ {
+  "project": "SLING",
+  "key": "SLING-11002",
+  "created": "2021-12-15T08:00:22.000+0000",
+  "early": false
+ },
+ {
+  "project": "SPARK",
+  "key": "SPARK-37615",
+  "created": "2021-12-12T04:00:10.000+0000",
+  "early": false
+ },
+ {
+  "project": "STORM",
+  "key": "STORM-3808",
+  "created": "2021-12-13T08:23:36.000+0000",
+  "early": false
+ },
+ {
+  "project": "STREAMPIPES",
+  "key": "STREAMPIPES-486",
+  "created": "2021-12-20T20:25:04.000+0000",
+  "early": false
+ },
+ {
+  "project": "UNOMI",
+  "key": "UNOMI-546",
+  "created": "2022-01-24T10:21:05.000+0000",
+  "early": false
+ }
+]
