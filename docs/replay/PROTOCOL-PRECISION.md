@@ -22,7 +22,7 @@ real systems?** Yes or no. Saying an exploit exists or is possible, a question, 
 or a severity rating are all **no**. If the sentence alone does not settle it: **no**.
 
 **The judge is an AI (Claude), not a person, and it also helped build the app.** Every sentence and verdict
-is published in `precision.json` so anyone can disagree line by line.
+is published in `precision-apache.json` and `precision-github.json` so anyone can disagree line by line.
 
 ## Reported
 Right flags out of flagged; misses among the candidates. No change to the rule before the numbers are
@@ -42,3 +42,13 @@ A second source is added, judged by the same question and drawn the same way:
   sentences the same way. Sentences with an email address or an `@` mention are dropped.
 
 The Apache result is reported as it is.
+
+## First result (rule unchanged)
+GitHub: 1,238 sentences, 127 flagged, 156 missed candidates. Of 60 flagged, **59** were right (17 say so in
+words, 42 only cite the KEV listing). Of 60 candidates, **41** did state real use: the rule missed them.
+
+## Amendment 2 (written after the first result, before the rule was changed)
+The rule will be extended using **only the 120 sentences already judged**. It is then tested on sentences
+nobody has read: the GitHub sentences outside those samples. Two numbers will be reported: how many of up to
+40 randomly drawn **newly flagged** unread sentences are right, and how many of up to 40 randomly drawn
+unread missed candidates still state real use. Same question, same judge, same seed.
