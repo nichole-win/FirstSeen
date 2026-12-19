@@ -59,3 +59,12 @@ export function deadlineBars(clock: Clock, now: number, submissions?: Submission
 
 /** How many of the bars have passed (for the summary strip). */
 export const passedCount = (bars: DeadlineBar[]): number => bars.filter((b) => b.state === 'passed').length;
+
+/**
+ * How long ago a clock time was, for the screen only (`now` is injected; it never dates
+ * evidence). Undefined when the time is in the future or cannot be read.
+ */
+export function msSince(at: string, now: number): number | undefined {
+  const ms = now - Date.parse(at);
+  return ms >= 0 ? ms : undefined;
+}

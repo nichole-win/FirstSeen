@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { router, view } from '@forge/bridge';
-import { deadlineBars } from '../../../src/core/deadlines';
+import { deadlineBars, msSince } from '../../../src/core/deadlines';
 import type { PanelCase } from '../../../src/resolvers/types';
 import { getIssuePanel, getPagePanel } from './api';
 import { formatDuration, formatUtc } from './format';
@@ -64,6 +64,7 @@ export function IssuePanel() {
 
 function PanelCaseView({ c, now, canOpen }: { c: PanelCase; now: number; canOpen: boolean }) {
   const hasGap = c.gapMs !== undefined && c.arguable;
+  const waiting = !c.started && c.arguable ? msSince(c.arguable.at, now) : undefined;
   return (
     <section className="panel-case" aria-label={c.cveId}>
       <div className="panel-top">
@@ -74,7 +75,9 @@ function PanelCaseView({ c, now, canOpen }: { c: PanelCase; now: number; canOpen
       <div className="panel-gap">
         {hasGap
           ? <><span className={c.gapMs! > 0 ? 'panel-gap-value' : 'panel-gap-value gap-none'}>{formatDuration(Math.abs(c.gapMs!))}</span> <span className="muted small">{c.gapMs! > 0 ? 'gap: arguable clock began earlier' : 'started before the arguable clock'}</span></>
-          : <span className="muted">Gap: {c.arguable ? 'pending (awareness not started)' : 'not started'}</span>}
+          : waiting !== undefined
+            ? <><span className="panel-gap-value">{formatDuration(waiting)}</span> <span className="muted small">since the arguable clock; awareness clock not started</span></>
+            : <span className="muted">Gap: {c.arguable ? 'pending (awareness not started)' : 'not started'}</span>}
       </div>
       <dl className="panel-clocks">
         <dt>Arguable</dt><dd>{c.arguable ? formatUtc(c.arguable.at) : 'not started'}</dd>
