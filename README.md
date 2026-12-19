@@ -166,3 +166,7 @@ Repository map: `src/core` (pure logic) · `src/adapters` (Jira, Confluence, OSV
 ## Privacy
 
 All data stays in Atlassian Forge storage; outbound calls go only to the public OSV and CISA KEV services; neither receives issue or page text. If an admin connects an outside MCP client, it receives the action results its user may see, including SBOM component excerpts. Details: [`PRIVACY.md`](PRIVACY.md).
+
+## License
+
+[MIT](LICENSE). Privacy and contact details: [PRIVACY.md](PRIVACY.md).

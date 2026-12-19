@@ -78,4 +78,4 @@ The app is a business tool and is not directed at children. It does not collect 
 
 ## Changes and contact
 
-If this policy changes, the date above changes and the new text is published in the repository. Questions or deletion requests: **[contact email to be added before Marketplace submission]**.
+If this policy changes, the date above changes and the new text is published in the repository. Questions or deletion requests: **nannwutt2002@gmail.com**.
