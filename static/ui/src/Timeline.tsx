@@ -91,10 +91,10 @@ export function Timeline({ detail, onOpen }: { detail: CaseDetail; onOpen: (evid
       <div className="card-head">
         <h2>Timeline</h2>
         <ul className="legend" aria-label="Legend">
-          <li><span className="swatch swatch-arguable" />Arguable clock</li>
+          <li><span className="swatch swatch-arguable" />Could have known</li>
           {layout.waiting
             ? <li><span className="swatch swatch-gap" />No awareness clock yet</li>
-            : <><li><span className="swatch swatch-started" />Started clock</li><li><span className="swatch swatch-gap" />Gap</li></>}
+            : <><li><span className="swatch swatch-started" />Someone said so</li><li><span className="swatch swatch-gap" />Gap</li></>}
           {layout.items.some((i) => i.clamped) && <li title="This evidence is much older than the rest, so it is pinned to the edge. Hover it for its date.">‹ Earlier than shown</li>}
         </ul>
       </div>
@@ -132,13 +132,13 @@ export function Timeline({ detail, onOpen }: { detail: CaseDetail; onOpen: (evid
             {layout.arguableX !== undefined && showArguable && (
               <g>
                 <line className="tl-clock tl-arguable" x1={x(layout.arguableX)} x2={x(layout.arguableX)} y1={TOP - 6} y2={TOP + lanes.length * LANE_H} />
-                <text className="tl-clock-label tl-arguable-text" x={x(layout.arguableX) + (argEnd ? -6 : 6)} y={TOP - 14} textAnchor={argEnd ? 'end' : 'start'}>{clockText('Arguable', clocks.arguable!.at)}</text>
+                <text className="tl-clock-label tl-arguable-text" x={x(layout.arguableX) + (argEnd ? -6 : 6)} y={TOP - 14} textAnchor={argEnd ? 'end' : 'start'}>{clockText('Could know', clocks.arguable!.at)}</text>
               </g>
             )}
             {layout.startedX !== undefined && showStarted && (
               <g>
                 <line className="tl-clock tl-started" x1={x(layout.startedX)} x2={x(layout.startedX)} y1={startedEnd ? TOP - 24 : TOP - 6} y2={TOP + lanes.length * LANE_H} />
-                <text className="tl-clock-label tl-started-text" x={x(layout.startedX) + (argFirst && !(startedEnd && startedNearRight) ? 6 : -6)} y={startedEnd ? TOP - 32 : TOP - 14} textAnchor={argFirst && !(startedEnd && startedNearRight) ? 'start' : 'end'}>{clockText('Started', clocks.started!.at)}</text>
+                <text className="tl-clock-label tl-started-text" x={x(layout.startedX) + (argFirst && !(startedEnd && startedNearRight) ? 6 : -6)} y={startedEnd ? TOP - 32 : TOP - 14} textAnchor={argFirst && !(startedEnd && startedNearRight) ? 'start' : 'end'}>{clockText('Said so', clocks.started!.at)}</text>
               </g>
             )}
             {/* evidence: a bar for a whole day (date-only sources), a dot for an exact time */}

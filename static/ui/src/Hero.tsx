@@ -1,167 +1,203 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Clock } from '../../../src/core/clocks';
-import { deadlineBars, msSince, type DeadlineBar } from '../../../src/core/deadlines';
+import { deadlineBars, msSince, passedCount, type DeadlineBar } from '../../../src/core/deadlines';
+import { nextStep } from '../../../src/core/nextStep';
 import type { CaseDetail } from '../../../src/resolvers/types';
 import { setCorrectiveDate, setSubmitted, startAwareness } from './api';
 import { formatDuration, formatRemaining, formatUtc } from './format';
-import { Bar, InfoIcon } from './Icons';
+import { InfoIcon } from './Icons';
 import { useNow, useWrite, type WriteProps } from './useWrite';
 
 const STATE_LABEL: Record<DeadlineBar['state'], string> = { passed: 'Passed', 'due-soon': 'Due soon', open: 'Open', pending: 'Not set', submitted: 'Submitted' };
 
-const PART: Record<string, string> = { internalMention: 'an internal mention', affects: 'that it affects the product', exploited: 'exploitation' };
+const PART: Record<string, string> = { internalMention: 'somebody writing it down', affects: 'that it affects the product', exploited: 'that attackers are using it' };
 
-/** The big gap number, the two clocks with a bar per deadline, and the corrective-measure date. */
-export function Hero(props: WriteProps) {
-  const { detail, viewer } = props;
+/**
+ * The top of a case (goal G-12.1), in the order a newcomer needs it: the answer in one
+ * sentence, the two dates, the one thing to do now. Everything else is one click away.
+ */
+export function Hero(props: WriteProps & { onGo: (tab: 'evidence' | 'packet') => void }) {
+  const { detail, viewer, onGo } = props;
   const { clocks, case: c } = detail;
   const { busy, run } = useWrite(props);
   const now = useNow();
   const [date, setDate] = useState(c.correctiveAvailableAt?.slice(0, 10) ?? '');
   useEffect(() => setDate(c.correctiveAvailableAt?.slice(0, 10) ?? ''), [c.correctiveAvailableAt]);
+  const [open, setOpen] = useState(false);
+  const dateInput = useRef<HTMLInputElement>(null);
+  const step = nextStep({ arguable: clocks.arguable, started: clocks.started, missing: clocks.missing, unreviewed: detail.unreviewed, submissions: detail.submissions }, now);
+
+  const start = () => run(() => startAwareness(detail.id));
+  const startTitle = viewer.isAdmin ? 'Records now as the moment awareness was confirmed. This cannot be undone.' : 'Only a Jira administrator can start the clock';
 
   return (
     <section className="card hero" aria-label="Two clocks">
-      {/* The one thing to read first: a single number and what it means, full width. */}
       <div className="headline" data-tour="headline">
         <GapBlock detail={detail} now={now} />
-        {!c.startedAt && (
-          <button className="btn btn-primary btn-large" disabled={busy || !viewer.isAdmin} onClick={() => run(() => startAwareness(detail.id))}
-            title={viewer.isAdmin ? 'Records now as the moment awareness was confirmed. This cannot be undone.' : 'Only a Jira administrator can start the clock'}>
-            Start awareness clock
-          </button>
-        )}
       </div>
-      <div className="hero-grid" data-tour="clocks">
-        <ClockColumn
-          title="Arguable clock"
-          tip={clocks.arguable
-            ? `The latest of internal mention, affects and exploited (here: ${PART[clocks.decidedBy ?? '']?.replace(/^an? /, '')}).`
-            : `Not started yet. Still missing: ${clocks.missing.map((m) => PART[m]).join(', ')}.`}
+
+      <div className="story" data-tour="clocks">
+        <Moment
+          kind="arguable"
+          title="Could have known"
           clock={clocks.arguable}
-          now={now}
-          detail={detail}
-          canMark={viewer.isAdmin && !busy}
-          onMark={(stage, submitted) => run(() => setSubmitted(detail.id, stage, submitted))}
+          none="Not enough proof yet"
+          note="From the evidence (the “arguable clock”)"
+          tip={clocks.arguable
+            ? `The latest of three things: somebody wrote the flaw down, it affects the product, attackers are using it. Here the last one was ${PART[clocks.decidedBy ?? '']}.`
+            : `Still missing: ${clocks.missing.map((m) => PART[m]).join(', ')}.`}
         />
-        <ClockColumn
-          title="Started clock"
-          tip="A person confirmed awareness in FirstSeen."
+        <Moment
+          kind="started"
+          title="Someone said so"
           clock={clocks.started}
-          now={now}
-          detail={detail}
+          none="Nobody has yet"
+          note="Confirmed by a person (the “started clock”)"
+          tip="A person confirmed awareness in FirstSeen."
         />
       </div>
-      <div className="corrective">
-        <label htmlFor="corrective">Corrective measure available</label>
-        <input id="corrective" type="date" value={date} onChange={(e) => setDate(e.target.value)} disabled={!viewer.isAdmin || busy} />
-        <button className="btn btn-small" disabled={!viewer.isAdmin || busy || !date || date === c.correctiveAvailableAt?.slice(0, 10)} onClick={() => run(() => setCorrectiveDate(detail.id, date))}>Save</button>
-        {c.correctiveAvailableAt && <button className="btn btn-small" disabled={!viewer.isAdmin || busy} onClick={() => run(() => setCorrectiveDate(detail.id, null))}>Clear</button>}
-        <span className="tip" title="Starts the 14-day final report deadline (shown as the start of that day, UTC)."><InfoIcon /></span>
+
+      <div className="next" aria-label="What to do now">
+        <div className="next-text">
+          <h3>What to do now: {step.title}</h3>
+          <p>
+            {step.detail}
+            {step.dueAt && <> Counting from the {clocks.arguable ? 'evidence' : 'started clock'}, it {step.passed ? 'was' : 'is'} due {formatUtc(step.dueAt)}.</>}
+          </p>
+        </div>
+        <div className="next-actions">
+          {step.id === 'review' && <button type="button" className="btn btn-primary btn-large" onClick={() => onGo('evidence')}>See the proof</button>}
+          {(step.id === 'ew24' || step.id === 'notif72' || step.id === 'final14' || step.id === 'done') && (
+            <button type="button" className="btn btn-primary btn-large" onClick={() => onGo('packet')}>Open the draft report</button>
+          )}
+          {step.id === 'fix-date' && (
+            <button type="button" className="btn btn-primary btn-large" onClick={() => { setOpen(true); setTimeout(() => dateInput.current?.focus(), 0); }}>Enter the date</button>
+          )}
+          {!c.startedAt && (
+            <button type="button" className={step.id === 'start' ? 'btn btn-primary btn-large' : 'btn'} disabled={busy || !viewer.isAdmin} onClick={start} title={startTitle}>
+              Start awareness clock
+            </button>
+          )}
+        </div>
       </div>
+
+      <details className="more" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+        <summary>All deadlines <span className="muted">{deadlineSummary(detail, now)}</span></summary>
+        <Deadlines detail={detail} now={now} canMark={viewer.isAdmin && !busy} onMark={(stage, submitted) => run(() => setSubmitted(detail.id, stage, submitted))} />
+        <div className="corrective">
+          <label htmlFor="corrective">Date your fix became available</label>
+          <input ref={dateInput} id="corrective" type="date" value={date} onChange={(e) => setDate(e.target.value)} disabled={!viewer.isAdmin || busy} />
+          <button className="btn btn-small" disabled={!viewer.isAdmin || busy || !date || date === c.correctiveAvailableAt?.slice(0, 10)} onClick={() => run(() => setCorrectiveDate(detail.id, date))}>Save</button>
+          {c.correctiveAvailableAt && <button className="btn btn-small" disabled={!viewer.isAdmin || busy} onClick={() => run(() => setCorrectiveDate(detail.id, null))}>Clear</button>}
+          <span className="tip" title="Starts the 14-day final report deadline (shown as the start of that day, UTC)."><InfoIcon /></span>
+        </div>
+      </details>
+
+      <details className="more">
+        <summary>What do these words mean?</summary>
+        <dl className="words">
+          <dt>CVE</dt><dd>The public ID number of one security flaw.</dd>
+          <dt>Actively exploited</dt><dd>Attackers are already using the flaw.</dd>
+          <dt>CRA</dt><dd>The EU Cyber Resilience Act. Its Article 14 sets the three reports.</dd>
+          <dt>Arguable clock</dt><dd>When the evidence suggests you could have known. Someone else may read it differently.</dd>
+          <dt>Started clock</dt><dd>When a person in your team said “we know”.</dd>
+        </dl>
+      </details>
     </section>
   );
 }
 
-/** The headline: how much earlier the arguable clock started, in words that stay "evidence suggests". */
+function Moment({ kind, title, clock, none, note, tip }: { kind: 'arguable' | 'started'; title: string; clock?: Clock; none: string; note: string; tip: string }) {
+  return (
+    <div className={`moment moment-${kind}`}>
+      <h3>{title}</h3>
+      <p className={clock ? 'clock-time' : 'clock-time muted'}>{clock ? `${clock.approximate ? 'on or before ' : ''}${formatUtc(clock.at)}` : none}</p>
+      <p className="moment-note">{note} <span className="tip" title={tip}><InfoIcon /></span></p>
+    </div>
+  );
+}
+
+/** One line for the closed "All deadlines" row, so nothing urgent hides behind it. */
+function deadlineSummary(detail: CaseDetail, now: number): string {
+  const clock = detail.clocks.arguable ?? detail.clocks.started;
+  if (!clock) return 'none yet';
+  const bars = deadlineBars(clock, now, detail.submissions);
+  const passed = passedCount(bars);
+  const next = bars.find((b) => (b.state === 'open' || b.state === 'due-soon') && b.remainingMs !== undefined);
+  return [passed > 0 && `${passed} passed`, next && `${next.label.toLowerCase()} ${formatRemaining(next.remainingMs!)}`].filter(Boolean).join(' · ') || 'nothing running';
+}
+
+/** The headline: one number and one plain sentence that stays "evidence suggests". */
 function GapBlock({ detail, now }: { detail: CaseDetail; now: number }) {
   const { clocks } = detail;
-  const approx = clocks.arguable?.approximate;
+  const show = (number: string, text: React.ReactNode, tone = '') => (
+    <div className="gap-block" role="status">
+      <div className={`gap-number ${tone}`}>{number}</div>
+      <p className="gap-text">{text}{clocks.arguable?.approximate && ' The time is approximate: a source gives the date only.'}</p>
+    </div>
+  );
   if (clocks.gapMs !== undefined && clocks.arguable) {
-    const later = clocks.gapMs <= 0;
-    return (
-      <div className="gap-block" role="status">
-        <div className="gap-label">{later ? 'Started before the arguable clock by' : 'Gap'}</div>
-        <div className={later ? 'gap-number gap-none' : 'gap-number'}>{later ? formatDuration(-clocks.gapMs) : formatDuration(clocks.gapMs)}</div>
-        <p className="gap-text">
-          {later
-            ? 'The started clock began before the arguable clock.'
-            : 'Evidence suggests the arguable clock started this long before the started clock.'}
-          {approx && ' Approximate: a source gives the date only.'}
-        </p>
-      </div>
-    );
+    return clocks.gapMs <= 0
+      ? show(formatDuration(-clocks.gapMs), 'Your team said so this long before the evidence alone would suggest. That is good.', 'gap-none')
+      : show(formatDuration(clocks.gapMs), 'Evidence suggests you could have known this much earlier than anyone said so.');
   }
   // Nobody has started the clock: the story is how long the evidence has been there.
   const waiting = clocks.arguable ? msSince(clocks.arguable.at, now) : undefined;
-  // Inside the first 24 hours the useful number is what is left, not how long it has been.
-  const left = waiting === undefined ? 0 : 24 * 3_600_000 - waiting;
-  if (clocks.arguable && waiting !== undefined && left > 0) {
-    return (
-      <div className="gap-block" role="status">
-        <div className="gap-label">Awareness clock not started · left of the 24 h early warning</div>
-        <div className="gap-number">{formatDuration(left)}</div>
-        <p className="gap-text">
-          Evidence suggests the arguable clock is running since {formatUtc(clocks.arguable.at)}.
-          {clocks.arguable.approximate && ' Approximate: a source gives the date only.'}
-        </p>
-      </div>
-    );
+  if (waiting !== undefined) {
+    // Inside the first 24 hours the useful number is what is left, not how long it has been.
+    const left = 24 * 3_600_000 - waiting;
+    return left > 0
+      ? show(formatDuration(left), 'left for the 24-hour early warning, counting from when the evidence suggests you could have known.')
+      : show(formatDuration(waiting), 'have gone by since the evidence suggests you could have known.');
   }
-  if (clocks.arguable && waiting !== undefined) {
-    return (
-      <div className="gap-block" role="status">
-        <div className="gap-label">Awareness clock not started</div>
-        <div className="gap-number">{formatDuration(waiting)}</div>
-        <p className="gap-text">
-          Evidence suggests the arguable clock started this long ago, on {formatUtc(clocks.arguable.at)}. Start the awareness clock to record the gap.
-          {clocks.arguable.approximate && ' Approximate: a source gives the date only.'}
-        </p>
-      </div>
-    );
-  }
+  return clocks.arguable
+    ? show('Pending', 'Start the awareness clock to measure the gap.', 'gap-none gap-pending')
+    : show('No clock yet', 'There is not enough evidence yet to say when you could have known.', 'gap-none gap-pending');
+}
+
+/** The three reports, each counted from both clocks. */
+function Deadlines({ detail, now, canMark, onMark }: { detail: CaseDetail; now: number; canMark: boolean; onMark: Mark }) {
+  const { arguable, started } = detail.clocks;
+  const columns = [
+    { key: 'arguable', head: 'Counting from the evidence', bars: arguable && deadlineBars(arguable, now, detail.submissions) },
+    { key: 'started', head: 'Counting from “we know”', bars: started && deadlineBars(started, now, detail.submissions) },
+  ];
+  const names = columns[0]!.bars ?? columns[1]!.bars;
+  if (!names) return <p className="muted small">The deadlines appear once a clock starts.</p>;
   return (
-    <div className="gap-block" role="status">
-      <div className="gap-label">Gap</div>
-      <div className="gap-number gap-pending">{clocks.arguable ? 'Pending' : 'Not started'}</div>
-      <p className="gap-text">
-        {clocks.arguable
-          ? `Evidence suggests the arguable clock started ${formatUtc(clocks.arguable.at)}. Start the awareness clock to measure the gap.`
-          : 'There is not enough evidence yet to say when the arguable clock started.'}
-      </p>
-    </div>
+    <ul className="dl">
+      {names.map((row, i) => (
+        <li key={row.stage} className="dl-row">
+          <strong>{row.label}</strong>
+          {columns.map(({ key, head, bars }) => {
+            const b = bars?.[i];
+            // The toggle sits once per report: by the evidence clock when there is one.
+            const mark = key === (arguable ? 'arguable' : 'started');
+            return (
+              <div key={key} className="dl-cell">
+                <span className="dl-head">{head}</span>
+                {!b ? <span className="muted">not running</span> : (
+                  <>
+                    <span className={`state-pill state-${b.state}`}>{STATE_LABEL[b.state]}</span>{' '}
+                    <span className="deadline-meta">
+                      {b.dueAt && b.remainingMs !== undefined ? <>{formatUtc(b.dueAt)} · {formatRemaining(b.remainingMs)}</> : <>14 days after a fix is available</>}
+                      {b.submission && <> · marked submitted {formatUtc(b.submission.at)}</>}
+                    </span>
+                    {mark && (b.state !== 'pending' || b.submission) && (
+                      <button type="button" className="link-btn mark-btn" disabled={!canMark} onClick={() => onMark(b.stage, !b.submission)}
+                        title={b.submission ? 'Undo: show this deadline as not submitted again' : 'Record that you sent this report outside FirstSeen. FirstSeen sends nothing and cannot check it.'}>
+                        {b.submission ? 'Undo' : 'Mark as submitted'}
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+            );
+          })}
+        </li>
+      ))}
+    </ul>
   );
 }
 
 type Mark = (stage: DeadlineBar['stage'], submitted: boolean) => void;
-
-/**
- * One clock: its time and three deadline bars. The "Mark as submitted" toggle is offered on
- * the arguable clock only (the prudent one); the pill shows on both, because a report sent is
- * sent whichever clock is used.
- */
-function ClockColumn({ title, tip, clock, now, detail, canMark, onMark }: { title: string; tip: string; clock?: Clock; now: number; detail: CaseDetail; canMark?: boolean; onMark?: Mark }) {
-  return (
-    <div className="clock">
-      <h3>{title} <span className="tip" title={tip}><InfoIcon /></span></h3>
-      {clock ? (
-        <>
-          <p className="clock-time">{clock.approximate ? 'on or before ' : ''}{formatUtc(clock.at)}</p>
-          <ul className="deadline-list">
-            {deadlineBars(clock, now, detail.submissions).map((b) => (
-              <li key={b.stage} className={`deadline state-${b.state}`}>
-                <div className="deadline-head">
-                  <span>{b.label}</span>
-                  <span className={`state-pill state-${b.state}`}>{STATE_LABEL[b.state]}</span>
-                </div>
-                <Bar fraction={b.elapsed} className={`state-${b.state}`} />
-                <div className="deadline-meta">
-                  {b.dueAt && b.remainingMs !== undefined ? <>{formatUtc(b.dueAt)} · {formatRemaining(b.remainingMs)}</> : <>14 days after a fix is available</>}
-                  {b.submission && <> · marked submitted {formatUtc(b.submission.at)}</>}
-                  {onMark && (b.state !== 'pending' || b.submission) && (
-                    <button className="btn btn-small mark-btn" disabled={!canMark} onClick={() => onMark(b.stage, !b.submission)}
-                      title={b.submission ? 'Undo: show this deadline as not submitted again' : 'Record that you sent this report outside FirstSeen. FirstSeen sends nothing and cannot check it.'}>
-                      {b.submission ? 'Undo' : 'Mark as submitted'}
-                    </button>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </>
-      ) : (
-        <p className="clock-time muted">not started</p>
-      )}
-    </div>
-  );
-}

@@ -13,7 +13,7 @@ A Forge app for Jira and Confluence, built for Codegeist 2026 (category: **Apps 
 
 <p align="center">The real UI on made-up sample data. Read-only, nothing is stored.</p>
 
-![A sample case: a 3 day 4 hour gap between the arguable and started clocks, the reporting deadlines of both, and the evidence timeline](docs/assets/screens/timeline.png)
+![A sample case: a 3 day 4 hour gap between the arguable and started clocks, the one thing to do now, and the evidence timeline](docs/assets/screens/timeline.png)
 
 ---
 
@@ -24,6 +24,8 @@ A Forge app for Jira and Confluence, built for Codegeist 2026 (category: **Apps 
 We replayed public Apache issue trackers against CISA's list of exploited vulnerabilities, with the rules [written first](docs/replay/PROTOCOL.md). In 57 cases where a project shipped someone else's affected component, the tracker first named the CVE more than 24 hours after the listing in 36 (63%). 52 of those 57 are Log4Shell, and allowing for tickets that named only the library lowers the figure to 47%. [Full results and limits](docs/replay/RESULTS.md).
 
 A [second test](docs/replay/RESULTS-GITHUB.md) on public GitHub issues (547 repository–vulnerability pairs) found the id written down before the listing in 14%, within two days of it in 12%, and later in 73%. To try your own tracker, use **Check your own export** in the sandbox: the file stays in your browser.
+
+**Does it read sentences correctly?** On public GitHub text nobody had read, 21 of 22 newly flagged sentences were right, and it still misses some wording. The test found that the first version missed common phrases such as "actively exploiting". [Method, results and limits](docs/replay/RESULTS-PRECISION.md).
 
 ## The problem: the awareness gap in EU CRA Article 14
 
@@ -145,7 +147,7 @@ Requirements: Node 24, the [Forge CLI](https://developer.atlassian.com/platform/
 
 ```bash
 npm install
-npm test                  # 458 unit tests (vitest), core + resolvers + agent actions
+npm test                  # 480 unit tests (vitest), core + resolvers + agent actions
 npm run typecheck
 npm run build:ui          # builds the Custom UI into static/ui/build
 forge lint

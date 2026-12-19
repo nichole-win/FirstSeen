@@ -1,0 +1,506 @@
+{
+ "seed": 20261219,
+ "unread": 1118,
+ "newlyFlaggedTotal": 22,
+ "missedTotal": 74,
+ "newlyFlagged": [
+  {
+   "issue": "https://github.com/tooming/k8s-anywhere/issues/773",
+   "cve": "CVE-2026-33634",
+   "sentence": "ADR audit: ADR-0022 (Trivy Operator) — supply-chain compromise CVE-2026-33634 checked, no Re-evaluation log yet",
+   "flagged": false,
+   "now": true,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/tacplus-dev/looper/issues/64",
+   "cve": "CVE-2026-33634",
+   "sentence": "GO-2026-4919 (CVE-2026-33634) is the March 2026 supply-chain compromise of the **v0.69.4** release.",
+   "flagged": false,
+   "now": true,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/flexatone/assistant-research/issues/78",
+   "cve": "CVE-2026-39987",
+   "sentence": "A critical RCE vulnerability in Marimo (CVE-2026-39987), a Python notebook tool, was exploited within 10 hours of disclosure — a case study directly relevant to your VulnSig digest and Fetter vulnerability detection work.",
+   "flagged": false,
+   "now": true,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/thatskiff33/unminute/issues/365",
+   "cve": "CVE-2026-33634",
+   "sentence": "Trivy's GitHub Action was compromised in March 2026 (CVE-2026-33634).",
+   "flagged": false,
+   "now": true,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/BruceFeIix/picker/issues/1212",
+   "cve": "CVE-2024-36401",
+   "sentence": "- [ ] [Threat Actors Exploit GeoServer Vulnerability CVE-2024-36401 to Launch Malware Campaigns https://securityonline.info/threat-actors-exploit-geoserver-v...](https://x.com/Dinosn/status/1832252554073256333)",
+   "flagged": false,
+   "now": true,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/golang/vulndb/issues/6915",
+   "cve": "CVE-2026-33634",
+   "sentence": "GO-2026-4919 (aliases CVE-2026-33634, GHSA-69fq-xp46-6x23, the March 2026 Trivy supply-chain compromise) has one range for `github.com/aquasecurity/trivy` with `introduced: 0.69.4` and no `fixed` event, so every later release matches.",
+   "flagged": false,
+   "now": true,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/flexatone/assistant-research/issues/78",
+   "cve": "CVE-2026-39987",
+   "sentence": "**Marimo RCE Flaw CVE-2026-39987 Exploited Within 10 Hours of Disclosure**",
+   "flagged": false,
+   "now": true,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/cfg-is/cfgms/issues/5005",
+   "cve": "CVE-2026-33634",
+   "sentence": "All tool versions are pinned to prevent supply chain attacks (see CVE-2026-33634).",
+   "flagged": false,
+   "now": true,
+   "verdict": "no"
+  },
+  {
+   "issue": "https://github.com/BruceFeIix/picker/issues/2410",
+   "cve": "CVE-2026-42208",
+   "sentence": "- [ ] [LiteLLM CVE-2026-42208 SQL Injection Exploited within 36 Hours of Disclosure](https://thehackernews.com/2026/04/litellm-cve-2026-42208-sql-injection.html)",
+   "flagged": false,
+   "now": true,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/BruceFeIix/picker/issues/2032",
+   "cve": "CVE-2025-54236",
+   "sentence": "- [ ] [Over 250 attacks hit Adobe Commerce and Magento via critical CVE-2025-54236 flaw](https://securityaffairs.com/183754/hacking/over-250-attacks-hit-adobe-commerce-and-magento-via-critical-cve-2025-54236-flaw.html)",
+   "flagged": false,
+   "now": true,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/arigatoexpress/Sapphire/issues/800",
+   "cve": "CVE-2026-45321",
+   "sentence": "prioritize enabling GHAS/Dependabot to close the indirect-dependency blind spot, and review newly added CVE-2026-48027 (Nx Console supply-chain compromise, 2026-05-27) and CVE-2026-45321 (TanStack npm registry compromise, 2026-05-27) which enter the ransomware-known set this cycle.",
+   "flagged": false,
+   "now": true,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/ballerina-platform/ballerina-library/issues/9684",
+   "cve": "CVE-2026-33634",
+   "sentence": "`trivy-action` had a supply-chain compromise in March 2026 (CVE-2026-33634, GHSA-69fq-xp46-6x23): its tags were force-pushed to a credential stealer aimed at CI runners.",
+   "flagged": false,
+   "now": true,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/ruohong2018/ruohong2018.github.io/issues/1175",
+   "cve": "CVE-2026-42208",
+   "sentence": "- [CVE-2026-42208: LiteLLM bug exploited 36 hours after its disclosure](https://securityaffairs.com/191483/hacking/cve-2026-42208-litellm-bug-exploited-36-hours-after-its-disclosure.html)",
+   "flagged": false,
+   "now": true,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/ruohong2018/ruohong2018.github.io/issues/741",
+   "cve": "CVE-2025-23209",
+   "sentence": "- [CISA Flags Craft CMS Vulnerability CVE-2025-23209 Amid Active Attacks](https://thehackernews.com/2025/02/cisa-flags-craft-cms-vulnerability-cve.html)",
+   "flagged": false,
+   "now": true,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/tooming/k8s-anywhere/issues/773",
+   "cve": "CVE-2026-33634",
+   "sentence": "This week's executor-run sweep (STEP 6b architect-lens fallback, this run's cycle 1) found the March 2026 Trivy ecosystem supply-chain compromise (**CVE-2026-33634**): a threat actor published a malicious `trivy` binary `v0.69.4` release and force-pushed compromised tags to `aquasecurity/trivy-action` and `aquasecurity/setup-trivy`.",
+   "flagged": false,
+   "now": true,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/cfg-is/cfgms/issues/2166",
+   "cve": "CVE-2026-33634",
+   "sentence": "CVE-2026-33634 is the **Trivy tool** supply-chain compromise (compromised tool versions v0.69.4–v0.69.6, enforced by the denylist in `.github/scripts/install-trivy.sh`).",
+   "flagged": false,
+   "now": true,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/BruceFeIix/picker/issues/1543",
+   "cve": "CVE-2025-23209",
+   "sentence": "- [ ] [CISA Flags Craft CMS Vulnerability CVE-2025-23209 Amid Active Attacks](https://thehackernews.com/2025/02/cisa-flags-craft-cms-vulnerability-cve.html)",
+   "flagged": false,
+   "now": true,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/ruohong2018/ruohong2018.github.io/issues/1175",
+   "cve": "CVE-2026-42208",
+   "sentence": "- [LiteLLM CVE-2026-42208 SQL Injection Exploited within 36 Hours of Disclosure](https://thehackernews.com/2026/04/litellm-cve-2026-42208-sql-injection.html)",
+   "flagged": false,
+   "now": true,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/ruohong2018/ruohong2018.github.io/issues/1135",
+   "cve": "CVE-2026-33017",
+   "sentence": "- [Critical Langflow Flaw CVE-2026-33017 Triggers Attacks within 20 Hours of Disclosure](https://thehackernews.com/2026/03/critical-langflow-flaw-cve-2026-33017.html)",
+   "flagged": false,
+   "now": true,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/postmodern-templates/helm-chart-template/issues/87",
+   "cve": "CVE-2026-33634",
+   "sentence": "Don't default to Trivy, given its March 2026 supply-chain compromise (CVE-2026-33634).",
+   "flagged": false,
+   "now": true,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/BruceFeIix/picker/issues/2410",
+   "cve": "CVE-2026-42208",
+   "sentence": "- [ ] [CVE-2026-42208: LiteLLM bug exploited 36 hours after its disclosure](https://securityaffairs.com/191483/hacking/cve-2026-42208-litellm-bug-exploited-36-hours-after-its-disclosure.html)",
+   "flagged": false,
+   "now": true,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/ruohong2018/ruohong2018.github.io/issues/1156",
+   "cve": "CVE-2026-39987",
+   "sentence": "- [Marimo RCE Flaw CVE-2026-39987 Exploited Within 10 Hours of Disclosure](https://thehackernews.com/2026/04/marimo-rce-flaw-cve-2026-39987.html)",
+   "flagged": false,
+   "now": true,
+   "verdict": "yes"
+  }
+ ],
+ "missed": [
+  {
+   "issue": "https://github.com/flexatone/assistant-research/issues/114",
+   "cve": "CVE-2026-39987",
+   "sentence": "**Attackers Use LLM Agent for Post-Exploitation After Marimo CVE-2026-39987 Exploit**",
+   "flagged": false,
+   "now": false,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/Rockhelljumper/KylesSite/issues/12",
+   "cve": "CVE-2025-55182",
+   "sentence": "CVE-2025-55182-Exploit has dropped and impacts Next JS and React.",
+   "flagged": false,
+   "now": false,
+   "verdict": "no"
+  },
+  {
+   "issue": "https://github.com/BruceFeIix/picker/issues/1637",
+   "cve": "CVE-2025-3248",
+   "sentence": "- [ ] [CVE-2025-3248](https://www.horizon3.ai/attack-research/vulnerabilities/cve-2025-3248/)",
+   "flagged": false,
+   "now": false,
+   "verdict": "no"
+  },
+  {
+   "issue": "https://github.com/ruohong2018/ruohong2018.github.io/issues/577",
+   "cve": "CVE-2024-36401",
+   "sentence": "- [Multiple malware families delivered exploiting GeoServer GeoTools flaw CVE-2024-36401](https://securityaffairs.com/168197/malware/geoserver-geotools-flaw-cve-2024-36401-malware.html)",
+   "flagged": false,
+   "now": false,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/OWASP/Nettacker/issues/1315",
+   "cve": "CVE-2024-36401",
+   "sentence": "CVE-2024-36401 allows remote attackers to trigger server-side expression evaluation through specially crafted WFS XML requests.",
+   "flagged": false,
+   "now": false,
+   "verdict": "no"
+  },
+  {
+   "issue": "https://github.com/InfiniteRasa/Rasa.NET/issues/132",
+   "cve": "CVE-2026-33634",
+   "sentence": "**Why SHAs and not tags:** on 2026-03-19 an attacker with stolen credentials force-pushed 76 of the 77 `aquasecurity/trivy-action` tags to a credential-stealing payload that read the runner's memory for secrets (CVE-2026-33634",
+   "flagged": false,
+   "now": false,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/OWASP/Nettacker/issues/1548",
+   "cve": "CVE-2026-42208",
+   "sentence": "[CVE-2026-42208](https://github.com/BerriAI/litellm/security/advisories/GHSA-r75f-5x8p-qvmc) is a SQL injection vulnerability that allows an attacker to read data from LiteLLM proxy's database and potentially modify it, leading to unauthorised access to the proxy and the credentials it manages.",
+   "flagged": false,
+   "now": false,
+   "verdict": "no"
+  },
+  {
+   "issue": "https://github.com/cisagov/vulnrichment/issues/312",
+   "cve": "CVE-2026-33017",
+   "sentence": "CVE-2026-33017 (Langflow) involves an unauthenticated endpoint that accepts attacker-supplied flow definitions containing Python code passed to exec().",
+   "flagged": false,
+   "now": false,
+   "verdict": "no"
+  },
+  {
+   "issue": "https://github.com/BruceFeIix/picker/issues/2366",
+   "cve": "CVE-2026-34197",
+   "sentence": "- [ ] [CVE-2026-34197](https://horizon3.ai/attack-research/vulnerabilities/cve-2026-34197/)",
+   "flagged": false,
+   "now": false,
+   "verdict": "no"
+  },
+  {
+   "issue": "https://github.com/ruohong2018/ruohong2018.github.io/issues/1153",
+   "cve": "CVE-2026-34197",
+   "sentence": "- [CVE-2026-34197](https://horizon3.ai/attack-research/vulnerabilities/cve-2026-34197/)",
+   "flagged": false,
+   "now": false,
+   "verdict": "no"
+  },
+  {
+   "issue": "https://github.com/flexatone/assistant-research/issues/78",
+   "cve": "CVE-2026-39987",
+   "sentence": "**New article opportunity:** \"The 10-Hour Window: Why Vulnerability Signaling Must Be Faster Than Exploitation\" — using Marimo CVE-2026-39987 and Smart Slider 3 as case studies, positioning VulnSig's real-time approach against traditional CVE database polling.",
+   "flagged": false,
+   "now": false,
+   "verdict": "no"
+  },
+  {
+   "issue": "https://github.com/BruceFeIix/picker/issues/1644",
+   "cve": "CVE-2025-3248",
+   "sentence": "- [ ] [Exploit Attempts for Recent Langflow AI Vulnerability (CVE-2025-3248), (Sat, Apr 12th)](https://isc.sans.edu/diary/rss/31850)",
+   "flagged": false,
+   "now": false,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/SecOpsNews/news/issues/70669",
+   "cve": "CVE-2025-3248",
+   "sentence": "The security shop’s research team named the agentic intruder JadePuffer and said it gained initial access to an internet-facing Langflow instance by exploiting CVE-2025-3248, and then ran a fully automated attack.",
+   "flagged": false,
+   "now": false,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/Buraddomoon/ARGUS/issues/40",
+   "cve": "CVE-2026-33634",
+   "sentence": "In March 2026 Trivy had compromised releases (v0.69.4–0.69.6) and `trivy-action` tags (CVE-2026-33634)",
+   "flagged": false,
+   "now": false,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/kerryhatcher/rusty-dev/issues/21",
+   "cve": "CVE-2026-33634",
+   "sentence": "None of the guides or skills mention the March 2026 Trivy compromise (CVE-2026-33634 / GHSA-69fq-xp46-6x23):",
+   "flagged": false,
+   "now": false,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/flexatone/assistant-research/issues/65",
+   "cve": "CVE-2026-33017",
+   "sentence": "**Develop VulnSig glyphs for this week's high-profile CVEs.** CVE-2025-32975 (CVSS 10.0), CVE-2026-21992 (CVSS 9.8), and CVE-2026-33017 (CVSS 9.3) are excellent candidates for the VulnSig Digest and for demonstrating glyph differentiation at the high end of the severity spectrum—where numeric scores alone fail to distinguish meaningfully different attack characteristics.",
+   "flagged": false,
+   "now": false,
+   "verdict": "no"
+  },
+  {
+   "issue": "https://github.com/evigauge-org/community/issues/7",
+   "cve": "CVE-2026-42208",
+   "sentence": "<!-- advisory: CVE-2026-42208 source: kev -->",
+   "flagged": false,
+   "now": false,
+   "verdict": "no"
+  },
+  {
+   "issue": "https://github.com/skjortan23/claude-test/issues/61",
+   "cve": "CVE-2026-39987",
+   "sentence": "[Attackers Use LLM Agent for Post-Exploitation After Marimo CVE-2026-39987 Exploit](https://thehackernews.com/2026/05/attackers-use-llm-agent-for-post.html)",
+   "flagged": false,
+   "now": false,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/ruohong2018/ruohong2018.github.io/issues/792",
+   "cve": "CVE-2025-3248",
+   "sentence": "- [Exploit Attempts for Recent Langflow AI Vulnerability (CVE-2025-3248), (Sat, Apr 12th)](https://isc.sans.edu/diary/rss/31850)",
+   "flagged": false,
+   "now": false,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/j7an/shared-workflows/issues/214",
+   "cve": "CVE-2026-33634",
+   "sentence": "Compromised in March 2026 (CVE-2026-33634",
+   "flagged": false,
+   "now": false,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/SecOpsNews/news/issues/68044",
+   "cve": "CVE-2026-42208",
+   "sentence": "The vulnerability, tracked as CVE-2026-42208 (CVSS score: 9.3), is an SQL injection that could be exploited to modify the underlying",
+   "flagged": false,
+   "now": false,
+   "verdict": "no"
+  },
+  {
+   "issue": "https://github.com/rios0rios0/pipelines/issues/728",
+   "cve": "CVE-2026-33634",
+   "sentence": "- [GHSA-69fq-xp46-6x23 / CVE-2026-33634](https://github.com/aquasecurity/trivy/security/advisories/GHSA-69fq-xp46-6x23) (Trivy, 2026-03-19), and [the KICS action hijack](https://www.wiz.io/blog/teampcp-attack-kics-github-action) (2026-03-23).",
+   "flagged": false,
+   "now": false,
+   "verdict": "no"
+  },
+  {
+   "issue": "https://github.com/SecOpsNews/news/issues/69399",
+   "cve": "CVE-2026-39987",
+   "sentence": "[HackerNews] Attackers Use LLM Agent for Post-Exploitation After Marimo CVE-2026-39987 Exploit",
+   "flagged": false,
+   "now": false,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/BruceFeIix/picker/issues/1091",
+   "cve": "CVE-2024-36401",
+   "sentence": "- [ ] [Remote Code Execution (RCE) Vulnerability In Evaluating Property Name Expressions with multies ways to exploit https://github.com/Mr-xn/CVE-2024-36401](https://x.com/Dinosn/status/1809610345109156091)",
+   "flagged": false,
+   "now": false,
+   "verdict": "no"
+  },
+  {
+   "issue": "https://github.com/arigatoexpress/Sapphire/issues/913",
+   "cve": "CVE-2026-45321",
+   "sentence": "This pushed CVE-2026-45321 (TanStack), CVE-2026-41940 (WebPros cPanel), CVE-2024-1708 (ConnectWise ScreenConnect), and CVE-2024-57728 (SimpleHelp) — all ransomware-known — outside the top-10 window.",
+   "flagged": false,
+   "now": false,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/arigatoexpress/Sapphire/issues/479",
+   "cve": "CVE-2026-39987",
+   "sentence": "- **CVE-2026-39987** — Marimo | Added 2026-04-23 | Ransomware: No | Pre-auth RCE allowing unauthenticated shell access.",
+   "flagged": false,
+   "now": false,
+   "verdict": "no"
+  },
+  {
+   "issue": "https://github.com/Chocapikk/CVE-2024-34102/issues/2",
+   "cve": "CVE-2024-34102",
+   "sentence": "File \"/home/user/CVE-2024-34102/exploit.py\", line 180, in main",
+   "flagged": false,
+   "now": false,
+   "verdict": "no"
+  },
+  {
+   "issue": "https://github.com/SecOpsNews/news/issues/70669",
+   "cve": "CVE-2025-3248",
+   "sentence": "In one sequence, it went from a failed login to a working fix in 31 seconds.” After exploiting CVE-2025-3248, a missing authentication vulnerability in Langflow that allows remote, unauthenticated attackers to execute arbitrary Python on the host, the AI agent began scanning for and collecting secrets, including LLM provider API keys, cloud credentials “with explicit coverage of Chinese providers” including Alibaba, Aliyun, Tencent, and Huawei, while also scanning for AWS, Azure and Google Cloud Platform, cryptocurrency wallets, and database credentials.",
+   "flagged": false,
+   "now": false,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/Narwhal-Lab/Narwhal-aicode-risks/issues/25",
+   "cve": "CVE-2026-33017",
+   "sentence": "url: \"https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-33017\"",
+   "flagged": false,
+   "now": false,
+   "verdict": "no"
+  },
+  {
+   "issue": "https://github.com/arigatoexpress/Sapphire/issues/800",
+   "cve": "CVE-2026-45321",
+   "sentence": "- **CVE-2026-45321** — TanStack / TanStack (added 2026-05-27, recent + ransomware-known).",
+   "flagged": false,
+   "now": false,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/bcgov/nr-waste-plus/issues/829",
+   "cve": "CVE-2026-45321",
+   "sentence": "Is this project exposed to the TanStack npm supply chain compromise (CVE-2026-45321) disclosed on 2026-05-11?",
+   "flagged": false,
+   "now": false,
+   "verdict": "no"
+  },
+  {
+   "issue": "https://github.com/BruceFeIix/picker/issues/2366",
+   "cve": "CVE-2026-34197",
+   "sentence": "- [ ] [10 Minutes with Claude: Remote Code Execution in Apache ActiveMQ (CVE-2026-34197)](https://horizon3.ai/attack-research/disclosures/cve-2026-34197-activemq-rce-jolokia/)",
+   "flagged": false,
+   "now": false,
+   "verdict": "no"
+  },
+  {
+   "issue": "https://github.com/ruohong2018/ruohong2018.github.io/issues/512",
+   "cve": "CVE-2024-36401",
+   "sentence": "- [Remote Code Execution (RCE) Vulnerability In Evaluating Property Name Expressions with multies ways to exploit https://github.com/Mr-xn/CVE-2024-36401](https://x.com/Dinosn/status/1809610345109156091)",
+   "flagged": false,
+   "now": false,
+   "verdict": "no"
+  },
+  {
+   "issue": "https://github.com/Narwhal-Lab/Narwhal-aicode-risks/issues/25",
+   "cve": "CVE-2026-33017",
+   "sentence": "- title: \"Sysdig: CVE-2026-33017 — How attackers compromised Langflow AI pipelines in 20 hours\"",
+   "flagged": false,
+   "now": false,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/RogoLabs/VulnRadar-Demo/issues/151",
+   "cve": "CVE-2026-34197",
+   "sentence": "> 🔥 EXPLOIT INTEL: CVE-2026-34197 (PoC Available)",
+   "flagged": false,
+   "now": false,
+   "verdict": "no"
+  },
+  {
+   "issue": "https://github.com/leandrocristovao/ci-wk-173527/issues/2",
+   "cve": "CVE-2025-55182",
+   "sentence": "This repository (ci-wk-173527) appears to be one of 45 near-identical repositories (named ci-wk-<number>) that use GitHub Actions to scan the internet for Next.js servers vulnerable to CVE-2025-55182 and CVE-2025-29927, exploit them, and publish the stolen credentials in the repository.",
+   "flagged": false,
+   "now": false,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/marc-ko/daily-trending-repo/issues/264",
+   "cve": "CVE-2025-55182",
+   "sentence": "| **[RSC_Detector](https://github.com/mrknow001/RSC_Detector)** | Supports RSC fingerprinting and exploitation of the React component vulnerability CVE-2025-55182.",
+   "flagged": false,
+   "now": false,
+   "verdict": "no"
+  },
+  {
+   "issue": "https://github.com/ruohong2018/ruohong2018.github.io/issues/1205",
+   "cve": "CVE-2026-39987",
+   "sentence": "- [Attackers Use LLM Agent for Post-Exploitation After Marimo CVE-2026-39987 Exploit](https://thehackernews.com/2026/05/attackers-use-llm-agent-for-post.html)",
+   "flagged": false,
+   "now": false,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/chainreactors/picker/issues/644",
+   "cve": "CVE-2024-36401",
+   "sentence": "- [ ] [Multiple malware families delivered exploiting GeoServer GeoTools flaw CVE-2024-36401](https://securityaffairs.com/168197/malware/geoserver-geotools-flaw-cve-2024-36401-malware.html)",
+   "flagged": false,
+   "now": false,
+   "verdict": "yes"
+  },
+  {
+   "issue": "https://github.com/SigmaHQ/sigma/issues/6731",
+   "cve": "CVE-2025-55182",
+   "sentence": "`rules-emerging-threats/2025/Exploits/CVE-2025-55182/proc_creation_lnx_exploit_cve_2025_55182_susp_nodejs_server_child_process.yml`",
+   "flagged": false,
+   "now": false,
+   "verdict": "no"
+  }
+ ]
+}

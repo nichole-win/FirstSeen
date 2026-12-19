@@ -128,6 +128,16 @@ const EXPLOITATION_PHRASES: { label: string; pattern: RegExp }[] = [
   { label: 'known to be exploited', pattern: /\bknown\s+to\s+be\s+(?:actively\s+)?exploited\b/gi },
   { label: 'exploited by attackers', pattern: /\bexploited\s+by\s+(?:threat\s+actors?|attackers?|criminals?|hackers?|botnets?|ransomware)\b/gi },
   { label: 'exploited as a zero-day', pattern: /\bexploited\s+as\s+(?:a\s+)?(?:zero|0)[\s-]?day\b/gi },
+  // Added after the accuracy run on public text (docs/replay/PROTOCOL-PRECISION.md, G-12.2).
+  { label: 'actively exploiting', pattern: /\bactively\s+exploiting\b/gi },
+  // "allows attackers to exploit" has "to" in between; "lets attackers exploit" is excluded here.
+  { label: 'attackers exploiting', pattern: /(?<!\b(?:lets?|allows?|enables?)\s+(?:\w+\s+)?)\b(?:threat\s+actors?|attackers?|hackers?|botnets?)\s+(?:(?:are|have|have\s+been)\s+)?exploit(?:ing|ed)?\b/gi },
+  { label: 'exploited soon after disclosure', pattern: /(?<!\b(?:can|will|may)\s+be\s+)\bexploited\s+(?:(?:with)?in\s+(?:(?:just|under)\s+)?(?:~\s*)?(?:\d+\s*)?(?:minutes|hours?|days)|~?\s*\d+\s*(?:h|hours?|days?)\s+after)\b/gi },
+  { label: 'active attacks', pattern: /\bactive\s+attacks?\b(?!\s+surface)/gi },
+  { label: 'attacks seen', pattern: /\btriggers?\s+attacks\b|\battacks\s+hit\b/gi },
+  // For malicious-package advisories the flaw IS the attack.
+  { label: 'was compromised', pattern: /\b(?:was|were)\s+compromised\b/gi },
+  { label: 'supply chain attack', pattern: /\bsupply[\s-]chain\s+(?:attack|compromise)s?\b/gi },
   { label: 'ransomware campaign', pattern: /\bransomware\s+campaigns?\b/gi },
   { label: 'weaponized', pattern: /\bweaponi[sz](?:e|ed|es|ing)\b/gi },
   { label: 'CISA KEV', pattern: /\bCISA\s+KEV\b/gi },

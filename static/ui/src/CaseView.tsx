@@ -41,9 +41,9 @@ export function CaseView(props: WriteProps) {
     setTab('evidence');
   };
   const tabs: { id: CaseTab; label: string }[] = [
-    { id: 'timeline', label: 'Timeline' },
-    { id: 'evidence', label: `Evidence (${detail.evidence.length})` },
-    { id: 'packet', label: 'CRA packet' },
+    { id: 'timeline', label: 'History' },
+    { id: 'evidence', label: `Proof (${detail.evidence.length})` },
+    { id: 'packet', label: 'Draft report' },
   ];
 
   return (
@@ -51,11 +51,11 @@ export function CaseView(props: WriteProps) {
       {props.sample && (
         <div className="sample-banner" role="note">
           <span className="badge badge-amber">Sample data</span>
-          <span>A made-up case so you can explore FirstSeen. It is read-only, stored nowhere, and not about your products.</span>
+          <span>A made-up case to explore. Nothing is stored.</span>
         </div>
       )}
       <CaseHeader {...props} />
-      <Hero {...props} />
+      <Hero {...props} onGo={(t) => { setTab(t); setTimeout(() => document.querySelector('[data-tour="panel"]')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 0); }} />
       <nav className="tabs case-tabs" aria-label="Case sections" role="tablist">
         {tabs.map((t) => (
           <button key={t.id} data-tour={`tab-${t.id}`} role="tab" aria-selected={tab === t.id} className={tab === t.id ? 'tab active' : 'tab'} onClick={() => { setTab(t.id); if (t.id !== 'evidence') setFocusId(undefined); }}>{t.label}</button>
@@ -82,11 +82,11 @@ function CaseHeader(props: WriteProps) {
   const c = detail.case;
   return (
     <header className="case-header">
-      <h2>{detail.cveId} <span className="muted case-product">· {detail.productName}</span></h2>
+      <h2>{detail.productName} <span className="muted case-product">· security flaw {detail.cveId}</span></h2>
       <div className="tags">
+        {/* Live feeds are the normal case and stay quiet; anything else must be visible. */}
         <FeedTag label="KEV" value={c.feedSnapshot?.kev} />
         <FeedTag label="OSV" value={c.feedSnapshot?.osv} />
-        {props.sample && <span className="badge badge-amber">Sample data</span>}
         {detail.archived && <span className="badge badge-grey" title="Hidden from the default case list. Nothing was deleted.">Archived</span>}
       </div>
       {viewer.isAdmin && (
@@ -100,7 +100,7 @@ function CaseHeader(props: WriteProps) {
 }
 
 function FeedTag({ label, value }: { label: string; value?: string }) {
-  if (!value) return null;
+  if (!value || value === 'live') return null;
   const { className, title } = feedTag(value);
   return <span className={className} title={title}>{label}: {value}</span>;
 }

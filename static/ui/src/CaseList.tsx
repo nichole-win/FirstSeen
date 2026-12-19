@@ -53,11 +53,14 @@ export function CaseList({ cases, selected, onSelect, now, empty, onPreview }: {
 
   return (
     <section className="card case-list" aria-label="Cases">
-      <div className="seg" role="group" aria-label="Filter cases">
-        <button className={filter === 'open' ? 'seg-btn active' : 'seg-btn'} aria-pressed={filter === 'open'} onClick={() => setFilter('open')}>Open ({cases.length - archivedCount})</button>
-        <button className={filter === 'archived' ? 'seg-btn active' : 'seg-btn'} aria-pressed={filter === 'archived'} onClick={() => setFilter('archived')}>Archived ({archivedCount})</button>
-      </div>
-      <input className="search" type="search" aria-label="Search cases" placeholder="Search CVE or product" value={query} onChange={(e) => setQuery(e.target.value)} />
+      {/* A filter and a search box are clutter until there is something to filter. */}
+      {archivedCount > 0 && (
+  <div className="seg" role="group" aria-label="Filter cases">
+          <button className={filter === 'open' ? 'seg-btn active' : 'seg-btn'} aria-pressed={filter === 'open'} onClick={() => setFilter('open')}>Open ({cases.length - archivedCount})</button>
+          <button className={filter === 'archived' ? 'seg-btn active' : 'seg-btn'} aria-pressed={filter === 'archived'} onClick={() => setFilter('archived')}>Archived ({archivedCount})</button>
+        </div>
+      )}
+      {cases.length > 4 && <input className="search" type="search" aria-label="Search cases" placeholder="Search CVE or product" value={query} onChange={(e) => setQuery(e.target.value)} />}
       {cases.length === 0 ? empty : shown.length === 0 ? (
         <p className="muted small">{query ? 'No case matches your search.' : filter === 'archived' ? 'Nothing is archived.' : 'No open cases. Restore one from Archived.'}</p>
       ) : (
