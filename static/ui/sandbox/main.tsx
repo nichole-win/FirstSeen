@@ -9,6 +9,8 @@ import { sampleDetail } from '../../../src/resolvers/sample';
 import { CaseView } from '../src/CaseView';
 import { ErrorBoundary } from '../src/ErrorBoundary';
 import { IssuePanel } from '../src/IssuePanel';
+import { Intro } from '../src/Intro';
+import { Tour } from '../src/Tour';
 import '../src/styles.css';
 import './sandbox.css';
 import { host } from './bridge';
@@ -29,6 +31,9 @@ const detail = sampleDetail();
 function Sandbox() {
   const [surface, setSurface] = useState<Surface>('app');
   const [error, setError] = useState<string>();
+  // Open from the start on a wide screen: the sandbox exists to show a stranger around. On a
+  // phone the card would cover the first number, so there it waits for the button.
+  const [touring, setTouring] = useState(() => window.matchMedia('(min-width: 800px)').matches);
   const show = (next: Surface) => {
     if (next !== 'app') host.surface = next;
     setSurface(next);
@@ -38,13 +43,15 @@ function Sandbox() {
   return (
     <>
       <div className="sandbox-banner" role="note">
-        <span><strong>Interactive Browser Sandbox (sample data)</strong> — Install FirstSeen on Jira/Confluence for live scanning, Issue Panel, Confluence Byline &amp; Rovo/MCP</span>
+        <span><strong>FirstSeen for Jira and Confluence</strong> — this is a browser sandbox with sample data</span>
         <span className="sandbox-links">
           {INSTALL_URL ? <a href={INSTALL_URL}>Install FirstSeen</a> : <span>Install link coming soon</span>}
           <a href={REPO_URL}>GitHub</a>
         </span>
       </div>
       <main className="page">
+        <Intro onTour={() => { show('app'); setTouring(true); }} />
+        {touring && surface === 'app' && <Tour onClose={() => setTouring(false)} />}
         <nav className="tabs" aria-label="Where FirstSeen appears">
           {SURFACES.map((s) => (
             <button key={s.id} className={surface === s.id ? 'tab active' : 'tab'} aria-pressed={surface === s.id} onClick={() => show(s.id)}>{s.label}</button>

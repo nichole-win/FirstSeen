@@ -23,7 +23,7 @@ export function Hero(props: WriteProps) {
   return (
     <section className="card hero" aria-label="Two clocks">
       {/* The one thing to read first: a single number and what it means, full width. */}
-      <div className="headline">
+      <div className="headline" data-tour="headline">
         <GapBlock detail={detail} now={now} />
         {!c.startedAt && (
           <button className="btn btn-primary btn-large" disabled={busy || !viewer.isAdmin} onClick={() => run(() => startAwareness(detail.id))}
@@ -32,7 +32,7 @@ export function Hero(props: WriteProps) {
           </button>
         )}
       </div>
-      <div className="hero-grid">
+      <div className="hero-grid" data-tour="clocks">
         <ClockColumn
           title="Arguable clock"
           tip={clocks.arguable

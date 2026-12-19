@@ -58,7 +58,7 @@ export function CaseView(props: WriteProps) {
       <Hero {...props} />
       <nav className="tabs case-tabs" aria-label="Case sections" role="tablist">
         {tabs.map((t) => (
-          <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? 'tab active' : 'tab'} onClick={() => { setTab(t.id); if (t.id !== 'evidence') setFocusId(undefined); }}>{t.label}</button>
+          <button key={t.id} data-tour={`tab-${t.id}`} role="tab" aria-selected={tab === t.id} className={tab === t.id ? 'tab active' : 'tab'} onClick={() => { setTab(t.id); if (t.id !== 'evidence') setFocusId(undefined); }}>{t.label}</button>
         ))}
       </nav>
       {shift && (
@@ -67,9 +67,11 @@ export function CaseView(props: WriteProps) {
           <button className="icon-btn" aria-label="Dismiss" title="Dismiss" onClick={() => setShift(undefined)}>×</button>
         </div>
       )}
-      {tab === 'timeline' && <Timeline detail={detail} onOpen={openEvidence} />}
-      {tab === 'evidence' && <EvidencePanel {...props} onChanged={onDecided} focusId={focusId} />}
-      {tab === 'packet' && <PacketView id={detail.id} siteUrl={props.siteUrl} detail={detail} preset={presetPacket} />}
+      <div data-tour="panel">
+        {tab === 'timeline' && <Timeline detail={detail} onOpen={openEvidence} />}
+        {tab === 'evidence' && <EvidencePanel {...props} onChanged={onDecided} focusId={focusId} />}
+        {tab === 'packet' && <PacketView id={detail.id} siteUrl={props.siteUrl} detail={detail} preset={presetPacket} />}
+      </div>
     </div>
   );
 }

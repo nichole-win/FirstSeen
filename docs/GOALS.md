@@ -217,7 +217,7 @@ Aim: Specialized Industries track plus the Best Agents, Best MCP App and Best Ma
   - *Note:* `src/scan/personalData.ts` (tests). Deployed to development (9.0.0) and production (3.0.0). First run seen in development logs: reported=1, unnamed=5 (old names without an id removed; a rescan restores them with ids). Console app renamed to FirstSeen; sharing with anyone is on.
 
 ## M10 · Beat the field on the judge's path (19 Dec 2026)
-- [ ] **G-10.1** `[must]` First 30 seconds: a short introduction wherever the app or sandbox opens, a guided tour that ends on the replay, the biggest gap opened first, no empty "Assessed" row. *Done:* a stranger can say what the app does without scrolling; tour works on desktop and phone.
+- [x] **G-10.1** `[must]` First 30 seconds: a short introduction wherever the app or sandbox opens, a guided tour that ends on the replay, the biggest gap opened first, no empty "Assessed" row. *Done:* a stranger can say what the app does without scrolling; tour works on desktop and phone. *Note:* checked headless at 1280px and 390px; the in-Jira view is checked after the dev deploy.
 - [ ] **G-10.2** `[must]` One-click demo on the judge's own site: an admin picks a project and space, FirstSeen creates labelled demo issues and a parts-list page there and scans them. *Done:* scopes checked in the docs, tests, a real case appears on the dev site.
 - [ ] **G-10.3** `[must]` More proof: a second real-data test with rules pushed before fetching, and "check your own Jira export" in the sandbox (read in the browser, nothing uploaded). *Done:* results published as they come out, with limits.
 - [ ] **G-10.4** `[must]` Design pass: less plain, same clarity. *Done:* before and after screenshots at desktop and phone width.

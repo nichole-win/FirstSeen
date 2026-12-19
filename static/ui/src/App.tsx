@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useRef } from 'react';
 import { view } from '@forge/bridge';
 import type { CaseDetail, CasesResponse } from '../../../src/resolvers/types';
 import { getCase, getCases, getSiteUrl } from './api';
@@ -6,6 +6,9 @@ import { CaseView } from './CaseView';
 import { CaseList, SummaryStrip } from './CaseList';
 import { useNow } from './useWrite';
 import { SetupView } from './SetupView';
+import { Intro } from './Intro';
+import { Tour } from './Tour';
+import { pickCase } from '../../../src/core/pickCase';
 import { sampleDetail } from '../../../src/resolvers/sample';
 
 type Tab = 'cases' | 'setup';
@@ -21,12 +24,19 @@ export function App() {
   const now = useNow();
   // The read-only sample case (G-7.10): built in the browser, never stored.
   const [sample, setSample] = useState<CaseDetail>();
+  const [touring, setTouring] = useState(false);
+  // A fresh install opens on the sample once, so the first screen shows what the app is for.
+  const greeted = useRef(false);
 
   const refresh = useCallback(async () => {
     try {
       const res = await getCases();
       setList(res);
-      setSelected((current) => (current && res.cases.some((c) => c.id === current) ? current : res.cases[0]?.id));
+      if (!greeted.current) {
+        greeted.current = true;
+        if (res.cases.length === 0 && res.products.length === 0) setSample(sampleDetail());
+      }
+      setSelected((current) => (current && res.cases.some((c) => c.id === current) ? current : pickCase(res.cases, Date.now())));
       setError(undefined);
     } catch (e) {
       setError(String(e));
@@ -66,6 +76,7 @@ export function App() {
 
   return (
     <main className="page">
+      {touring && sample && tab === 'cases' && <Tour onClose={() => setTouring(false)} />}
       <nav className="tabs" aria-label="Sections">
         <button className={tab === 'cases' && !sample ? 'tab active' : 'tab'} onClick={() => { setSample(undefined); setTab('cases'); }}>Cases</button>
         <button className={tab === 'setup' ? 'tab active' : 'tab'} onClick={() => { setSample(undefined); setTab('setup'); }}>Setup &amp; scan</button>
@@ -90,6 +101,9 @@ export function App() {
 
       {list && tab === 'cases' && sample && (
         <div className="layout layout-single">
+          <Intro onTour={() => setTouring(true)}>
+            {list.products.length === 0 && <button type="button" className="btn btn-large" onClick={() => { setSample(undefined); setTab('setup'); }}>Set up your product</button>}
+          </Intro>
           <div className="detail">
             <div><button className="btn btn-small" onClick={() => setSample(undefined)}>← Exit preview</button></div>
             <CaseView detail={sample} viewer={{ isAdmin: false }} sample onChanged={() => undefined} onError={setError} />
