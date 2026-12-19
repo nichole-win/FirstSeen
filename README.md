@@ -54,7 +54,7 @@ FirstSeen measures it.
 | **Permission-aware opaque redaction** | Everywhere | Evidence from a Jira issue or Confluence page the *viewer* cannot open becomes a placeholder: time and kind stay (so the clocks stay honest), but text, links, issue keys, page ids and even the evidence id are replaced by an opaque hash. Applies to the case view, issue/page panels, packet, export and Rovo/MCP answers. |
 | **Human review, live clock shift** | Evidence list | Accept or reject each item with a reason. A banner shows exactly how the arguable clock moved ("shifted +2d 4h", "lost", "unchanged"). Rejecting is how a team says "this mention was not about our product". |
 | **CRA packet** | Case view | Fields grouped by the three reports, named after the CRA Art. 14 wording, with copy buttons, plus the evidence appendix. FirstSeen submits nothing: ENISA's platform has no public API. |
-| **One-click demo** | Setup & scan | An administrator picks a project and space; FirstSeen creates one parts-list page, one issue and one comment there, labelled "safe to delete", and scans them into a real case. |
+| **One-click demo** | Setup & scan | An administrator picks a project and space; FirstSeen creates one parts-list page, one issue and one comment there, labelled "safe to delete", and scans them into several real cases from real packages and CVEs. |
 | **One-click Sample Preview** | Top navigation, always visible | A read-only, made-up case with a 3 day 4 hour gap. Nothing is stored. Works with no setup. |
 
 No LLM decides anything. Every clock, ladder rung and redaction is deterministic and unit-tested. Rovo only explains and reads stored data; the app works fully without it.
@@ -147,7 +147,7 @@ Requirements: Node 24, the [Forge CLI](https://developer.atlassian.com/platform/
 
 ```bash
 npm install
-npm test                  # 480 unit tests (vitest), core + resolvers + agent actions
+npm test                  # 496 unit tests (vitest), core + resolvers + agent actions
 npm run typecheck
 npm run build:ui          # builds the Custom UI into static/ui/build
 forge lint

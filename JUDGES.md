@@ -6,13 +6,16 @@ the evidence in Jira and Confluence suggests you could already have known, next 
 
 ## 1. No install (1 minute)
 Open the [browser sandbox](https://nichole-win.github.io/FirstSeen/) and take the tour: the gap, the two
-clocks, the sourced evidence, the drafted CRA packet, and a replay of the week. It uses a made-up case.
+clocks, the sourced evidence, the drafted CRA packet, and a replay of the week. It uses three made-up cases:
+the gap story, a clock nobody has started, and a flaw nobody has mentioned yet.
 
 ## 2. On your own site (1 minute)
 1. [Install FirstSeen](<https://developer.atlassian.com/console/install/de5d8d5a-5c7d-430f-9fd1-f22b3a107486?signature=AYABeBITb7luZO%2F7IndbmHSIuzgAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBdZRwn1xBV9D%2BEsQ7VQdJlAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDJN3RU4Gr8%2FZV25mugIBEIA7DzAZhMhPx4xXCdTJQM9ylPQJIY%2BsVdFusofC2Jk7dT5fJBBiDWZgKla%2FoCf110gPeXXIRmH%2BW7pa9OwAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgEJoFHgcrQL44Ht1O06pNpUAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMqsIP9tOKOCgnTPk3AgEQgDvvodPQsoibc2J1CQn4diKYjMgu5kL4tT7fineYLA928w7%2Fb66ZWGClhdZ9XNbIDiXxxbHRRwGMiE9bmgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAXA%2FiMfbm14HqRctalLoF7oAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwpVMGvulJCIQqRKhMCARCAOxcIW8ubs55tMWktWVcD5tc7W8IsOv1%2F%2BaQVk99s66u8QU9Wr5%2BPR9JbtPKPxgy8NLMJTg5CIc7ZymB6AgAAAAAMAAAQAAAAAAAAAAAAAAAAAJIGx3wEE2dsnFvj%2Fm7FHvn%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADK1vZbMG8y%2Bh7jI3iTNgjQMC3G7rk%2Fe9Ymp5%2B%2FPbKsnoc6nhAp3xi6NruRxA3GNdMgg7L%2BgYt9XxI%2Bgy%2FCF99%2FxncY%3D&product=jira&product=confluence>) on a test site with Jira and Confluence.
 2. Open **Apps > FirstSeen > Try it on this site**, pick a project and a space, press **Create the demo**.
    It creates one page, one issue and one comment, labelled "safe to delete", and scans them.
-3. You get a real case with its 24-hour clock running. Press **Start awareness clock** to record the other one.
+3. The demo's parts list holds six real public packages. Expect **five real cases** (on 19 Dec 2026): three with
+   a clock running, two in the parts list that nobody has written about, and no case for the two libraries whose
+   flaws are not listed as attacked. Open CVE-2025-55182 and press **Start awareness clock** to record the other clock.
 4. Open the created issue: the FirstSeen panel is on it.
 
 ## 3. Proof, if you want it (1 minute)
@@ -22,7 +25,7 @@ clocks, the sourced evidence, the drafted CRA packet, and a replay of the week. 
 | GitHub issues: of 547 pairs, 14% before listing, 12% within two days, 73% later | [rules](docs/replay/PROTOCOL-GITHUB.md), [results and limits](docs/replay/RESULTS-GITHUB.md) |
 | The wording rule on unread public text: 21 of 22 new flags right; it still misses some | [rules](docs/replay/PROTOCOL-PRECISION.md), [results and limits](docs/replay/RESULTS-PRECISION.md) |
 | Your own tracker | **Check your own export** in the sandbox (the file stays in your browser) |
-| Decisions are deterministic, no model decides | `src/core/` (pure code), 480 tests: `npm test` |
+| Decisions are deterministic, no model decides | `src/core/` (pure code), 496 tests: `npm test` |
 | What is read, written and stored | [PRIVACY.md](PRIVACY.md) |
 
 ## What it does not do

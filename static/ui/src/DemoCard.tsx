@@ -47,7 +47,7 @@ export function DemoCard({ onReady, bare }: { onReady: (caseId: string) => void;
       {!bare && <h2>Try it on this site, in about a minute</h2>}
       <p>
         FirstSeen creates <strong>one parts-list page, one issue and one comment</strong>, all labelled “safe to delete”, then scans
-        them. You get a real case whose 24-hour clock is running now. Nothing else is changed, and nothing is created until you press the button.
+        them. You get several real cases, some with a 24-hour clock running now. Nothing else is changed, and nothing is created until you press the button.
       </p>
       <div className="demo-row">
         <label>Jira project
