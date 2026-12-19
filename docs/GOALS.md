@@ -226,6 +226,8 @@ Aim: Specialized Industries track plus the Best Agents, Best MCP App and Best Ma
 ## M11 · Found on the clean-site test
 - [x] **G-10.6** `[must]` On a Jira-only install the demo card shows the Jira projects and says in plain words that Confluence is needed, not a raw 404. **Done:** test passes and the card is seen on `firstseen.atlassian.net` or in development.
   - *Note:* Fixed; test written first (457 pass). Card checked in a headless render with Confluence failing (desktop and phone). Seen live 19 Dec on the Jira-only site firstseen.atlassian.net (production 4.1.0).
+- [x] **G-11.1** `[must]` The demo creates an ordinary work item, not an epic, on a project without a "Task" type. **Done:** test passes; the project's types checked on the live site.
+  - *Note:* 19 Dec: on firstseen-dev the project "DEMO" has only Epic (level 1) and Story (level 0), Epic first. Now takes Task, else a level-0 type. Test written first.
 
 ## M6 · Ship (leave enough time for this)
 - [x] **G-6.1** `[must]` Hardening: `forge lint` clean, no errors in `forge logs` during a full demo run, scopes minimal, spike code removed.

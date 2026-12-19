@@ -115,7 +115,9 @@ export function makeDemo(deps: DemoDeps) {
         // Everything that can be checked is checked before the first write.
         const project = await deps.jira('GET', `/rest/api/3/project/${projectKey}`);
         const types: any[] = (project?.issueTypes ?? []).filter((t: any) => !t.subtask);
-        const type = types.find((t) => t.name === 'Task') ?? types[0];
+        // Not every project has "Task". Then take an ordinary work item (hierarchy level 0):
+        // Jira may list Epic (level 1) first, and an epic is an odd home for a small check.
+        const type = types.find((t) => t.name === 'Task') ?? types.find((t) => t.hierarchyLevel === 0) ?? types[0];
         if (!type) return { ok: false, error: `Project ${projectKey} has no issue type to create.` };
         const space = (await deps.confluence('GET', `/wiki/api/v2/spaces?keys=${spaceKey}`))?.results?.[0];
         if (!space) return { ok: false, error: `Space ${spaceKey} was not found.` };
