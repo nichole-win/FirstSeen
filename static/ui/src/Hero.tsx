@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Clock } from '../../../src/core/clocks';
-import { deadlineBars, type DeadlineBar } from '../../../src/core/deadlines';
+import { deadlineBars, msSince, type DeadlineBar } from '../../../src/core/deadlines';
 import type { CaseDetail } from '../../../src/resolvers/types';
 import { setCorrectiveDate, setSubmitted, startAwareness } from './api';
 import { formatDuration, formatRemaining, formatUtc } from './format';
@@ -24,7 +24,7 @@ export function Hero(props: WriteProps) {
     <section className="card hero" aria-label="Two clocks">
       <div className="hero-grid">
         <div className="gap-col">
-          <GapBlock detail={detail} />
+          <GapBlock detail={detail} now={now} />
         <div className="corrective">
           <label htmlFor="corrective">Corrective measure available</label>
           <input id="corrective" type="date" value={date} onChange={(e) => setDate(e.target.value)} disabled={!viewer.isAdmin || busy} />
@@ -63,7 +63,7 @@ export function Hero(props: WriteProps) {
 }
 
 /** The headline: how much earlier the arguable clock started, in words that stay "evidence suggests". */
-function GapBlock({ detail }: { detail: CaseDetail }) {
+function GapBlock({ detail, now }: { detail: CaseDetail; now: number }) {
   const { clocks } = detail;
   const approx = clocks.arguable?.approximate;
   if (clocks.gapMs !== undefined && clocks.arguable) {
@@ -77,6 +77,20 @@ function GapBlock({ detail }: { detail: CaseDetail }) {
             ? 'The started clock began before the arguable clock.'
             : 'Evidence suggests the arguable clock started this long before the started clock.'}
           {approx && ' Approximate: a source gives the date only.'}
+        </p>
+      </div>
+    );
+  }
+  // Nobody has started the clock: the story is how long the evidence has been there.
+  const waiting = clocks.arguable ? msSince(clocks.arguable.at, now) : undefined;
+  if (clocks.arguable && waiting !== undefined) {
+    return (
+      <div className="gap-block" role="status">
+        <div className="gap-label">Awareness clock not started</div>
+        <div className="gap-number">{formatDuration(waiting)}</div>
+        <p className="gap-text">
+          Evidence suggests the arguable clock started this long ago, on {formatUtc(clocks.arguable.at)}. Start the awareness clock to record the gap.
+          {clocks.arguable.approximate && ' Approximate: a source gives the date only.'}
         </p>
       </div>
     );

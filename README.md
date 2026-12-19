@@ -119,13 +119,13 @@ Design rules (full detail in [`docs/SPEC.md`](docs/SPEC.md)):
 
 In a hurry? Open the [browser sandbox](https://nichole-win.github.io/FirstSeen/). To see it on real Jira and Confluence data:
 
-1. Open **Jira → Apps → FirstSeen** on the demo site (install link: *to be added at submission*).
-2. Click **Preview sample** (top right of the app, visible on every screen). You see a complete case, no setup needed:
+1. Install FirstSeen on your site (install link: *to be added at submission*), then open **Jira → Apps → FirstSeen**.
+2. Press **See a sample case first**. No setup is needed. You see:
    - the two clocks and the **3 day 4 hour gap**,
    - the evidence timeline and the ladder,
    - the CRA packet with the SHA-256 digest and **Download .json**.
-3. Click **← Exit preview**, open **Cases** to see the real seeded case for *Heatwise TH-200* (a connected thermostat made by the fictional *Brindlewarm Thermal*).
-4. Open a Jira issue in project `FSDEMO` and look at the **FirstSeen** issue panel; open the Confluence SBOM page and look at the **FirstSeen** byline.
+3. To try it on your own data, open **Setup & scan**, enter a product (Jira project keys, Confluence space keys, the id of a page holding a CycloneDX SBOM) and press **Scan now**.
+4. On a Jira issue that names a tracked CVE, press the **apps button under the issue title** and choose **FirstSeen** to add the panel. On a Confluence page that names one, click **FirstSeen: N CVEs** under the title.
 5. Open Rovo chat, pick the FirstSeen agent and ask: *"Which cases have a passed or due-soon deadline?"* To use the same tools from Claude Code, follow [`skill.md`](skill.md) (a site admin must switch the tools on under Connected apps).
 6. In a case, **Reject** an evidence item with a reason and watch the banner report how the arguable clock moved. **Undo** restores it.
 

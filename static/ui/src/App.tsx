@@ -142,8 +142,9 @@ function EmptyCases({ hasProducts, goSetup, onPreview }: { hasProducts: boolean;
           : 'Add a product and say where to look (Jira projects, Confluence spaces, the SBOM page), then run a scan.'}
       </p>
       <div className="decide">
-        <button className="btn btn-primary" onClick={goSetup}>{hasProducts ? 'Go to Setup & scan' : 'Set up a product'}</button>
-        <button className="btn" onClick={onPreview} title="Opens a made-up case with a 3 day gap so you can see the timeline, evidence and CRA packet. Nothing is stored.">Preview sample case</button>
+        {/* On a fresh install the sample comes first: it shows the point with no setup. */}
+        <button className={hasProducts ? 'btn' : 'btn btn-primary'} onClick={onPreview} title="Opens a made-up case with a 3 day gap so you can see the timeline, evidence and CRA packet. Nothing is stored.">{hasProducts ? 'Preview sample case' : 'See a sample case first'}</button>
+        <button className={hasProducts ? 'btn btn-primary' : 'btn'} onClick={goSetup}>{hasProducts ? 'Go to Setup & scan' : 'Set up a product'}</button>
       </div>
     </div>
   );
