@@ -254,6 +254,7 @@ Aim: Specialized Industries track plus the Best Agents, Best MCP App and Best Ma
 - [x] **G-14.3** `[must]` A large real parts list (several hundred components) scans correctly. **Done:** run through the real scanner; time and result written down.
   - *Note:* 19 Dec: 228 npm, Maven and PyPI components: 12 s, 149 feed requests, 11 cases, no errors or notes. Run locally with the live feeds, not inside Forge (where each step may take 900 s).
 - [ ] **G-14.4** `[must]` Rovo agent and MCP tools tried for real (needed for the two bonus categories). **Done:** each of the four actions answered once, or the failure written down.
+  - *So far (19 Dec, development):* the Rovo agent answered one question using all four actions (6 open cases, both clocks, report readiness 5 of 6, exposure to CVE-2021-44228). Left: the outside MCP client (needs an administrator to switch it on).
 
 ## M6 · Ship (leave enough time for this)
 - [x] **G-6.1** `[must]` Hardening: `forge lint` clean, no errors in `forge logs` during a full demo run, scopes minimal, spike code removed.
