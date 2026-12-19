@@ -1,4 +1,5 @@
 import { invoke, router, view } from '@forge/bridge';
+import type { DemoResult, DemoTargets } from '../../../src/resolvers/demo';
 import type { CaseResponse, CasesResponse, IssuePanelResponse, Packet, Product, ScanProgress } from '../../../src/resolvers/types';
 
 /** Typed calls to the resolver functions defined in src/resolvers/index.ts. */
@@ -26,6 +27,9 @@ export const getScanProgress = async (productKey: string): Promise<ScanProgress 
   const p = await call<ScanProgress | null>('getScanProgress', { productKey });
   return p && p.productKey ? p : null;
 };
+
+export const getDemoTargets = () => call<DemoTargets>('getDemoTargets');
+export const createDemo = (projectKey: string, spaceKey: string) => call<DemoResult>('createDemo', { projectKey, spaceKey });
 
 /** The Jira site address (https://<site>.atlassian.net), if Forge tells us. */
 export async function getSiteUrl(): Promise<string | undefined> {

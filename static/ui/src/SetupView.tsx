@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { SPACE_HINT } from '../../../src/core/product';
 import type { Product, ScanProgress } from '../../../src/resolvers/types';
 import { getScanProgress, saveProduct, startScan } from './api';
+import { DemoCard } from './DemoCard';
 
 const EMPTY = { key: '', name: '', version: '', jiraProjectKeys: '', confluenceSpaceKeys: '', sbomPageId: '' };
 type Form = typeof EMPTY;
@@ -18,7 +19,7 @@ const toForm = (p: Product): Form => ({
 const PHASE: Record<string, string> = { sbom: 'Reading the SBOM and asking OSV', jira: 'Searching Jira', confluence: 'Searching Confluence', finish: 'Checking KEV and opening cases', done: 'Finished' };
 
 /** Product settings, "Scan now", and live scan progress. */
-export function SetupView({ products, isAdmin, onSaved, onScanFinished }: { products: Product[]; isAdmin: boolean; onSaved: () => Promise<void> | void; onScanFinished: () => void }) {
+export function SetupView({ products, isAdmin, onSaved, onScanFinished, onDemoReady }: { products: Product[]; isAdmin: boolean; onSaved: () => Promise<void> | void; onScanFinished: () => void; onDemoReady: (caseId: string) => void }) {
   const [form, setForm] = useState<Form>(products[0] ? toForm(products[0]) : EMPTY);
   const [errors, setErrors] = useState<string[]>([]);
   const [saved, setSaved] = useState(false);
@@ -76,6 +77,7 @@ export function SetupView({ products, isAdmin, onSaved, onScanFinished }: { prod
   const running = progress?.status === 'running';
   return (
     <>
+      {isAdmin && <DemoCard onReady={onDemoReady} />}
       <section className="card" aria-label="Product setup">
         <h2>Product setup</h2>
         {!isAdmin && <p className="badge badge-amber">Only a Jira administrator can change settings or run scans. You can look but not save.</p>}

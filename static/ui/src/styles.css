@@ -321,3 +321,10 @@ body:has(.panel) { background: transparent; }
 /* Room below the content, so the card never covers the last thing on the page. */
 body:has(.tour-card) .page { padding-bottom: 240px; }
 @media (max-width: 600px) { .intro h1 { font-size: 24px; } .tour-card { right: 8px; bottom: 8px; width: calc(100vw - 16px); max-height: 45vh; overflow: auto; } }
+
+/* G-10.2: one-click demo */
+.demo-card { border-left: 4px solid var(--fs-primary); margin-bottom: 10px; }
+.demo-card p { margin: 0 0 10px; max-width: 72ch; }
+.demo-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+.demo-row label { display: grid; gap: 2px; font-weight: 600; min-width: 200px; }
+.demo-row select { font: inherit; padding: 6px 8px; border: 1px solid var(--fs-border); border-radius: 4px; background: var(--fs-card); color: var(--fs-text); max-width: 100%; }

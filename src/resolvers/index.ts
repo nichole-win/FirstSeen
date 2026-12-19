@@ -14,6 +14,8 @@ import { isJiraAdmin } from './forgeAuth';
 import { lookupIssueCves } from './forgeIssue';
 import { lookupPageCves } from './forgePage';
 import { lookupViewable } from './forgeVisibility';
+import { makeDemo } from './demo';
+import { confluenceAsUser, jiraAsUser } from './forgeDemo';
 import { makeHandlers } from './handlers';
 
 const resolver = new Resolver();
@@ -45,6 +47,13 @@ resolver.define('getProducts', ({ context }) => forRequest(context).getProducts(
 resolver.define('saveProduct', ({ payload, context }) => forRequest(context).saveProduct(payload));
 resolver.define('startScan', ({ payload, context }) => forRequest(context).startScan(payload?.productKey));
 resolver.define('getScanProgress', ({ payload, context }) => forRequest(context).getScanProgress(payload?.productKey));
+
+/** The one-click demo (G-10.2): the only writes to Jira and Confluence, made as the viewer. */
+const demoFor = (context: { accountId?: string } | undefined) =>
+  makeDemo({ kv: forgeKv, isAdmin: isJiraAdmin, jira: jiraAsUser, confluence: confluenceAsUser, startScan: async (k) => void (await forRequest(context).startScan(k)) });
+
+resolver.define('getDemoTargets', ({ context }) => demoFor(context).targets());
+resolver.define('createDemo', ({ payload, context }) => demoFor(context).create(payload ?? {}));
 
 // Forge calls this exported name (see `handler: resolvers/index.handler` in manifest.yml).
 export const handler = resolver.getDefinitions();

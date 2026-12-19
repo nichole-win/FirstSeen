@@ -1,0 +1,150 @@
+/**
+ * The one-click demo (goal G-10.2): an administrator picks a Jira project and a Confluence
+ * space, and FirstSeen creates a small, clearly labelled story there and scans it, so a new
+ * install shows a REAL case with real sources in under a minute.
+ *
+ * This is the only place the app writes to Jira or Confluence. It writes only when the button
+ * is pressed, as the person pressing it (so their own permissions apply), and only:
+ *  - one Confluence page holding a CycloneDX parts list,
+ *  - one Jira issue and one comment on it.
+ * All of them are labelled "safe to delete". The app never edits or deletes anything.
+ *
+ * The evidence dates are when Jira and Confluence created these items, so the arguable clock
+ * starts "now": nothing is backdated.
+ */
+import { validateProduct } from '../core/product';
+import type { KvStore } from '../store/kv';
+import { getProduct, saveProduct } from '../store/store';
+
+export const DEMO_PRODUCT_KEY = 'firstseen-demo';
+/** A real, well known entry in the CISA KEV catalogue (React Server Components). */
+export const DEMO_CVE = 'CVE-2025-55182';
+export const DEMO_CASE_ID = `${DEMO_PRODUCT_KEY}:${DEMO_CVE}`;
+const DEMO_PURL = 'pkg:npm/react-server-dom-webpack@19.0.0';
+const LABEL = 'FirstSeen demo (safe to delete)';
+
+/** One REST call that returns parsed JSON and throws a readable Error on failure. */
+export type DemoApi = (method: 'GET' | 'POST', path: string, body?: unknown) => Promise<any>;
+
+export interface DemoDeps {
+  kv: KvStore;
+  isAdmin(): Promise<boolean>;
+  jira: DemoApi;
+  confluence: DemoApi;
+  startScan(productKey: string): Promise<void>;
+}
+
+export interface DemoTargets {
+  projects: { key: string; name: string }[];
+  spaces: { key: string; name: string }[];
+}
+
+export type DemoResult =
+  | { ok: true; productKey: string; caseId: string; pageId?: string; issueKey?: string }
+  | { ok: false; error: string };
+
+const PROJECT_KEY = /^[A-Z][A-Z0-9_]{1,9}$/;
+const SPACE_KEY = /^[A-Za-z][A-Za-z0-9]{1,254}$/;
+
+const sbom = JSON.stringify(
+  {
+    bomFormat: 'CycloneDX',
+    specVersion: '1.6',
+    version: 1,
+    metadata: { component: { type: 'application', name: 'Demo web dashboard', version: '1.0' } },
+    components: [{ type: 'library', name: 'react-server-dom-webpack', version: '19.0.0', purl: DEMO_PURL }],
+  },
+  null,
+  2,
+);
+
+const pageStorage =
+  `<p>${LABEL}. A parts list (CycloneDX) for an invented product, so FirstSeen has something to check.</p>` +
+  `<ac:structured-macro ac:name="code"><ac:plain-text-body><![CDATA[${sbom}]]></ac:plain-text-body></ac:structured-macro>`;
+
+/** One paragraph in Atlassian Document Format (Jira REST v3). */
+const adf = (text: string) => ({ type: 'doc', version: 1, content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] });
+
+export function makeDemo(deps: DemoDeps) {
+  const requireAdmin = async () => {
+    if (!(await deps.isAdmin())) throw new Error('Only a Jira administrator can do this.');
+  };
+
+  return {
+    /** What the person can choose from: only what they themselves can see. */
+    async targets(): Promise<DemoTargets> {
+      await requireAdmin();
+      const [projects, spaces] = await Promise.all([
+        deps.jira('GET', '/rest/api/3/project/search?maxResults=50&orderBy=name'),
+        deps.confluence('GET', '/wiki/api/v2/spaces?limit=100&type=global'),
+      ]);
+      const pick = (list: any[] = []) => list.map((x) => ({ key: String(x.key), name: String(x.name) }));
+      return { projects: pick(projects?.values), spaces: pick(spaces?.results) };
+    },
+
+    async create(input: { projectKey?: unknown; spaceKey?: unknown }): Promise<DemoResult> {
+      await requireAdmin();
+      // Pressing the button again must not fill the site with copies: just scan again.
+      if (await getProduct(deps.kv, DEMO_PRODUCT_KEY)) {
+        await deps.startScan(DEMO_PRODUCT_KEY);
+        return { ok: true, productKey: DEMO_PRODUCT_KEY, caseId: DEMO_CASE_ID };
+      }
+      const projectKey = String(input.projectKey ?? '');
+      const spaceKey = String(input.spaceKey ?? '');
+      if (!PROJECT_KEY.test(projectKey)) return { ok: false, error: 'Choose a Jira project.' };
+      if (!SPACE_KEY.test(spaceKey)) return { ok: false, error: 'Choose a Confluence space.' };
+
+      let pageId: string | undefined;
+      let issueKey: string | undefined;
+      try {
+        // Everything that can be checked is checked before the first write.
+        const project = await deps.jira('GET', `/rest/api/3/project/${projectKey}`);
+        const types: any[] = (project?.issueTypes ?? []).filter((t: any) => !t.subtask);
+        const type = types.find((t) => t.name === 'Task') ?? types[0];
+        if (!type) return { ok: false, error: `Project ${projectKey} has no issue type to create.` };
+        const space = (await deps.confluence('GET', `/wiki/api/v2/spaces?keys=${spaceKey}`))?.results?.[0];
+        if (!space) return { ok: false, error: `Space ${spaceKey} was not found.` };
+
+        const page = await deps.confluence('POST', '/wiki/api/v2/pages', {
+          spaceId: space.id,
+          status: 'current',
+          title: `${LABEL}: parts list`,
+          body: { representation: 'storage', value: pageStorage },
+        });
+        pageId = String(page.id);
+
+        const product = validateProduct({
+          key: DEMO_PRODUCT_KEY,
+          name: 'Demo web dashboard',
+          version: '1.0',
+          jiraProjectKeys: projectKey,
+          confluenceSpaceKeys: spaceKey,
+          sbom: { pageId },
+        });
+        if (!product.ok) return { ok: false, error: product.errors.join(' ') };
+
+        const issue = await deps.jira('POST', '/rest/api/3/issue', {
+          fields: {
+            project: { key: projectKey },
+            issuetype: { id: type.id },
+            summary: `${LABEL}: check our React server packages`,
+            description: adf(`Does ${DEMO_CVE} affect the web dashboard? We ship react-server-dom-webpack 19.0.0.`),
+          },
+        });
+        issueKey = String(issue.key);
+        await deps.jira('POST', `/rest/api/3/issue/${issueKey}/comment`, {
+          body: adf(`A partner reports that ${DEMO_CVE} is being actively exploited in the wild.`),
+        });
+
+        // Saved last, so a half-made demo can simply be tried again.
+        await saveProduct(deps.kv, product.product);
+        await deps.startScan(DEMO_PRODUCT_KEY);
+        return { ok: true, productKey: DEMO_PRODUCT_KEY, caseId: DEMO_CASE_ID, pageId, issueKey };
+      } catch (e) {
+        const made = [pageId && `page ${pageId} was created`, issueKey && `issue ${issueKey} was created`].filter(Boolean).join(' and ');
+        const reason = e instanceof Error ? e.message : String(e);
+        return { ok: false, error: made ? `The ${made}, then this failed: ${reason} Delete it before trying again.` : reason };
+      }
+    },
+  };
+}

@@ -12,7 +12,7 @@ FirstSeen is a Forge app for Atlassian Jira and Confluence. It helps a manufactu
 - **No third-party analytics, no advertising, no tracking, no external servers operated by us.**
 - **No LLM makes decisions.** Rovo and MCP can only read stored results.
 
-## What the app reads
+## What the app reads and writes
 
 | Scope | Why |
 |---|---|
@@ -20,8 +20,11 @@ FirstSeen is a Forge app for Atlassian Jira and Confluence. It helps a manufactu
 | `search:confluence` | Find Confluence pages that mention a CVE identifier. |
 | `read:page:confluence` | Read page versions and historical page bodies to date the first mention and read the SBOM page you point to. |
 | `storage:app` | Keep the app's own records in Forge storage. |
+| `report:personal-data` | Report stored account ids to Atlassian's personal data reporting API. |
+| `read:space:confluence` | List spaces for the one-click demo. |
+| `write:jira-work`, `write:page:confluence` | The one-click demo only (below). |
 
-There is **no** `write:*` scope. FirstSeen cannot create, edit or delete anything in Jira or Confluence.
+**Writing.** Scanning and everything else only reads product data. There are two write scopes, `write:jira-work` and `write:page:confluence`, used for one thing: the **one-click demo**. When a Jira administrator presses "Create the demo", FirstSeen creates one Confluence page, one Jira issue and one comment, all labelled "safe to delete", as that administrator. It never edits or deletes anything, and writes nothing unless the button is pressed. `read:space:confluence` is used to list spaces for that screen.
 
 Scans only search the Jira projects and Confluence spaces an administrator lists when setting up a product, plus the single SBOM page they name. (Scopes in Forge are not per-project, so this limit is enforced by the app's behaviour, not by the platform.)
 
@@ -62,10 +65,10 @@ Data stays in Forge storage while the app is installed. Evidence and cases are n
 
 ## Security
 
-- Least privilege: four scopes, none of them write access to product data; two egress hosts.
+- Least privilege: write access is used only by the one-click demo described above; two egress hosts.
 - Backend logic runs on Forge's managed runtime. The app has no public endpoints (no web triggers).
 - Logs contain counts and failure notes only, not issue or page text.
-- The decision logic is deterministic, open to review in the source and covered by automated tests (444 at the time of writing), including tests that confirm restricted issue keys, page ids and evidence ids never appear in the case payload or in Rovo action answers.
+- The decision logic is deterministic, open to review in the source and covered by automated tests (450 at the time of writing), including tests that confirm restricted issue keys, page ids and evidence ids never appear in the case payload or in Rovo action answers.
 - The Atlassian Forge platform provides hosting, authentication, encryption in transit and at rest, and tenant isolation. FirstSeen relies on those platform controls and adds none of its own beyond those listed above.
 
 ## Not legal advice

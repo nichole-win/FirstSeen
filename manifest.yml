@@ -214,8 +214,10 @@ resources:
   - key: ui
     path: static/ui/build
 permissions:
-  # FINAL SCOPE LIST (decided in G-0.13, see docs/SPEC.md 2.8). The app only reads
-  # product data and stores its own records, so there is no write:* scope.
+  # Scope list (docs/SPEC.md 2.8). Scanning only reads product data and stores the app's own
+  # records. The two write scopes exist for ONE thing: the one-click demo (G-10.2), which
+  # creates one page, one issue and one comment, only when an administrator presses the
+  # button, and as that person (src/resolvers/demo.ts).
   # Any change here is a major version: deploy with --approve MAJOR_VERSION_RULE, then
   # `forge install --upgrade` for both Jira and Confluence.
   scopes:
@@ -223,6 +225,12 @@ permissions:
     - read:jira-work
     # Only for Atlassian's personal data reporting API (G-9.5).
     - report:personal-data
+    # One-click demo only: create the demo issue and comment.
+    - write:jira-work
+    # One-click demo only: create the demo parts-list page.
+    - write:page:confluence
+    # One-click demo only: list spaces to choose from, and find a space id.
+    - read:space:confluence
     # Confluence: CQL search for pages that mention an id.
     - search:confluence
     # Confluence: page, version list and historical page bodies.

@@ -96,13 +96,14 @@ export function App() {
           isAdmin={list.viewer.isAdmin}
           onSaved={refresh}
           onScanFinished={() => { void refresh(); setTab('cases'); }}
+          onDemoReady={(id) => { setSelected(id); void refresh(); setTab('cases'); }}
         />
       )}
 
       {list && tab === 'cases' && sample && (
         <div className="layout layout-single">
           <Intro onTour={() => setTouring(true)}>
-            {list.products.length === 0 && <button type="button" className="btn btn-large" onClick={() => { setSample(undefined); setTab('setup'); }}>Set up your product</button>}
+            {list.products.length === 0 && <button type="button" className="btn btn-large" onClick={() => { setSample(undefined); setTab('setup'); }}>Try it on this site</button>}
           </Intro>
           <div className="detail">
             <div><button className="btn btn-small" onClick={() => setSample(undefined)}>← Exit preview</button></div>

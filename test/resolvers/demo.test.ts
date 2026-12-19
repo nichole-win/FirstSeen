@@ -1,0 +1,86 @@
+import { describe, expect, it } from 'vitest';
+import { parseCycloneDx } from '../../src/core/sbomMatch';
+import { storageToText } from '../../src/core/cve';
+import { DEMO_CASE_ID, DEMO_CVE, DEMO_PRODUCT_KEY, makeDemo, type DemoApi } from '../../src/resolvers/demo';
+import { memoryKv } from '../../src/store/memoryKv';
+import { getProduct } from '../../src/store/store';
+
+function setup({ admin = true, failIssue = false } = {}) {
+  const calls: { product: 'jira' | 'confluence'; method: string; path: string; body?: any }[] = [];
+  const scans: string[] = [];
+  const reply = (product: 'jira' | 'confluence'): DemoApi => async (method, path, body) => {
+    calls.push({ product, method, path, body });
+    if (path.startsWith('/wiki/api/v2/spaces')) return { results: [{ id: '900', key: 'DOCS', name: 'Docs' }] };
+    if (path === '/wiki/api/v2/pages') return { id: '555' };
+    if (path.startsWith('/rest/api/3/project/search')) return { values: [{ key: 'ABC', name: 'Alpha' }] };
+    if (path.startsWith('/rest/api/3/project/')) return { issueTypes: [{ id: '1', name: 'Sub-task', subtask: true }, { id: '2', name: 'Task', subtask: false }] };
+    if (path === '/rest/api/3/issue') {
+      if (failIssue) throw new Error('Jira 400: Field "Team" is required.');
+      return { key: 'ABC-7' };
+    }
+    return {};
+  };
+  const kv = memoryKv();
+  const demo = makeDemo({ kv, isAdmin: async () => admin, jira: reply('jira'), confluence: reply('confluence'), startScan: async (k) => void scans.push(k) });
+  return { kv, demo, calls, scans };
+}
+
+describe('one-click demo (G-10.2)', () => {
+  it('lists the projects and spaces to choose from', async () => {
+    const { demo } = setup();
+    expect(await demo.targets()).toEqual({ projects: [{ key: 'ABC', name: 'Alpha' }], spaces: [{ key: 'DOCS', name: 'Docs' }] });
+  });
+
+  it('creates a parts-list page, an issue and a comment, saves the product and scans', async () => {
+    const { demo, calls, scans, kv } = setup();
+    const result = await demo.create({ projectKey: 'ABC', spaceKey: 'DOCS' });
+    expect(result).toEqual({ ok: true, productKey: DEMO_PRODUCT_KEY, caseId: DEMO_CASE_ID, pageId: '555', issueKey: 'ABC-7' });
+
+    const page = calls.find((c) => c.path === '/wiki/api/v2/pages')!;
+    expect(page.body.spaceId).toBe('900');
+    expect(page.body.title).toContain('safe to delete');
+    // The page really is a CycloneDX parts list the scanner can read.
+    expect(parseCycloneDx(storageToText(page.body.body.value)).components.map((c) => c.purl)).toEqual(['pkg:npm/react-server-dom-webpack@19.0.0']);
+
+    const issue = calls.find((c) => c.path === '/rest/api/3/issue')!;
+    expect(issue.body.fields.issuetype).toEqual({ id: '2' });
+    expect(issue.body.fields.summary).toContain('safe to delete');
+    expect(JSON.stringify(issue.body)).toContain(DEMO_CVE);
+    expect(calls.some((c) => c.path === '/rest/api/3/issue/ABC-7/comment' && JSON.stringify(c.body).includes('actively exploited'))).toBe(true);
+
+    expect(await getProduct(kv, DEMO_PRODUCT_KEY)).toMatchObject({ jiraProjectKeys: ['ABC'], confluenceSpaceKeys: ['DOCS'], sbom: { pageId: '555' } });
+    expect(scans).toEqual([DEMO_PRODUCT_KEY]);
+  });
+
+  it('does not create anything twice: a second press only scans again', async () => {
+    const { demo, calls, scans } = setup();
+    await demo.create({ projectKey: 'ABC', spaceKey: 'DOCS' });
+    const before = calls.length;
+    expect(await demo.create({ projectKey: 'ABC', spaceKey: 'DOCS' })).toEqual({ ok: true, productKey: DEMO_PRODUCT_KEY, caseId: DEMO_CASE_ID });
+    expect(calls.length).toBe(before);
+    expect(scans).toHaveLength(2);
+  });
+
+  it('is for Jira administrators only, and writes nothing for anyone else', async () => {
+    const { demo, calls } = setup({ admin: false });
+    await expect(demo.targets()).rejects.toThrow(/administrator/);
+    await expect(demo.create({ projectKey: 'ABC', spaceKey: 'DOCS' })).rejects.toThrow(/administrator/);
+    expect(calls).toEqual([]);
+  });
+
+  it('rejects keys that are not keys, before calling anything', async () => {
+    const { demo, calls } = setup();
+    expect(await demo.create({ projectKey: 'ABC/../x', spaceKey: 'DOCS' })).toMatchObject({ ok: false });
+    expect(await demo.create({ projectKey: 'ABC', spaceKey: '' })).toMatchObject({ ok: false });
+    expect(calls).toEqual([]);
+  });
+
+  it('says what was already created when a later step fails', async () => {
+    const { demo, scans } = setup({ failIssue: true });
+    const result = await demo.create({ projectKey: 'ABC', spaceKey: 'DOCS' });
+    expect(result).toMatchObject({ ok: false });
+    expect((result as { error: string }).error).toContain('page 555 was created');
+    expect((result as { error: string }).error).toContain('Team');
+    expect(scans).toEqual([]);
+  });
+});

@@ -48,6 +48,7 @@ FirstSeen measures it.
 | **Permission-aware opaque redaction** | Everywhere | Evidence from a Jira issue or Confluence page the *viewer* cannot open becomes a placeholder: time and kind stay (so the clocks stay honest), but text, links, issue keys, page ids and even the evidence id are replaced by an opaque hash. Applies to the case view, issue/page panels, packet, export and Rovo/MCP answers. |
 | **Human review, live clock shift** | Evidence list | Accept or reject each item with a reason. A banner shows exactly how the arguable clock moved ("shifted +2d 4h", "lost", "unchanged"). Rejecting is how a team says "this mention was not about our product". |
 | **CRA packet** | Case view | Fields grouped by the three reports, named after the CRA Art. 14 wording, with copy buttons, plus the evidence appendix. FirstSeen submits nothing: ENISA's platform has no public API. |
+| **One-click demo** | Setup & scan | An administrator picks a project and space; FirstSeen creates one parts-list page, one issue and one comment there, labelled "safe to delete", and scans them into a real case. |
 | **One-click Sample Preview** | Top navigation, always visible | A read-only, made-up case with a 3 day 4 hour gap. Nothing is stored. Works with no setup. |
 
 No LLM decides anything. Every clock, ladder rung and redaction is deterministic and unit-tested. Rovo only explains and reads stored data; the app works fully without it.
@@ -140,7 +141,7 @@ Requirements: Node 24, the [Forge CLI](https://developer.atlassian.com/platform/
 
 ```bash
 npm install
-npm test                  # 444 unit tests (vitest), core + resolvers + agent actions
+npm test                  # 450 unit tests (vitest), core + resolvers + agent actions
 npm run typecheck
 npm run build:ui          # builds the Custom UI into static/ui/build
 forge lint
@@ -155,7 +156,7 @@ Then open **FirstSeen → Setup & scan**, enter a product (Jira project keys, Co
 
 Demo data: `npm run seed:setup` then `npm run seed:day` creates a fictional story in the `FSDEMO` project and space (needs a token in `.env`; never commit it). One story day per real day makes a more convincing history.
 
-Scopes (all read-only plus app storage): `read:jira-work`, `search:confluence`, `read:page:confluence`, `storage:app`. Egress: `api.osv.dev`, `www.cisa.gov`. See [`PRIVACY.md`](PRIVACY.md).
+Scopes: `read:jira-work`, `search:confluence`, `read:page:confluence`, `read:space:confluence`, `storage:app`, `report:personal-data`, plus `write:jira-work` and `write:page:confluence` for the one-click demo only. Egress: `api.osv.dev`, `www.cisa.gov`. See [`PRIVACY.md`](PRIVACY.md).
 
 Repository map: `src/core` (pure logic) · `src/adapters` (Jira, Confluence, OSV, KEV) · `src/scan` (scanner, watchdog) · `src/resolvers` (handlers, viewer filter) · `src/agent` (Rovo/MCP actions) · `static/ui` (React UI, and `sandbox/` for the browser demo) · `test` (vitest) · `docs` (spec, goals, demo script).
 
