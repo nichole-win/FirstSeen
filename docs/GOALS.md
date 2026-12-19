@@ -238,7 +238,9 @@ Aim: Specialized Industries track plus the Best Agents, Best MCP App and Best Ma
 - [x] **G-6.2a** `[must]` Deploy to production + install on a **clean** site (Jira + Confluence). Also re-verify that storage is shared between Jira and Confluence on that site (see S2c in spike-results).
   - *Note:* 19 Dec, production 4.1.0 on the clean site firstseen-dev.atlassian.net (Jira Service Management + Confluence), install through the public link. Demo gave a real case in about 30 s; evidence, CRA packet, issue panel, Confluence byline (so storage is shared) and all 5 tour steps work. Not pressed: Start awareness clock. Found: on that site the demo issue was created as an epic-type item, not a task.
 - [ ] **G-6.2b** `[must]` Run through it as a judge would; fix blockers.
-- [ ] **G-6.3** `[must]` README (setup, architecture diagram, legal stance) + make the repo public / share it.
+  - *So far (19 Dec, firstseen-dev):* demo, evidence reject and undo, CRA packet, issue panel, Confluence byline, tour, manual save and scan (second scan made no duplicates): all work. Left: Start awareness clock (irreversible) and the Rovo / outside-MCP step.
+- [x] **G-6.3** `[must]` README (setup, architecture diagram, legal stance) + make the repo public / share it.
+  - *Note:* 19 Dec: README has setup, architecture diagram, legal stance and current pictures; the repo is public.
 - [ ] **G-6.4** `[must]` Final demo data check + video script in `docs/DEMO.md`.
 - [ ] **G-6.5a** `[must]` Record the video takes (< 5 min).
 - [ ] **G-6.5b** `[must]` Edit + upload the video.
