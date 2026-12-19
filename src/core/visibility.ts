@@ -64,7 +64,7 @@ function isHidden(e: Evidence, viewable: Viewable): boolean {
 
 /** The placeholder for one hidden item (see the file comment for what stays). */
 function placeholder(e: Evidence): Evidence {
-  const { excerpt: _excerpt, actor: _actor, ref: _ref, assessment, ...kept } = e;
+  const { excerpt: _excerpt, actor: _actor, actorId: _actorId, ref: _ref, assessment, ...kept } = e;
   return {
     ...kept,
     id: opaqueId(e.id),

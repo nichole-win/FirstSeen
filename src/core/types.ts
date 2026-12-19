@@ -68,6 +68,8 @@ export interface Evidence {
   precision: Precision;
   /** Account id or display name of whoever wrote it, when known. */
   actor?: string;
+  /** Atlassian account id of `actor`. Kept so the weekly personal data report can erase the name. */
+  actorId?: string;
   /** Up to 240 characters around the match. */
   excerpt?: string;
   basis: Basis;

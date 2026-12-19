@@ -263,6 +263,7 @@ export interface TextSource {
   observedAt: string;
   precision?: Precision;
   actor?: string;
+  actorId?: string;
 }
 
 /** Cut a sentence down to the 240 characters evidence may keep. */
@@ -308,6 +309,7 @@ export function evidenceFromText(
     observedAt: src.observedAt,
     precision: src.precision ?? 'instant',
     ...(src.actor ? { actor: src.actor } : {}),
+    ...(src.actorId ? { actorId: src.actorId } : {}),
     excerpt,
     basis,
   });
