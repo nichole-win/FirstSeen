@@ -163,6 +163,11 @@ modules:
     - key: daily-watchdog
       function: watchdog-fn
       interval: day
+    # Atlassian's personal data reporting (G-9.5): the app stores account ids (review decisions,
+    # submissions, evidence authors), so it must report them weekly and erase what it is told to.
+    - key: personal-data-report
+      function: personal-data-fn
+      interval: week
   trigger:
     # Live updates (G-4.1): an issue or comment changed, so re-read that one issue.
     # Event names are from the Forge Jira events reference; no extra scope is needed.
@@ -178,6 +183,9 @@ modules:
       handler: resolvers/index.handler
     # One scan step can take a while (a page of search results, each issue read in full), so it
     # gets the maximum run time. 900 seconds is the platform limit.
+    - key: personal-data-fn
+      handler: scan/personalDataTrigger.handler
+      timeoutSeconds: 900
     - key: scan-consumer-fn
       handler: scan/consumer.handler
       timeoutSeconds: 900
@@ -213,6 +221,8 @@ permissions:
   scopes:
     # Jira: JQL search, issue text, comments, changelog, receiving Jira events.
     - read:jira-work
+    # Only for Atlassian's personal data reporting API (G-9.5).
+    - report:personal-data
     # Confluence: CQL search for pages that mention an id.
     - search:confluence
     # Confluence: page, version list and historical page bodies.

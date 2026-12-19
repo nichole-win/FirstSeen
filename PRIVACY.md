@@ -65,7 +65,7 @@ Data stays in Forge storage while the app is installed. Evidence and cases are n
 - Least privilege: four scopes, none of them write access to product data; two egress hosts.
 - Backend logic runs on Forge's managed runtime. The app has no public endpoints (no web triggers).
 - Logs contain counts and failure notes only, not issue or page text.
-- The decision logic is deterministic, open to review in the source and covered by automated tests (435 at the time of writing), including tests that confirm restricted issue keys, page ids and evidence ids never appear in the case payload or in Rovo action answers.
+- The decision logic is deterministic, open to review in the source and covered by automated tests (440 at the time of writing), including tests that confirm restricted issue keys, page ids and evidence ids never appear in the case payload or in Rovo action answers.
 - The Atlassian Forge platform provides hosting, authentication, encryption in transit and at rest, and tenant isolation. FirstSeen relies on those platform controls and adds none of its own beyond those listed above.
 
 ## Not legal advice
@@ -74,7 +74,7 @@ FirstSeen shows evidence that suggests when an organisation may have had informa
 
 ## Children and personal data
 
-The app is a business tool and is not directed at children. It does not collect personal data for its own purposes. Account ids appear only where Atlassian provides them as the author of a review decision. Evidence excerpts may contain whatever your own Jira and Confluence text contains; they stay in your site's Forge storage.
+The app is a business tool and is not directed at children. In your site's Forge storage it keeps: the Atlassian account id of whoever accepts or rejects evidence or marks a report submitted; the account id and display name of the author of a Jira item used as evidence; and excerpts, which may contain whatever your own Jira text contains. Once a week it reports the stored account ids to Atlassian's personal data reporting API. When an account is closed, its name and id are erased (the decision and its time remain, marked "erased"); when a profile has changed, the stored name is erased.
 
 ## Changes and contact
 

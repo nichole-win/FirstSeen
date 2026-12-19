@@ -28,19 +28,19 @@ export interface JiraIssue {
     summary?: string;
     description?: AdfNode | null;
     created: string;
-    creator?: { displayName?: string };
+    creator?: { displayName?: string; accountId?: string };
   };
 }
 export interface JiraComment {
   id: string;
-  author?: { displayName?: string };
+  author?: { displayName?: string; accountId?: string };
   body?: AdfNode | null;
   created: string;
   updated: string;
 }
 export interface JiraChange {
   id: string;
-  author?: { displayName?: string };
+  author?: { displayName?: string; accountId?: string };
   created: string;
   items: { field: string; fromString?: string | null; toString?: string | null }[];
 }
@@ -79,6 +79,7 @@ interface TextVersion {
   at: string;
   source: Source;
   actor?: string;
+  actorId?: string;
   changeId?: string;
   commentId?: string;
   basis?: 'inferred';
@@ -103,13 +104,14 @@ function fieldVersions(issue: JiraIssue, field: 'summary' | 'description', chang
   const current = field === 'summary' ? (issue.fields.summary ?? '') : adfToText(issue.fields.description);
   // The original text is what the first edit replaced; with no edits it is the current text.
   const original = edits.length > 0 ? (edits[0]!.item.fromString ?? '') : current;
-  const versions: TextVersion[] = [{ text: original, at: created, source: 'jira-issue', actor: issue.fields.creator?.displayName }];
+  const versions: TextVersion[] = [{ text: original, at: created, source: 'jira-issue', actor: issue.fields.creator?.displayName, actorId: issue.fields.creator?.accountId }];
   for (const { c, item } of edits) {
     versions.push({
       text: item.toString ?? '',
       at: normalizeSourceTime(c.created),
       source: 'jira-desc-change',
       actor: c.author?.displayName,
+      actorId: c.author?.accountId,
       changeId: c.id,
     });
   }
@@ -136,6 +138,7 @@ function evidenceFromVersions(
           ref: { url: `/browse/${issueKey}`, issueKey, ...(v.changeId ? { changeId: v.changeId } : {}), ...(v.commentId ? { commentId: v.commentId } : {}) },
           observedAt: v.at,
           ...(v.actor ? { actor: v.actor } : {}),
+          ...(v.actorId ? { actorId: v.actorId } : {}),
         },
         resolveAlias,
       );
@@ -176,7 +179,7 @@ export async function evidenceFromIssue(
     const edited = normalizeSourceTime(c.updated) !== created;
     add(
       evidenceFromVersions(
-        [{ text: adfToText(c.body), at: created, source: 'jira-comment', actor: c.author?.displayName, commentId: c.id, ...(edited ? { basis: 'inferred' as const } : {}) }],
+        [{ text: adfToText(c.body), at: created, source: 'jira-comment', actor: c.author?.displayName, actorId: c.author?.accountId, commentId: c.id, ...(edited ? { basis: 'inferred' as const } : {}) }],
         issue.key,
         productKey,
         resolveAlias,
