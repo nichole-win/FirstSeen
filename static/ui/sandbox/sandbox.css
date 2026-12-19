@@ -14,3 +14,5 @@ body:has(.panel) { background: var(--fs-surface); }
 .export-table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 13px; }
 .export-table th, .export-table td { text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--fs-border); vertical-align: top; }
 .export-check { overflow-x: auto; }
+/* Four surface tabs: two tidy rows of two on a phone, not four wrapped columns. */
+@media (max-width: 600px) { nav[aria-label='Where FirstSeen appears'] { display: grid; grid-template-columns: 1fr 1fr; } }

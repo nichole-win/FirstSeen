@@ -45,8 +45,8 @@ export function Bar({ fraction, className }: { fraction: number; className?: str
   const f = Math.min(1, Math.max(0, fraction));
   return (
     <svg className={`bar ${className ?? ''}`} viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true">
-      <rect className="bar-track" x="0" y="0" width="100" height="6" rx="3" />
-      {f > 0 && <rect className="bar-fill" x="0" y="0" width={Math.max(f * 100, 3)} height="6" rx="3" />}
+      <rect className="bar-track" x="0" y="0" width="100" height="6" />
+      {f > 0 && <rect className="bar-fill" x="0" y="0" width={Math.max(f * 100, 3)} height="6" />}
     </svg>
   );
 }

@@ -328,3 +328,54 @@ body:has(.tour-card) .page { padding-bottom: 240px; }
 .demo-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
 .demo-row label { display: grid; gap: 2px; font-weight: 600; min-width: 200px; }
 .demo-row select { font: inherit; padding: 6px 8px; border: 1px solid var(--fs-border); border-radius: 4px; background: var(--fs-card); color: var(--fs-text); max-width: 100%; }
+
+/* =====================================================================
+   G-10.4: design pass. Colour now carries meaning: red = the arguable
+   clock, blue = the started clock, the same as on the timeline.
+   ===================================================================== */
+.page, .timeline { font-variant-numeric: tabular-nums; }
+.card { border-radius: 12px; box-shadow: 0 1px 2px rgba(9, 30, 66, 0.06), 0 6px 20px rgba(9, 30, 66, 0.05); }
+.btn { border-radius: 6px; }
+/* Bars: round the whole bar, not the stretched rectangles inside it (they drew as ovals). */
+.bar { border-radius: 999px; overflow: hidden; }
+.bar-track { stroke: none; }
+
+.hero { padding: 0 0 14px; border-left: 0; overflow: hidden; gap: 12px; }
+.hero > * { margin-left: 16px; margin-right: 16px; }
+.hero > .headline { margin: 0; padding: 18px 20px; background: linear-gradient(100deg, var(--fs-red-bg), var(--fs-card) 70%); border-bottom: 1px solid var(--fs-border); }
+.headline .gap-number { font-size: 64px; font-weight: 800; letter-spacing: -0.035em; line-height: 1; }
+.headline .gap-number.gap-pending { font-size: 26px; }
+.headline .gap-label { color: var(--fs-red); letter-spacing: 0.08em; margin-bottom: 4px; }
+.headline .gap-text { font-size: 15px; }
+.hero .clock { border-top: 4px solid var(--fs-border); border-radius: 8px; }
+.hero .clock:first-child { border-top-color: var(--fs-arguable); }
+.hero .clock:last-child { border-top-color: var(--fs-started); }
+.hero .clock h3 { text-transform: uppercase; letter-spacing: 0.06em; font-size: 12px; }
+.hero .clock:first-child h3 { color: var(--fs-arguable); }
+.hero .clock:last-child h3 { color: var(--fs-started); }
+.clock-time { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+
+.kpi { border-radius: 10px; }
+.kpi-value { font-size: 22px; }
+.case-header h2 { font-size: 24px; letter-spacing: -0.015em; }
+.case-item { border-radius: 10px; }
+.case-item.active { box-shadow: inset 4px 0 0 var(--fs-primary), 0 4px 12px rgba(9, 30, 66, 0.1); }
+
+/* Case tabs as a segmented control: one clear "you are here". */
+.case-tabs { border-bottom: 0; background: var(--fs-grey-bg); border-radius: 10px; padding: 4px; justify-self: start; }
+.case-tabs .tab { border: 0; margin: 0; border-radius: 7px; padding: 6px 16px; }
+.case-tabs .tab.active { background: var(--fs-card); box-shadow: 0 1px 3px rgba(9, 30, 66, 0.16); }
+
+.tl-lane { rx: 6px; }
+.tl-dot { stroke-width: 3; }
+.tl-gap { opacity: 1; }
+.stage-head { border-radius: 10px; }
+.item { border-radius: 10px; }
+
+@media (max-width: 600px) {
+  .headline .gap-number { font-size: 52px; }
+  .case-tabs { justify-self: stretch; }
+  .case-tabs .tab { flex: 1; padding: 6px 4px; }
+}
+.hero > .corrective { margin: 0 16px; }
+.hero > .headline.tour-lit { outline-offset: -4px; }
