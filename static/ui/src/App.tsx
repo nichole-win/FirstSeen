@@ -114,7 +114,8 @@ export function App() {
 
       {list && tab === 'cases' && !sample && (
         <>
-          <SummaryStrip cases={list.cases} now={now} />
+          {/* Totals only help once there is more than one case to add up. */}
+          {list.cases.length > 1 && <SummaryStrip cases={list.cases} now={now} />}
           <div className="layout">
             <CaseList
               cases={list.cases}

@@ -5,9 +5,8 @@ export function Intro({ onTour, children }: { onTour?: () => void; children?: Re
       <div className="intro-text">
         <h1>When did your 24 hours start?</h1>
         <p>
-          Under the EU Cyber Resilience Act, a manufacturer has <strong>24 hours</strong> from becoming aware of an actively
-          exploited vulnerability to send an early warning. FirstSeen reads your Jira and Confluence history and shows when
-          the evidence suggests you could already have known, next to when someone said so.
+          If attackers are using a flaw in your product, EU law gives you <strong>24 hours</strong> to report it. FirstSeen
+          shows when your Jira and Confluence history suggests you could already have known.
         </p>
       </div>
       <div className="intro-actions">

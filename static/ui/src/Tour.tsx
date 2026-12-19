@@ -15,8 +15,8 @@ interface Step {
 }
 
 const STEPS: Step[] = [
-  { target: 'headline', title: 'The gap', text: 'The evidence was there 3 days and 4 hours before anyone started the clock. That stretch is what an auditor can ask about.' },
-  { target: 'clocks', title: 'Two clocks', text: 'Left: from when the evidence suggests you could have known. Right: from when a person said “we know”. Both run the 24 h, 72 h and final report deadlines.' },
+  { target: 'headline', title: 'The gap', text: 'The evidence was there 3 days and 4 hours before anyone said so. That stretch is what an auditor can ask about.' },
+  { target: 'clocks', title: 'Two dates', text: 'The first is when the evidence suggests you could have known. The second is when a person said “we know”. Open “All deadlines” to see the reports due from each.' },
   { target: 'panel', title: 'Every date has a source', press: ['tab-evidence'], text: 'Each item links to the page version, comment or public feed it came from. A person accepts or rejects it, and the clock moves to match.' },
   { target: 'panel', title: 'The report, drafted', press: ['tab-packet'], text: 'The CRA Art. 14 fields are filled from the same evidence. What FirstSeen cannot know is marked for you to fill in.' },
   { target: 'panel', title: 'Watch it happen', press: ['tab-timeline', 'replay'], text: 'The replay rebuilds the week: each piece of evidence arrives, the arguable clock starts, and the 24 hours run out.' },

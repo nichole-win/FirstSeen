@@ -13,7 +13,7 @@ A Forge app for Jira and Confluence, built for Codegeist 2026 (category: **Apps 
 
 <p align="center">The real UI on made-up sample data. Read-only, nothing is stored.</p>
 
-![A sample case: a 3 day 4 hour gap between the arguable and started clocks, the reporting deadlines of both, and the evidence timeline](docs/assets/screens/timeline.png)
+![A sample case: a 3 day 4 hour gap between the arguable and started clocks, the one thing to do now, and the evidence timeline](docs/assets/screens/timeline.png)
 
 ---
 

@@ -33,9 +33,8 @@ const detail = sampleDetail();
 function Sandbox() {
   const [surface, setSurface] = useState<Surface>('app');
   const [error, setError] = useState<string>();
-  // Open from the start on a wide screen: the sandbox exists to show a stranger around. On a
-  // phone the card would cover the first number, so there it waits for the button.
-  const [touring, setTouring] = useState(() => window.matchMedia('(min-width: 800px)').matches);
+  // Closed at first: the screen now says what matters by itself, and the card hid its main button.
+  const [touring, setTouring] = useState(false);
   const show = (next: Surface) => {
     if (next === 'issue' || next === 'page') host.surface = next;
     setSurface(next);
