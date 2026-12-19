@@ -95,7 +95,8 @@ export function Timeline({ detail, onOpen }: { detail: CaseDetail; onOpen: (evid
           {layout.waiting
             ? <li><span className="swatch swatch-gap" />No awareness clock yet</li>
             : <><li><span className="swatch swatch-started" />Someone said so</li><li><span className="swatch swatch-gap" />Gap</li></>}
-          {layout.items.some((i) => i.clamped) && <li title="This evidence is much older than the rest, so it is pinned to the edge. Hover it for its date.">‹ Earlier than shown</li>}
+          {layout.items.some((i) => i.clamped === 'before') && <li title="This evidence is much older than the rest, so it is pinned to the edge. Hover it for its date.">‹ Earlier than shown</li>}
+          {layout.items.some((i) => i.clamped === 'after') && <li title="This evidence is much later than the rest, so it is pinned to the edge. Hover it for its date.">Later than shown ›</li>}
         </ul>
       </div>
       {!hasEvidence ? (
@@ -207,6 +208,7 @@ function Mark(props: { it: TimelineItem; e: Evidence; cx: number; cy: number; sp
     >
       <title>{label}</title>
       {it.clamped === 'before' && <path className="tl-edge" d={`M ${cx - 9} ${cy - 6} l -6 6 l 6 6`} />}
+      {it.clamped === 'after' && <path className="tl-edge" d={`M ${cx + 9} ${cy - 6} l 6 6 l -6 6`} />}
       {spanX !== undefined && <rect className="tl-day" x={cx} y={cy - 5} width={Math.max(spanX - cx, 6)} height={10} rx={5} />}
       <circle className="tl-dot" cx={cx} cy={cy} r={7} />
       {/* a larger invisible target so small dots are easy to hit */}

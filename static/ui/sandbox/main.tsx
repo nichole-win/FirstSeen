@@ -5,7 +5,9 @@
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { DISCLAIMER } from '../../../src/core/packet';
-import { sampleDetail } from '../../../src/resolvers/sample';
+import { sampleCases } from '../../../src/resolvers/sample';
+import { CaseList, SummaryStrip } from '../src/CaseList';
+import { useNow } from '../src/useWrite';
 import { CaseView } from '../src/CaseView';
 import { ErrorBoundary } from '../src/ErrorBoundary';
 import { IssuePanel } from '../src/IssuePanel';
@@ -28,13 +30,17 @@ const SURFACES: { id: Surface; label: string }[] = [
   { id: 'export', label: 'Check your own export' },
 ];
 
-const detail = sampleDetail();
+const cases = sampleCases();
 
 function Sandbox() {
   const [surface, setSurface] = useState<Surface>('app');
   const [error, setError] = useState<string>();
   // Closed at first: the screen now says what matters by itself, and the card hid its main button.
   const [touring, setTouring] = useState(false);
+  // The first sample (the story with the gap) opens first; the list lets a visitor try the others.
+  const [selected, setSelected] = useState(cases[0]!.id);
+  const detail = cases.find((c) => c.id === selected) ?? cases[0]!;
+  const now = useNow();
   const show = (next: Surface) => {
     if (next === 'issue' || next === 'page') host.surface = next;
     setSurface(next);
@@ -62,7 +68,13 @@ function Sandbox() {
 
         {/* Kept mounted, so the chosen case tab survives a look at the previews. */}
         <div className="detail" hidden={surface !== 'app'}>
-          <CaseView detail={detail} viewer={{ isAdmin: false }} sample onChanged={() => undefined} onError={setError} />
+          <SummaryStrip cases={cases} now={now} />
+          <div className="layout">
+            <CaseList cases={cases} selected={selected} onSelect={setSelected} now={now} empty={null} />
+            <div className="detail">
+              <CaseView key={detail.id} detail={detail} viewer={{ isAdmin: false }} sample onChanged={() => undefined} onError={setError} />
+            </div>
+          </div>
         </div>
 
         {surface === 'export' && <ExportCheck />}

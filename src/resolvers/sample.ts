@@ -96,6 +96,68 @@ export function sampleDetail(): CaseDetail {
   };
 }
 
+// ---- Two more invented cases for the browser sandbox (G-14.2): the other states a case can be in ----
+
+/** Builds one more sample case of the same product, again with the real core code. */
+function otherCase(cveId: string, component: string, listedOn: string, affectsAt: string, note?: { text: string; at: string }): CaseDetail {
+  const fromNote = note
+    ? evidenceFromText(note.text.replace('CVE', cveId), {
+        productKey: PRODUCT_KEY,
+        source: 'jira-comment',
+        ref: { url: '/browse/SAMPLE-14', issueKey: 'SAMPLE-14', commentId: '10002', title: 'Sample: support ticket' },
+        observedAt: note.at,
+        actor: 'Sample support agent',
+      }).evidence
+    : [];
+  const affects: Evidence = {
+    id: `${PRODUCT_KEY}:sbom:${component}:${cveId}:AFFECTS_PRODUCT`,
+    cveId,
+    productKey: PRODUCT_KEY,
+    kind: 'AFFECTS_PRODUCT',
+    source: 'sbom',
+    ref: { url: '/wiki/spaces/SAMPLE/pages/2', pageId: '2', version: 2 },
+    observedAt: affectsAt,
+    precision: 'instant',
+    basis: 'direct',
+    excerpt: `${component} is in the sample gateway SBOM (version in range).`,
+  };
+  const evidence = [...fromNote, exploitedFromFeed({ source: 'kev', cveId, date: listedOn, productKey: PRODUCT_KEY }), affects].sort(
+    (a, b) => a.observedAt.localeCompare(b.observedAt) || a.id.localeCompare(b.id),
+  );
+  const product: Product = sampleDetail().product;
+  const clocks = computeClocks(evidence, {});
+  const ladder = ladderStatus(evidence);
+  return {
+    id: `${PRODUCT_KEY}:${cveId}`,
+    productKey: PRODUCT_KEY,
+    productName: product.name,
+    cveId,
+    status: 'open',
+    rung: ladder.rung,
+    archived: false,
+    arguable: clocks.arguable,
+    // The same rule as the app: affects or exploited evidence that nobody has accepted or rejected.
+    unreviewed: evidence.filter((e) => e.kind !== 'MENTIONED' && !e.assessment).length,
+    case: { cveId, productKey: PRODUCT_KEY, status: 'open' },
+    product,
+    clocks,
+    ladder,
+    evidence,
+  };
+}
+
+/** The sandbox's case list: the 3d 4h story, a clock nobody has started, and a case nobody has noticed. */
+export function sampleCases(): CaseDetail[] {
+  return [
+    sampleDetail(),
+    otherCase('CVE-2026-99002', 'libsample-tls', '2026-12-14', '2026-12-08T10:00:00.000Z', {
+      text: 'A customer asks whether CVE affects the gateway.',
+      at: '2026-12-15T08:45:00.000Z',
+    }),
+    otherCase('CVE-2026-99003', 'libsample-queue', '2026-12-16', '2026-12-08T10:00:00.000Z'),
+  ];
+}
+
 /** The CRA packet for the sample case, built in the browser with the real packet code (no resolver call). */
 export function samplePacket(d: CaseDetail = sampleDetail()): Packet {
   return buildPacket({

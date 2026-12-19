@@ -248,7 +248,8 @@ Aim: Specialized Industries track plus the Best Agents, Best MCP App and Best Ma
 
 ## M14 · Not a single scripted path (19 Dec 2026)
 - [ ] **G-14.1** `[must]` The one-click demo makes several real cases from real packages, some with a clock and some nobody has mentioned; the list shows running clocks first. **Done:** tests pass; checked through the real scanner and on the development site.
-- [ ] **G-14.2** `[must]` The browser sandbox shows several sample cases in different states. **Done:** checked at 1100 and 390 px.
+- [x] **G-14.2** `[must]` The browser sandbox shows several sample cases in different states. **Done:** checked at 1100 and 390 px.
+  - *Note:* 19 Dec: three invented cases. Found on the way: an attacked flaw nobody had written about read "Nothing to do yet" (now "Raise this with your team"), and a later date-only item was labelled "Earlier than shown". Tests first for the step.
 - [ ] **G-14.3** `[must]` A large real parts list (several hundred components) scans correctly. **Done:** run through the real scanner; time and result written down.
 - [ ] **G-14.4** `[must]` Rovo agent and MCP tools tried for real (needed for the two bonus categories). **Done:** each of the four actions answered once, or the failure written down.
 
