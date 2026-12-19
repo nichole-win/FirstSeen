@@ -204,6 +204,12 @@ Aim: Specialized Industries track plus the Best Agents, Best MCP App and Best Ma
 - [x] **G-8.7** `[must]` Design pass: one full-width headline, level clock columns, the wait shaded up to now, and FirstSeen in the issue's right-hand column.
   - *Note:* `layoutTimeline` takes an injected `now` (tested); new `jira:issueContext` with a CVE-count label (no new scopes). Checked live on FSDEMO-3 and CVE-2025-55182.
 
+## M9 · Proof and a moment to remember (19 Dec 2026)
+- [ ] **G-9.1** `[must]` Real-data replay: public Apache Jira against CISA KEV. *Done:* rules pushed before any date is fetched (`docs/replay/PROTOCOL.md`), script with tests, results and limits published as they come out, linked from the README.
+- [ ] **G-9.2** `[must]` Time machine: a slider over a case, so evidence appears, the arguable clock starts and the 24 h runs out. *Done:* computed by `src/core` (tested), works in the sandbox and the app.
+- [ ] **G-9.3** `[nice]` Check your own SBOM in the sandbox: a CycloneDX file matched against KEV in the browser, nothing uploaded. *Done:* feasibility checked first; drop it if the matching would not be honest.
+- [ ] **G-9.4** `[must]` Polish: readable timeline on a phone; the "Assessed" step no longer says "reached" over nothing.
+
 ## M6 · Ship (leave enough time for this)
 - [x] **G-6.1** `[must]` Hardening: `forge lint` clean, no errors in `forge logs` during a full demo run, scopes minimal, spike code removed.
   - *Note:* Removed `src/spikes`, `test/spikes` (12 tests), `scripts/spikes`, the `spike:*` npm scripts, the webtrigger module and both spike triggers. Dropped scope `read:confluence-content.summary` (it was only for the cancelled G-4.2); the four remaining scopes are each used (read:jira-work, search:confluence, read:page:confluence, storage:app). That scope change made Forge ask for `--approve MAJOR_VERSION_RULE` (v8.0.0 on development, `install --upgrade` done for Jira; Confluence already current). `forge lint`: 0 errors, 0 warnings; the only line is that approval notice. Logs: 0 errors after load and live events. Kept on purpose: 4 operational `console` lines (counts and failure notes, no issue text). Still to do for production: the approval flag applies again on the first production deploy.
