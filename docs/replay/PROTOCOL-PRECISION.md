@@ -32,3 +32,13 @@ marked as tuned on this sample.
 ## What this cannot show
 Apache developers are not a manufacturer's security team, and their wording may differ. The word list for
 missed candidates cannot find misses that use none of those words.
+
+## Amendment 1 (added after the Apache run, before any GitHub sentence was collected)
+The Apache run gave 282 sentences and **0 flags**, so it says nothing about how often a flag is right.
+A second source is added, judged by the same question and drawn the same way:
+
+- **GitHub issues** (public): for each CVE in `github.json` `selected`, the first 100 results of the search
+  `"<CVE id>" is:issue in:title,body`, sorted by GitHub's default relevance; titles and bodies split into
+  sentences the same way. Sentences with an email address or an `@` mention are dropped.
+
+The Apache result is reported as it is.

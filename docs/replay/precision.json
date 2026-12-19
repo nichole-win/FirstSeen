@@ -1,0 +1,126 @@
+{
+ "run": "2026-12-19",
+ "kevVersion": "2026.12.18",
+ "seed": 20261219,
+ "cves": 45,
+ "sentences": 282,
+ "flaggedTotal": 0,
+ "candidateTotal": 19,
+ "flagged": [],
+ "candidates": [
+  {
+   "issue": "RANGER-3785",
+   "cve": "CVE-2021-44228",
+   "sentence": "|Apache Log4j2 2.0-beta9 through 2.15.0|CVE-2021-44228|Critical|org.apache.logging.log4j:log4j-core|10.0/CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H|gav://org.apache.logging.log4j:log4j-core:2.13.3|Apache Log4j2 2.0-beta9 through 2.15.0 (excluding security releases 2.12.2, 2.12.3, and 2.3.1) JNDI features used in configuration, log messages, and parameters do not protect against attacker controlled LDAP and other JNDI related endpoints.",
+   "flagged": false
+  },
+  {
+   "issue": "OFBIZ-12558",
+   "cve": "CVE-2020-1938",
+   "sentence": "Documented: Possible authenticated attack related to Tomcat CVE-2020-1938 (OFBIZ-12558)",
+   "flagged": false
+  },
+  {
+   "issue": "LOG4J2-3221",
+   "cve": "CVE-2021-44228",
+   "sentence": "The {{zip -q -d log4j-core*.jar org/apache/logging/log4j/core/lookup/JndiLookup.class}} mitigation remains effective against the known CVE-2021-44228 JNDI-based RCE and DNS infoleak exploits for < 2.15.0.",
+   "flagged": false
+  },
+  {
+   "issue": "OFBIZ-12558",
+   "cve": "CVE-2020-1938",
+   "sentence": "Fixed: Possible authenticated attack related to Tomcat CVE-2020-1938 (OFBIZ-12558)",
+   "flagged": false
+  },
+  {
+   "issue": "OFBIZ-12449",
+   "cve": "CVE-2021-44228",
+   "sentence": "CVE-2021-44228: Apache Log4j2 JNDI features do not protect against attacker controlled LDAP and other JNDI related endpoints:",
+   "flagged": false
+  },
+  {
+   "issue": "LOG4J2-3221",
+   "cve": "CVE-2021-44228",
+   "sentence": "I noticed that the new CVE shared on the [dev@logging.apache.org|mailto:dev@logging.apache.org] mailing list only mentions that this vector provides DOS in log4j 2.15.0 - there is no documentation that it allows the exploitation of CVE-2021-44228 in <2.15.0 in some environments even when the recommended mitigation of applying log4j2.formatMsgNoLookups=true is applied.",
+   "flagged": false
+  },
+  {
+   "issue": "STORM-3814",
+   "cve": "CVE-2021-44228",
+   "sentence": "*** [CVE-2021-44228|https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2021-44228]: Apache Log4j2 JNDI features do not protect against attacker controlled LDAP and other JNDI related endpoints.",
+   "flagged": false
+  },
+  {
+   "issue": "LOG4J2-3230",
+   "cve": "CVE-2021-45046",
+   "sentence": "or is the removal of the JndiLookup class sufficient to not allow the CVE-2021-45105, CVE-2021-45046, and CVE-2021-44228 exploitation?",
+   "flagged": false
+  },
+  {
+   "issue": "CAMEL-20049",
+   "cve": "CVE-2023-46604",
+   "sentence": "You need to have an ActiveMQ server running for exploiting this CVE: https://github.com/oscerd/nice-cve-poc/tree/main/CVE-2023-46604",
+   "flagged": false
+  },
+  {
+   "issue": "LOG4J2-3221",
+   "cve": "CVE-2021-45046",
+   "sentence": "The 2.15.0 version is not known to be vulnerable to the CVE-2021-44228 JNDI-based RCE and DNS infoleak exploits via context lookups in an application configuration affected by CVE-2021-45046.",
+   "flagged": false
+  },
+  {
+   "issue": "LOG4J2-3221",
+   "cve": "CVE-2021-45046",
+   "sentence": "Applications using log4j pattern layouts including {{{}$\\{ctx:...{}}}} lookups with version 2.15.0 may still lead to ldap/ldaps connections to restricted local host addresses, if the attacker can control any of the {{org.apache.logging.log4j.ThreadContext}} values used in the configured context lookups affected by CVE-2021-45046.",
+   "flagged": false
+  },
+  {
+   "issue": "LOG4J2-3262",
+   "cve": "CVE-2021-45046",
+   "sentence": "The current description for CVE-2021-45046 says it includes attacks using non-default Pattern Layout with a Context Lookup in the configuration.",
+   "flagged": false
+  },
+  {
+   "issue": "OFBIZ-12558",
+   "cve": "CVE-2020-1938",
+   "sentence": "Improved: Possible authenticated attack related to Tomcat CVE-2020-1938 (OFBIZ-12558)",
+   "flagged": false
+  },
+  {
+   "issue": "JAMES-3685",
+   "cve": "CVE-2021-45046",
+   "sentence": "[CVE-2021-45046|https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2021-45046] Apache Log4j2 Thread Context Message Pattern and Context Lookup Pattern vulnerable to a denial of service attack.",
+   "flagged": false
+  },
+  {
+   "issue": "OFBIZ-12449",
+   "cve": "CVE-2021-44228",
+   "sentence": "CVE-2021-44228: Apache Log4j2 JNDI features do not protect against attacker",
+   "flagged": false
+  },
+  {
+   "issue": "LOG4J2-3221",
+   "cve": "CVE-2021-45046",
+   "sentence": "Applications using log4j pattern layouts including {{{}$\\{ctx:...{}}}} lookups with versions < 2.15 will remain vulnerable to CVE-2021-44228 JNDI-based RCE and DNS infoleak exploits regardless of the -{{{}Dlog4j2.formatMsgNoLookups=true{}}} mitigation, if the attacker can control any of the {{org.apache.logging.log4j.ThreadContext}} values used in the configured context lookups affected by CVE-2021-45046.",
+   "flagged": false
+  },
+  {
+   "issue": "OFBIZ-12558",
+   "cve": "CVE-2020-1938",
+   "sentence": "Possible authenticated attack related to Tomcat CVE-2020-1938",
+   "flagged": false
+  },
+  {
+   "issue": "OFBIZ-11848",
+   "cve": "CVE-2020-1938",
+   "sentence": "{quote}Fixed: Possible authenticated attack related to Tomcat CVE-2020-1938 (OFBIZ-12558)",
+   "flagged": false
+  },
+  {
+   "issue": "LUCENE-10303",
+   "cve": "CVE-2021-44228",
+   "sentence": "CVE-2021-44228: Apache Log4j2 JNDI features do not protect against attacker controlled LDAP and other JNDI related endpoints.",
+   "flagged": false
+  }
+ ]
+}
