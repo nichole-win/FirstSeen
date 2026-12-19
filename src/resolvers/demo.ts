@@ -37,7 +37,14 @@ export interface DemoDeps {
 export interface DemoTargets {
   projects: { key: string; name: string }[];
   spaces: { key: string; name: string }[];
+  /** Set when the spaces could not be listed: a plain sentence saying what to do. */
+  confluenceProblem?: string;
 }
+
+/** A site can have FirstSeen on Jira only (Confluence is optional at install). */
+const NO_CONFLUENCE =
+  'FirstSeen cannot reach Confluence on this site, and the demo needs it for the parts list. ' +
+  'Add Confluence to the site, then open the FirstSeen install link again and tick Confluence.';
 
 export type DemoResult =
   | { ok: true; productKey: string; caseId: string; pageId?: string; issueKey?: string }
@@ -76,10 +83,18 @@ export function makeDemo(deps: DemoDeps) {
       await requireAdmin();
       const [projects, spaces] = await Promise.all([
         deps.jira('GET', '/rest/api/3/project/search?maxResults=50&orderBy=name'),
-        deps.confluence('GET', '/wiki/api/v2/spaces?limit=100&type=global'),
+        // A Confluence failure must not hide the Jira list: null means "could not ask".
+        deps.confluence('GET', '/wiki/api/v2/spaces?limit=100&type=global').catch((error) => {
+          console.warn(`demo: could not list Confluence spaces: ${String(error).slice(0, 200)}`);
+          return null;
+        }),
       ]);
       const pick = (list: any[] = []) => list.map((x) => ({ key: String(x.key), name: String(x.name) }));
-      return { projects: pick(projects?.values), spaces: pick(spaces?.results) };
+      return {
+        projects: pick(projects?.values),
+        spaces: pick(spaces?.results),
+        ...(spaces === null ? { confluenceProblem: NO_CONFLUENCE } : {}),
+      };
     },
 
     async create(input: { projectKey?: unknown; spaceKey?: unknown }): Promise<DemoResult> {

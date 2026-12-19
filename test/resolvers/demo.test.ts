@@ -5,11 +5,12 @@ import { DEMO_CASE_ID, DEMO_CVE, DEMO_PRODUCT_KEY, makeDemo, type DemoApi } from
 import { memoryKv } from '../../src/store/memoryKv';
 import { getProduct } from '../../src/store/store';
 
-function setup({ admin = true, failIssue = false } = {}) {
+function setup({ admin = true, failIssue = false, noConfluence = false } = {}) {
   const calls: { product: 'jira' | 'confluence'; method: string; path: string; body?: any }[] = [];
   const scans: string[] = [];
   const reply = (product: 'jira' | 'confluence'): DemoApi => async (method, path, body) => {
     calls.push({ product, method, path, body });
+    if (noConfluence && product === 'confluence') throw new Error('Confluence said 404: {"status":404,"error":"Not Found"}');
     if (path.startsWith('/wiki/api/v2/spaces')) return { results: [{ id: '900', key: 'DOCS', name: 'Docs' }] };
     if (path === '/wiki/api/v2/pages') return { id: '555' };
     if (path.startsWith('/rest/api/3/project/search')) return { values: [{ key: 'ABC', name: 'Alpha' }] };
@@ -29,6 +30,17 @@ describe('one-click demo (G-10.2)', () => {
   it('lists the projects and spaces to choose from', async () => {
     const { demo } = setup();
     expect(await demo.targets()).toEqual({ projects: [{ key: 'ABC', name: 'Alpha' }], spaces: [{ key: 'DOCS', name: 'Docs' }] });
+  });
+
+  // Found on a clean Jira-only site (G-10.6): the Confluence 404 emptied both lists.
+  it('still lists the Jira projects when Confluence cannot be reached, and says what to do', async () => {
+    const { demo } = setup({ noConfluence: true });
+    const targets = await demo.targets();
+    expect(targets.projects).toEqual([{ key: 'ABC', name: 'Alpha' }]);
+    expect(targets.spaces).toEqual([]);
+    expect(targets.confluenceProblem).toMatch(/Add Confluence/);
+    // Plain words only: no status codes or response bodies.
+    expect(targets.confluenceProblem).not.toMatch(/404|\{/);
   });
 
   it('creates a parts-list page, an issue and a comment, saves the product and scans', async () => {

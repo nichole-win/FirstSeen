@@ -40,7 +40,7 @@ export function DemoCard({ onReady }: { onReady: (caseId: string) => void }) {
     }
   };
 
-  const nothing = targets && (targets.projects.length === 0 || targets.spaces.length === 0);
+  const nothing = targets && !targets.confluenceProblem && (targets.projects.length === 0 || targets.spaces.length === 0);
   return (
     <section className="card demo-card" aria-label="Try it on this site">
       <h2>Try it on this site, in about a minute</h2>
@@ -61,6 +61,7 @@ export function DemoCard({ onReady }: { onReady: (caseId: string) => void }) {
         </label>
         <button type="button" className="btn btn-primary btn-large" disabled={!project || !space || busy} onClick={run}>{busy ? 'Working…' : 'Create the demo'}</button>
       </div>
+      {targets?.confluenceProblem && <p role="alert" className="errors">{targets.confluenceProblem}</p>}
       {nothing && <p className="muted">The demo needs at least one Jira project and one Confluence space. Create them, then reopen this page.</p>}
       {status && <p role="status" className="muted">{status}</p>}
       {error && <p role="alert" className="errors">{error}</p>}
