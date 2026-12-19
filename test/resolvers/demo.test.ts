@@ -54,13 +54,27 @@ describe('one-click demo (G-10.2)', () => {
     expect(page.body.spaceId).toBe('900');
     expect(page.body.title).toContain('safe to delete');
     // The page really is a CycloneDX parts list the scanner can read.
-    expect(parseCycloneDx(storageToText(page.body.body.value)).components.map((c) => c.purl)).toEqual(['pkg:npm/react-server-dom-webpack@19.0.0']);
+    // G-14.1: several real parts, so a new site gets several real cases, not one scripted path.
+    expect(parseCycloneDx(storageToText(page.body.body.value)).components.map((c) => c.purl)).toEqual([
+      'pkg:npm/react-server-dom-webpack@19.0.0',
+      'pkg:npm/next@15.2.2',
+      'pkg:maven/org.apache.logging.log4j/log4j-core@2.14.1',
+      'pkg:maven/org.apache.tomcat.embed/tomcat-embed-core@10.1.34',
+      'pkg:npm/express@4.19.2',
+      'pkg:npm/lodash@4.17.20',
+    ]);
 
     const issue = calls.find((c) => c.path === '/rest/api/3/issue')!;
     expect(issue.body.fields.issuetype).toEqual({ id: '2' });
     expect(issue.body.fields.summary).toContain('safe to delete');
     expect(JSON.stringify(issue.body)).toContain(DEMO_CVE);
     expect(calls.some((c) => c.path === '/rest/api/3/issue/ABC-7/comment' && JSON.stringify(c.body).includes('actively exploited'))).toBe(true);
+
+    // Two more are mentioned by the team (their clocks can run); the others are only in the parts list.
+    const written = JSON.stringify(calls.filter((c) => c.path.startsWith('/rest/api/3/issue')).map((c) => c.body));
+    expect(written).toContain('CVE-2025-29927');
+    expect(written).toContain('CVE-2021-44228');
+    expect(written).not.toContain('CVE-2025-24813');
 
     expect(await getProduct(kv, DEMO_PRODUCT_KEY)).toMatchObject({ jiraProjectKeys: ['ABC'], confluenceSpaceKeys: ['DOCS'], sbom: { pageId: '555' } });
     expect(scans).toEqual([DEMO_PRODUCT_KEY]);

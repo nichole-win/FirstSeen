@@ -20,7 +20,19 @@ export const DEMO_PRODUCT_KEY = 'firstseen-demo';
 /** A real, well known entry in the CISA KEV catalogue (React Server Components). */
 export const DEMO_CVE = 'CVE-2025-55182';
 export const DEMO_CASE_ID = `${DEMO_PRODUCT_KEY}:${DEMO_CVE}`;
-const DEMO_PURL = 'pkg:npm/react-server-dom-webpack@19.0.0';
+/**
+ * The invented product's parts (G-14.1). The packages, versions and CVEs are real and public:
+ * the first four have flaws listed in CISA KEV (so they become cases), the last two have known
+ * flaws that nobody is reported to be attacking (so they correctly get none).
+ */
+const DEMO_PARTS = [
+  { name: 'react-server-dom-webpack', version: '19.0.0', purl: 'pkg:npm/react-server-dom-webpack@19.0.0' },
+  { name: 'next', version: '15.2.2', purl: 'pkg:npm/next@15.2.2' },
+  { name: 'log4j-core', version: '2.14.1', purl: 'pkg:maven/org.apache.logging.log4j/log4j-core@2.14.1' },
+  { name: 'tomcat-embed-core', version: '10.1.34', purl: 'pkg:maven/org.apache.tomcat.embed/tomcat-embed-core@10.1.34' },
+  { name: 'express', version: '4.19.2', purl: 'pkg:npm/express@4.19.2' },
+  { name: 'lodash', version: '4.17.20', purl: 'pkg:npm/lodash@4.17.20' },
+];
 const LABEL = 'FirstSeen demo (safe to delete)';
 
 /** One REST call that returns parsed JSON and throws a readable Error on failure. */
@@ -59,7 +71,7 @@ const sbom = JSON.stringify(
     specVersion: '1.6',
     version: 1,
     metadata: { component: { type: 'application', name: 'Demo web dashboard', version: '1.0' } },
-    components: [{ type: 'library', name: 'react-server-dom-webpack', version: '19.0.0', purl: DEMO_PURL }],
+    components: DEMO_PARTS.map((part) => ({ type: 'library', ...part })),
   },
   null,
   2,
@@ -144,8 +156,13 @@ export function makeDemo(deps: DemoDeps) {
           fields: {
             project: { key: projectKey },
             issuetype: { id: type.id },
-            summary: `${LABEL}: check our React server packages`,
-            description: adf(`Does ${DEMO_CVE} affect the web dashboard? We ship react-server-dom-webpack 19.0.0.`),
+            summary: `${LABEL}: check our web packages`,
+            // Three of the five get a "first mention", so their clocks can run. The other two stay
+            // unwritten on purpose: FirstSeen should show that nobody has noticed them yet.
+            description: adf(
+              `Does ${DEMO_CVE} affect the web dashboard? We ship react-server-dom-webpack 19.0.0. ` +
+                'Please also check CVE-2025-29927 for our Next.js front end and CVE-2021-44228 for the logging service.',
+            ),
           },
         });
         issueKey = String(issue.key);

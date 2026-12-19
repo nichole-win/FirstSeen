@@ -17,3 +17,12 @@ export function pickCase(cases: Pickable[], now: number): string | undefined {
   const best = open.reduce<Pickable | undefined>((top, c) => (!top || weight(c) > weight(top) ? c : top), undefined);
   return (best ?? cases[0])?.id;
 }
+
+/**
+ * The order of the case list (G-14.1): running clocks first, the longest running on top, then
+ * the cases nobody in the company has mentioned yet. Equals keep the order they arrived in.
+ */
+export function orderCases<T extends { arguable?: { at: string } }>(cases: T[]): T[] {
+  const started = (c: T) => (c.arguable ? Date.parse(c.arguable.at) : Number.MAX_SAFE_INTEGER);
+  return [...cases].sort((a, b) => started(a) - started(b));
+}

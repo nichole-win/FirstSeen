@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { deadlineBars, passedCount } from '../../../src/core/deadlines';
+import { orderCases } from '../../../src/core/pickCase';
 import type { CaseSummary } from '../../../src/resolvers/types';
 import { formatDuration } from './format';
 
@@ -48,7 +49,7 @@ export function CaseList({ cases, selected, onSelect, now, empty, onPreview }: {
   const archivedCount = cases.filter((c) => c.archived).length;
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return cases.filter((c) => (filter === 'archived' ? c.archived : !c.archived) && (!q || `${c.cveId} ${c.productName}`.toLowerCase().includes(q)));
+    return orderCases(cases.filter((c) => (filter === 'archived' ? c.archived : !c.archived) && (!q || `${c.cveId} ${c.productName}`.toLowerCase().includes(q))));
   }, [cases, filter, query]);
 
   return (

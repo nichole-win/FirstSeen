@@ -246,6 +246,12 @@ Aim: Specialized Industries track plus the Best Agents, Best MCP App and Best Ma
 - [x] **G-13.3** `[must]` A scan that is lost never leaves the product reading "scanning". **Done:** test passes; the stuck product in development can be scanned again.
   - *Note:* 19 Dec: found on development: the daily check's queue push was refused once (400, cause unknown) and the button stayed grey. Now marked failed, and silent scans are released after 20 minutes.
 
+## M14 · Not a single scripted path (19 Dec 2026)
+- [ ] **G-14.1** `[must]` The one-click demo makes several real cases from real packages, some with a clock and some nobody has mentioned; the list shows running clocks first. **Done:** tests pass; checked through the real scanner and on the development site.
+- [ ] **G-14.2** `[must]` The browser sandbox shows several sample cases in different states. **Done:** checked at 1100 and 390 px.
+- [ ] **G-14.3** `[must]` A large real parts list (several hundred components) scans correctly. **Done:** run through the real scanner; time and result written down.
+- [ ] **G-14.4** `[must]` Rovo agent and MCP tools tried for real (needed for the two bonus categories). **Done:** each of the four actions answered once, or the failure written down.
+
 ## M6 · Ship (leave enough time for this)
 - [x] **G-6.1** `[must]` Hardening: `forge lint` clean, no errors in `forge logs` during a full demo run, scopes minimal, spike code removed.
   - *Note:* Removed `src/spikes`, `test/spikes` (12 tests), `scripts/spikes`, the `spike:*` npm scripts, the webtrigger module and both spike triggers. Dropped scope `read:confluence-content.summary` (it was only for the cancelled G-4.2); the four remaining scopes are each used (read:jira-work, search:confluence, read:page:confluence, storage:app). That scope change made Forge ask for `--approve MAJOR_VERSION_RULE` (v8.0.0 on development, `install --upgrade` done for Jira; Confluence already current). `forge lint`: 0 errors, 0 warnings; the only line is that approval notice. Logs: 0 errors after load and live events. Kept on purpose: 4 operational `console` lines (counts and failure notes, no issue text). Still to do for production: the approval flag applies again on the first production deploy.
