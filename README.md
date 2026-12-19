@@ -145,7 +145,7 @@ Requirements: Node 24, the [Forge CLI](https://developer.atlassian.com/platform/
 
 ```bash
 npm install
-npm test                  # 457 unit tests (vitest), core + resolvers + agent actions
+npm test                  # 458 unit tests (vitest), core + resolvers + agent actions
 npm run typecheck
 npm run build:ui          # builds the Custom UI into static/ui/build
 forge lint

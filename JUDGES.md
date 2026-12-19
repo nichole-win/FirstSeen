@@ -21,7 +21,7 @@ clocks, the sourced evidence, the drafted CRA packet, and a replay of the week. 
 | Apache Jira: in 36 of 57 cases (63%) a downstream project first named the CVE over 24 h after listing; 47% allowing for library-only tickets | [rules](docs/replay/PROTOCOL.md), [results and limits](docs/replay/RESULTS.md) |
 | GitHub issues: of 547 pairs, 14% before listing, 12% within two days, 73% later | [rules](docs/replay/PROTOCOL-GITHUB.md), [results and limits](docs/replay/RESULTS-GITHUB.md) |
 | Your own tracker | **Check your own export** in the sandbox (the file stays in your browser) |
-| Decisions are deterministic, no model decides | `src/core/` (pure code), 457 tests: `npm test` |
+| Decisions are deterministic, no model decides | `src/core/` (pure code), 458 tests: `npm test` |
 | What is read, written and stored | [PRIVACY.md](PRIVACY.md) |
 
 ## What it does not do
