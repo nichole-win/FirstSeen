@@ -84,6 +84,20 @@ function GapBlock({ detail, now }: { detail: CaseDetail; now: number }) {
   }
   // Nobody has started the clock: the story is how long the evidence has been there.
   const waiting = clocks.arguable ? msSince(clocks.arguable.at, now) : undefined;
+  // Inside the first 24 hours the useful number is what is left, not how long it has been.
+  const left = waiting === undefined ? 0 : 24 * 3_600_000 - waiting;
+  if (clocks.arguable && waiting !== undefined && left > 0) {
+    return (
+      <div className="gap-block" role="status">
+        <div className="gap-label">Awareness clock not started · left of the 24 h early warning</div>
+        <div className="gap-number">{formatDuration(left)}</div>
+        <p className="gap-text">
+          Evidence suggests the arguable clock is running since {formatUtc(clocks.arguable.at)}.
+          {clocks.arguable.approximate && ' Approximate: a source gives the date only.'}
+        </p>
+      </div>
+    );
+  }
   if (clocks.arguable && waiting !== undefined) {
     return (
       <div className="gap-block" role="status">

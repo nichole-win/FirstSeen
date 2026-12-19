@@ -117,7 +117,8 @@ export function Timeline({ detail, onOpen }: { detail: CaseDetail; onOpen: (evid
             {layout.waiting && !past && (
               <g>
                 <line className="tl-now" x1={x(layout.nowX!)} x2={x(layout.nowX!)} y1={TOP - 6} y2={TOP + lanes.length * LANE_H} />
-                <text className="tl-clock-label tl-now-text" x={x(layout.nowX!)} y={TOP - 14} textAnchor="end">Now</text>
+                {/* Just after the clock starts the two lines nearly meet: keep one label. */}
+                {x(layout.nowX!) - x(layout.arguableX!) > 150 && <text className="tl-clock-label tl-now-text" x={x(layout.nowX!)} y={TOP - 14} textAnchor="end">Now</text>}
               </g>
             )}
             {/* day ticks */}
