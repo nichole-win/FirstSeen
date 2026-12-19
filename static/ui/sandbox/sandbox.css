@@ -7,3 +7,10 @@
 body:has(.panel) { background: var(--fs-surface); }
 /* styles.css gives .detail a display value, which would beat the hidden attribute. */
 .detail[hidden] { display: none; }
+
+/* G-10.3: check your own export */
+.export-check p { max-width: 76ch; }
+.export-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.export-table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 13px; }
+.export-table th, .export-table td { text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--fs-border); vertical-align: top; }
+.export-check { overflow-x: auto; }

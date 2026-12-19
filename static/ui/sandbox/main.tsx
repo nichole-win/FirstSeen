@@ -11,6 +11,7 @@ import { ErrorBoundary } from '../src/ErrorBoundary';
 import { IssuePanel } from '../src/IssuePanel';
 import { Intro } from '../src/Intro';
 import { Tour } from '../src/Tour';
+import { ExportCheck } from './ExportCheck';
 import '../src/styles.css';
 import './sandbox.css';
 import { host } from './bridge';
@@ -19,11 +20,12 @@ const REPO_URL = 'https://github.com/nichole-win/FirstSeen';
 // Set at build time (the INSTALL_URL repository variable). Empty until the app has an install link.
 const INSTALL_URL = import.meta.env.VITE_INSTALL_URL as string | undefined;
 
-type Surface = 'app' | 'issue' | 'page';
+type Surface = 'app' | 'issue' | 'page' | 'export';
 const SURFACES: { id: Surface; label: string }[] = [
   { id: 'app', label: 'FirstSeen page' },
   { id: 'issue', label: 'Jira issue panel' },
   { id: 'page', label: 'Confluence byline' },
+  { id: 'export', label: 'Check your own export' },
 ];
 
 const detail = sampleDetail();
@@ -35,7 +37,7 @@ function Sandbox() {
   // phone the card would cover the first number, so there it waits for the button.
   const [touring, setTouring] = useState(() => window.matchMedia('(min-width: 800px)').matches);
   const show = (next: Surface) => {
-    if (next !== 'app') host.surface = next;
+    if (next === 'issue' || next === 'page') host.surface = next;
     setSurface(next);
   };
   host.openFirstSeen = () => show('app');
@@ -64,7 +66,8 @@ function Sandbox() {
           <CaseView detail={detail} viewer={{ isAdmin: false }} sample onChanged={() => undefined} onError={setError} />
         </div>
 
-        {surface !== 'app' && (
+        {surface === 'export' && <ExportCheck />}
+        {(surface === 'issue' || surface === 'page') && (
           <section className="sandbox-host">
             <p className="muted">
               {surface === 'issue'
