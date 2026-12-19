@@ -5,7 +5,9 @@ import { DEMO_CASE_ID, DEMO_CVE, DEMO_PRODUCT_KEY, makeDemo, type DemoApi } from
 import { memoryKv } from '../../src/store/memoryKv';
 import { getProduct } from '../../src/store/store';
 
-function setup({ admin = true, failIssue = false, noConfluence = false } = {}) {
+const TASK_TYPES = [{ id: '1', name: 'Sub-task', subtask: true }, { id: '2', name: 'Task', subtask: false }];
+
+function setup({ admin = true, failIssue = false, noConfluence = false, issueTypes = TASK_TYPES as object[] } = {}) {
   const calls: { product: 'jira' | 'confluence'; method: string; path: string; body?: any }[] = [];
   const scans: string[] = [];
   const reply = (product: 'jira' | 'confluence'): DemoApi => async (method, path, body) => {
@@ -14,7 +16,7 @@ function setup({ admin = true, failIssue = false, noConfluence = false } = {}) {
     if (path.startsWith('/wiki/api/v2/spaces')) return { results: [{ id: '900', key: 'DOCS', name: 'Docs' }] };
     if (path === '/wiki/api/v2/pages') return { id: '555' };
     if (path.startsWith('/rest/api/3/project/search')) return { values: [{ key: 'ABC', name: 'Alpha' }] };
-    if (path.startsWith('/rest/api/3/project/')) return { issueTypes: [{ id: '1', name: 'Sub-task', subtask: true }, { id: '2', name: 'Task', subtask: false }] };
+    if (path.startsWith('/rest/api/3/project/')) return { issueTypes };
     if (path === '/rest/api/3/issue') {
       if (failIssue) throw new Error('Jira 400: Field "Team" is required.');
       return { key: 'ABC-7' };
@@ -62,6 +64,15 @@ describe('one-click demo (G-10.2)', () => {
 
     expect(await getProduct(kv, DEMO_PRODUCT_KEY)).toMatchObject({ jiraProjectKeys: ['ABC'], confluenceSpaceKeys: ['DOCS'], sbom: { pageId: '555' } });
     expect(scans).toEqual([DEMO_PRODUCT_KEY]);
+  });
+
+  // Found on a clean Service Management site (G-11.1): no "Task" type, and Epic came first.
+  it('creates an ordinary work item, not an epic, when the project has no Task type', async () => {
+    const { demo, calls } = setup({
+      issueTypes: [{ id: '10', name: 'Epic', subtask: false, hierarchyLevel: 1 }, { id: '11', name: 'Story', subtask: false, hierarchyLevel: 0 }],
+    });
+    await demo.create({ projectKey: 'ABC', spaceKey: 'DOCS' });
+    expect(calls.find((c) => c.path === '/rest/api/3/issue')!.body.fields.issuetype).toEqual({ id: '11' });
   });
 
   it('does not create anything twice: a second press only scans again', async () => {
