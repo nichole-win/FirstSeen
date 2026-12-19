@@ -295,3 +295,10 @@ body:has(.panel) { background: transparent; }
 .hero .mark-btn { border: 0; background: none; padding: 0; margin-left: 8px; font-size: 12px; font-weight: 600; color: var(--fs-primary); }
 .hero .mark-btn:hover:not(:disabled) { text-decoration: underline; }
 .hero .mark-btn:disabled { color: var(--fs-muted); }
+
+/* G-9.2: the time machine under the timeline */
+.replay { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+.replay input[type='range'] { flex: 1 1 220px; min-width: 0; }
+.replay-caption { margin: 8px 0 0; font-size: 15px; }
+.replay-late { color: #ae2a19; }
+.tl-head { stroke: #172b4d; stroke-width: 2; }

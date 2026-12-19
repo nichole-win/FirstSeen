@@ -1,8 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { formatDuration } from '../../../src/core/duration';
+import { replayAt, type ReplayState } from '../../../src/core/replayAt';
 import { layoutTimeline, LANES, type TimelineItem } from '../../../src/core/timeline';
 import type { Evidence, EvidenceKind } from '../../../src/core/types';
 import type { CaseDetail } from '../../../src/resolvers/types';
-import { formatEvidenceTime, shortDay, shortTime } from './format';
+import { formatEvidenceTime, formatUtc, shortDay, shortTime } from './format';
 import { sourceName } from './Icons';
 import { useNow } from './useWrite';
 
@@ -18,6 +20,7 @@ const TOP = 58; // room for the clock labels
 const LANE_H = 46;
 const AXIS_H = 28;
 const H = TOP + LANES.length * LANE_H + AXIS_H;
+const STEPS = 1000; // resolution of the replay slider
 
 const LANE_LABEL: Record<EvidenceKind, string> = { MENTIONED: 'Mentioned', AFFECTS_PRODUCT: 'Affects product', EXPLOITED: 'Exploited', ASSESSED: 'Assessed' };
 
@@ -32,6 +35,28 @@ export function Timeline({ detail, onOpen }: { detail: CaseDetail; onOpen: (evid
   const laneY = (lane: number) => TOP + lane * LANE_H + LANE_H / 2;
   const hovered = hover ? byId.get(hover) : undefined;
   const hasEvidence = evidence.length > 0;
+
+  // The time machine: `at` is how far along the axis the replay stands, 0 to STEPS.
+  // STEPS (the right end) means "not replaying": everything is drawn as usual.
+  const [at, setAt] = useState(STEPS);
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    if (!playing) return undefined;
+    const timer = setInterval(() => setAt((v) => Math.min(v + STEPS / 160, STEPS)), 50); // about 8 seconds end to end
+    return () => clearInterval(timer);
+  }, [playing]);
+  useEffect(() => { if (at >= STEPS) setPlaying(false); }, [at]);
+  const replaying = at < STEPS;
+  const t = layout.startMs + (at / STEPS) * (layout.endMs - layout.startMs);
+  const past = replaying ? replayAt(evidence, detail.case.startedAt, t) : undefined;
+  const head = at / STEPS;
+  const showArguable = !past || past.arguableAt !== undefined;
+  const showStarted = !past || past.started;
+  // While replaying, a shaded stretch ends at the playhead.
+  const shade = (band: { from: number; to: number }) => {
+    const to = past ? Math.min(band.to, head) : band.to;
+    return <rect className="tl-gap" x={x(band.from)} y={TOP} width={Math.max(x(to) - x(band.from), 1)} height={LANES.length * LANE_H} />;
+  };
   // When both clocks fall on the same UTC day the date alone cannot tell them apart: add HH:MM.
   const sameDay = !!clocks.arguable && !!clocks.started && clocks.arguable.at.slice(0, 10) === clocks.started.at.slice(0, 10);
   const clockText = (name: string, at: string) => `${name} · ${shortDay(at)}${sameDay ? ` ${shortTime(at)}` : ''}`;
@@ -66,11 +91,11 @@ export function Timeline({ detail, onOpen }: { detail: CaseDetail; onOpen: (evid
               </g>
             ))}
             {/* the gap, behind everything else */}
-            {layout.gap && <rect className="tl-gap" x={x(layout.gap.from)} y={TOP} width={Math.max(x(layout.gap.to) - x(layout.gap.from), 1)} height={LANES.length * LANE_H} />}
+            {layout.gap && showArguable && shade(layout.gap)}
             {/* nobody has started the clock: shade from the arguable clock to now */}
-            {layout.waiting && (
+            {layout.waiting && showArguable && shade(layout.waiting)}
+            {layout.waiting && !past && (
               <g>
-                <rect className="tl-gap" x={x(layout.waiting.from)} y={TOP} width={Math.max(x(layout.waiting.to) - x(layout.waiting.from), 1)} height={LANES.length * LANE_H} />
                 <line className="tl-now" x1={x(layout.nowX!)} x2={x(layout.nowX!)} y1={TOP - 6} y2={TOP + LANES.length * LANE_H} />
                 <text className="tl-clock-label tl-now-text" x={x(layout.nowX!)} y={TOP - 14} textAnchor="end">Now</text>
               </g>
@@ -83,13 +108,13 @@ export function Timeline({ detail, onOpen }: { detail: CaseDetail; onOpen: (evid
               </g>
             ))}
             {/* the two clocks */}
-            {layout.arguableX !== undefined && (
+            {layout.arguableX !== undefined && showArguable && (
               <g>
                 <line className="tl-clock tl-arguable" x1={x(layout.arguableX)} x2={x(layout.arguableX)} y1={TOP - 6} y2={TOP + LANES.length * LANE_H} />
                 <text className="tl-clock-label tl-arguable-text" x={x(layout.arguableX) + (argFirst ? -6 : 6)} y={TOP - 14} textAnchor={argFirst ? 'end' : 'start'}>{clockText('Arguable', clocks.arguable!.at)}</text>
               </g>
             )}
-            {layout.startedX !== undefined && (
+            {layout.startedX !== undefined && showStarted && (
               <g>
                 <line className="tl-clock tl-started" x1={x(layout.startedX)} x2={x(layout.startedX)} y1={startedEnd ? TOP - 24 : TOP - 6} y2={TOP + LANES.length * LANE_H} />
                 <text className="tl-clock-label tl-started-text" x={x(layout.startedX) + (argFirst && !startedEnd ? 6 : -6)} y={startedEnd ? TOP - 32 : TOP - 14} textAnchor={argFirst && !startedEnd ? 'start' : 'end'}>{clockText('Started', clocks.started!.at)}</text>
@@ -98,10 +123,19 @@ export function Timeline({ detail, onOpen }: { detail: CaseDetail; onOpen: (evid
             {/* evidence: a bar for a whole day (date-only sources), a dot for an exact time */}
             {layout.items.map((it) => {
               const e = byId.get(it.id);
-              if (!e) return null;
+              if (!e || (past && !past.visible.has(it.id))) return null;
               return <Mark key={it.id} it={it} e={e} cx={x(it.x)} cy={laneY(it.lane) + dyFor(it)} spanX={it.spanTo === undefined ? undefined : x(it.spanTo)} active={hover === it.id} onHover={setHover} onOpen={onOpen} />;
             })}
+            {replaying && <line className="tl-head" x1={x(head)} x2={x(head)} y1={TOP - 6} y2={TOP + LANES.length * LANE_H} />}
           </svg>
+          <div className="replay">
+            <button type="button" className="btn btn-primary" onClick={() => { if (!playing && !replaying) setAt(0); setPlaying(!playing); }}>
+              {playing ? 'Pause' : replaying ? 'Continue' : '▶ Replay how it unfolded'}
+            </button>
+            <input type="range" min={0} max={STEPS} value={at} aria-label="Move through time" aria-valuetext={replaying ? formatUtc(new Date(t).toISOString()) : 'Now: everything shown'} onChange={(ev) => { setPlaying(false); setAt(Number(ev.target.value)); }} />
+            {replaying && <button type="button" className="btn" onClick={() => { setPlaying(false); setAt(STEPS); }}>Show all</button>}
+          </div>
+          {past && <p className={`replay-caption${past.earlyWarningLeftMs !== undefined && past.earlyWarningLeftMs < 0 && !past.started ? ' replay-late' : ''}`}><strong>{formatUtc(new Date(t).toISOString())}</strong> {caption(past)}</p>}
           <p className="readout" aria-live="polite">
             {hovered ? describe(hovered) : <span className="muted">Hover or focus a dot for details; click it to open the evidence.</span>}
           </p>
@@ -109,6 +143,17 @@ export function Timeline({ detail, onOpen }: { detail: CaseDetail; onOpen: (evid
       )}
     </section>
   );
+}
+
+/** One plain sentence for the moment the replay stands on. */
+function caption(s: ReplayState): string {
+  if (s.arguableAt === undefined) {
+    const names = { internalMention: 'an internal mention', affects: 'a link to the product', exploited: 'a sign of exploitation' };
+    return `No arguable clock yet. Still missing: ${s.missing.map((m) => names[m]).join(', ')}.`;
+  }
+  const left = s.earlyWarningLeftMs!;
+  const window = left >= 0 ? `${formatDuration(left)} left of the 24 h early warning.` : `The 24 h early warning window closed ${formatDuration(-left)} ago.`;
+  return `The arguable clock is running. ${window} ${s.started ? 'A person has started the awareness clock.' : 'Nobody has started the awareness clock.'}`;
 }
 
 /** Items with an identical time in a row fan out vertically so none hides another. */
