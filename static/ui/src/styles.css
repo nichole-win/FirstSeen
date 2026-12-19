@@ -278,8 +278,8 @@ body:has(.tour-card) .page { padding-bottom: 240px; }
 @media (max-width: 600px) { .intro h1 { font-size: 24px; } .tour-card { right: 8px; bottom: 8px; width: calc(100vw - 16px); max-height: 45vh; overflow: auto; } }
 
 /* G-10.2: one-click demo */
-.demo-card { border-color: var(--fs-primary); margin-bottom: 10px; }
-.demo-card p { margin: 0 0 10px; max-width: 72ch; }
+.demo-card { border-color: var(--fs-primary); }
+.demo-card p, .demo-bare p { margin: 0 0 10px; max-width: 72ch; }
 .demo-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
 .demo-row label { display: grid; gap: 2px; font-weight: 600; min-width: 200px; }
 .demo-row select { font: inherit; padding: 6px 8px; border: 1px solid var(--fs-border); border-radius: 4px; background: var(--fs-card); color: var(--fs-text); max-width: 100%; }
@@ -400,3 +400,21 @@ h2 + .lead { margin: -4px 0 16px; }
   .row { grid-template-columns: minmax(0, 1fr) auto; }
   .row dd { grid-column: 1 / -1; grid-row: 2; }
 }
+
+/* =====================================================================
+   G-13.2: setup leads with the next action; the panel speaks in one sentence.
+   ===================================================================== */
+.products { display: flex; gap: 8px; flex-wrap: wrap; }
+.products .btn.active { border-color: var(--fs-primary); box-shadow: 0 0 0 1px var(--fs-primary); }
+details.card > summary { cursor: pointer; font-weight: 600; }
+details.card[open] > summary { margin-bottom: 14px; }
+summary:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--fs-primary); outline-offset: 2px; }
+.form h3 { margin: 10px 0 0; font-size: 15px; }
+.form h3:first-child { margin-top: 0; }
+.form details summary { cursor: pointer; color: var(--fs-muted); }
+.form details label { margin-top: 8px; }
+.progress-headline { margin: 0; font-size: 17px; font-weight: 700; }
+.progress > p + p { margin: 4px 0 10px; }
+.progress details { margin-top: 8px; }
+.progress summary { cursor: pointer; }
+.panel-gap { margin: 0; }

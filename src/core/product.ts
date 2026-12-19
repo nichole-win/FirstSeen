@@ -25,10 +25,10 @@ export function validateProduct(input: unknown): ProductResult {
   const errors: string[] = [];
 
   const key = String(i.key ?? '').trim();
-  if (!PRODUCT_KEY.test(key)) errors.push('Key: use lower-case letters, digits and "-", at most 40 characters, starting with a letter or digit.');
+  if (!PRODUCT_KEY.test(key)) errors.push('Product ID: use lower-case letters, digits and "-", at most 40 characters, starting with a letter or digit.');
 
   const name = String(i.name ?? '').trim();
-  if (!name || name.length > 100) errors.push('Name: required, at most 100 characters.');
+  if (!name || name.length > 100) errors.push('Product name: required, at most 100 characters.');
 
   const version = String(i.version ?? '').trim();
   if (version.length > 50) errors.push('Version: at most 50 characters.');
@@ -43,7 +43,7 @@ export function validateProduct(input: unknown): ProductResult {
 
   const sbom = (i.sbom ?? {}) as Record<string, unknown>;
   const pageId = String(sbom.pageId ?? '').trim();
-  if (pageId && !PAGE_ID.test(pageId)) errors.push('SBOM page id must be the number in the page URL.');
+  if (pageId && !PAGE_ID.test(pageId)) errors.push('Parts list: paste the address of the Confluence page, or its number.');
   if (sbom.attachmentId || sbom.issueKey) errors.push('Only an SBOM stored on a Confluence page is supported for now.');
 
   if (errors.length > 0) return { ok: false, errors };

@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import type { DemoTargets } from '../../../src/resolvers/demo';
 import { createDemo, getDemoTargets, getScanProgress } from './api';
 
-export function DemoCard({ onReady }: { onReady: (caseId: string) => void }) {
+/** `bare`: the card is already inside another one, so draw no frame and no second title. */
+export function DemoCard({ onReady, bare }: { onReady: (caseId: string) => void; bare?: boolean }) {
   const [targets, setTargets] = useState<DemoTargets>();
   const [project, setProject] = useState('');
   const [space, setSpace] = useState('');
@@ -42,8 +43,8 @@ export function DemoCard({ onReady }: { onReady: (caseId: string) => void }) {
 
   const nothing = targets && !targets.confluenceProblem && (targets.projects.length === 0 || targets.spaces.length === 0);
   return (
-    <section className="card demo-card" aria-label="Try it on this site">
-      <h2>Try it on this site, in about a minute</h2>
+    <section className={bare ? 'demo-bare' : 'card demo-card'} aria-label="Try it on this site">
+      {!bare && <h2>Try it on this site, in about a minute</h2>}
       <p>
         FirstSeen creates <strong>one parts-list page, one issue and one comment</strong>, all labelled “safe to delete”, then scans
         them. You get a real case whose 24-hour clock is running now. Nothing else is changed, and nothing is created until you press the button.

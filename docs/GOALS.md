@@ -240,7 +240,8 @@ Aim: Specialized Industries track plus the Best Agents, Best MCP App and Best Ma
 ## M13 · The other screens, plain first (19 Dec 2026)
 - [x] **G-13.1** `[must]` Proof asks two plain questions and the draft report shows one stage at a time, what a person must fill in first. **Done:** checked at 1100 and 390 px, and the administrator buttons seen.
   - *Note:* 19 Dec: decisions are worded buttons, mentions fold away, "Copy this report" added (test first). Draft screen height on the sample: 1033 px before, 730 after.
-- [ ] **G-13.2** `[must]` Setup leads with the next action and accepts a product name and a page address; the issue panel says in one sentence what happened. **Done:** tests pass; checked at 1100 and 390 px.
+- [x] **G-13.2** `[must]` Setup leads with the next action and accepts a product name and a page address; the issue panel says in one sentence what happened. **Done:** tests pass; checked at 1100 and 390 px.
+  - *Note:* 19 Dec: name makes the product ID (never reuses one), a pasted page address becomes the id, Scan now comes first. Setup height with a product: 1261 px before, 548 after. Form payload checked in a headless run.
 
 ## M6 · Ship (leave enough time for this)
 - [x] **G-6.1** `[must]` Hardening: `forge lint` clean, no errors in `forge logs` during a full demo run, scopes minimal, spike code removed.
