@@ -234,7 +234,8 @@ Aim: Specialized Industries track plus the Best Agents, Best MCP App and Best Ma
 ## M12 · Plain first and tested on real text (19 Dec 2026)
 - [x] **G-12.1** `[must]` A newcomer sees the answer, two dates and one next step; deadlines and word meanings open on request. **Done:** next-step rules tested; checked at 1280 and 390 px.
   - *Note:* 19 Dec: `src/core/nextStep.ts` (5 tests). Sandbox first screen: 316 words and 14 buttons before, 271 and 10 after. Tour no longer opens by itself.
-- [ ] **G-12.2** `[must]` Run the app's own evidence rules over real public issue text and report how often they are right, with the sample published. **Done:** rules written before judging; results and limits in `docs/replay/`.
+- [x] **G-12.2** `[must]` Run the app's own evidence rules over real public issue text and report how often they are right, with the sample published. **Done:** rules written before judging; results and limits in `docs/replay/`.
+  - *Note:* 19 Dec: 59/60 flags right but common wording was missed; rule extended; 21/22 new flags right on unread text. `docs/replay/RESULTS-PRECISION.md`.
 
 ## M6 · Ship (leave enough time for this)
 - [x] **G-6.1** `[must]` Hardening: `forge lint` clean, no errors in `forge logs` during a full demo run, scopes minimal, spike code removed.

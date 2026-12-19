@@ -337,3 +337,35 @@ describe('the seeded demo story', () => {
     for (const id of ['sbom-create', 'notes-create', 'mqtt-issue', 'mqtt-c1', 'notes-2']) expect(kindsFor(id)).toEqual([]);
   });
 });
+
+// Found by the accuracy run on public GitHub issues (G-12.2): common wording the rule missed.
+describe('findExploitationSignals: wording found in real text', () => {
+  const flagged = (text: string) => findExploitationSignals(text, extractIds(text)).length > 0;
+
+  it.each([
+    'Hackers are actively exploiting the critical vulnerability (CVE-2025-54236) in Adobe Commerce.',
+    'Attackers are exploiting CVE-2026-33017 against exposed servers.',
+    'CVE-2026-39987: Marimo RCE exploited in hours after disclosure',
+    'Marimo RCE Flaw CVE-2026-39987 Exploited Within 10 Hours of Disclosure',
+    'CVE-2026-42208 was exploited ~26 h after disclosure.',
+    'Critical Langflow Flaw CVE-2026-33017 Triggers Attacks within 20 Hours of Disclosure',
+    'Over 250 attacks hit Adobe Commerce via critical CVE-2025-54236 flaw',
+    'CISA Flags Craft CMS Vulnerability CVE-2025-23209 Amid Active Attacks',
+    'Threat Actors Exploit GeoServer Vulnerability CVE-2024-36401 to Launch Malware Campaigns',
+    "Trivy's release pipeline was compromised on 2026-03-19 (CVE-2026-33634).",
+    'CVE-2026-45321 is a credential-harvesting supply chain attack.',
+  ])('reads "%s" as exploitation', (text) => {
+    expect(flagged(text)).toBe(true);
+  });
+
+  it.each([
+    'CVE-2026-9082 can be exploited without authentication.',
+    'Real world exploitation PoC for CVE-2025-55182',
+    'Attackers could exploit CVE-2026-9082 to read data.',
+    'No attacks have been seen; if attackers exploit CVE-2026-9082, rotate keys.',
+    'We check whether the build server was compromised (CVE-2026-33634 scan).',
+    'An exploit module for CVE-2026-33017 was requested.',
+  ])('does not read "%s" as exploitation', (text) => {
+    expect(flagged(text)).toBe(false);
+  });
+});
