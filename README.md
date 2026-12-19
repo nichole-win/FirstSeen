@@ -54,7 +54,7 @@ FirstSeen measures it.
 | **Permission-aware opaque redaction** | Everywhere | Evidence from a Jira issue or Confluence page the *viewer* cannot open becomes a placeholder: time and kind stay (so the clocks stay honest), but text, links, issue keys, page ids and even the evidence id are replaced by an opaque hash. Applies to the case view, issue/page panels, packet, export and Rovo/MCP answers. |
 | **Human review, live clock shift** | Evidence list | Accept or reject each item with a reason. A banner shows exactly how the arguable clock moved ("shifted +2d 4h", "lost", "unchanged"). Rejecting is how a team says "this mention was not about our product". |
 | **CRA packet** | Case view | Fields grouped by the three reports, named after the CRA Art. 14 wording, with copy buttons, plus the evidence appendix. FirstSeen submits nothing: ENISA's platform has no public API. |
-| **One-click demo** | Setup & scan | An administrator picks a project and space; FirstSeen creates one parts-list page, one issue and one comment there, labelled "safe to delete", and scans them into a real case. |
+| **One-click demo** | Setup & scan | An administrator picks a project and space; FirstSeen creates one parts-list page, one issue and one comment there, labelled "safe to delete", and scans them into several real cases from real packages and CVEs. |
 | **One-click Sample Preview** | Top navigation, always visible | A read-only, made-up case with a 3 day 4 hour gap. Nothing is stored. Works with no setup. |
 
 No LLM decides anything. Every clock, ladder rung and redaction is deterministic and unit-tested. Rovo only explains and reads stored data; the app works fully without it.
@@ -65,11 +65,11 @@ From the browser sandbox, which runs the same UI components as the app, on sampl
 
 **Every clock is backed by evidence** you can open, accept or reject.
 
-![The evidence ladder: mentioned, affects our product, exploited, assessed](docs/assets/screens/evidence.png)
+![The Proof tab asks two questions: does it affect our product, and is it being attacked](docs/assets/screens/evidence.png)
 
-**The CRA Art. 14 packet** shows which fields are ready and which a person must fill in, with a SHA-256 digest on the export.
+**The draft report** shows one CRA Art. 14 stage at a time: first what only a person can fill in, then what the proof already answers. The export carries a SHA-256 digest.
 
-![The CRA packet with the early warning fields, copy buttons and downloads](docs/assets/screens/packet.png)
+![The draft early warning: one field to fill in, the rest written, with copy buttons](docs/assets/screens/packet.png)
 
 **On the Jira issue itself**, both clocks and the gap (the Confluence byline popup shows the same).
 
@@ -134,9 +134,9 @@ In a hurry? Open the [browser sandbox](https://nichole-win.github.io/FirstSeen/)
 1. Install FirstSeen on your site ([install link](<https://developer.atlassian.com/console/install/de5d8d5a-5c7d-430f-9fd1-f22b3a107486?signature=AYABeBITb7luZO%2F7IndbmHSIuzgAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBdZRwn1xBV9D%2BEsQ7VQdJlAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDJN3RU4Gr8%2FZV25mugIBEIA7DzAZhMhPx4xXCdTJQM9ylPQJIY%2BsVdFusofC2Jk7dT5fJBBiDWZgKla%2FoCf110gPeXXIRmH%2BW7pa9OwAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgEJoFHgcrQL44Ht1O06pNpUAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMqsIP9tOKOCgnTPk3AgEQgDvvodPQsoibc2J1CQn4diKYjMgu5kL4tT7fineYLA928w7%2Fb66ZWGClhdZ9XNbIDiXxxbHRRwGMiE9bmgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAXA%2FiMfbm14HqRctalLoF7oAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwpVMGvulJCIQqRKhMCARCAOxcIW8ubs55tMWktWVcD5tc7W8IsOv1%2F%2BaQVk99s66u8QU9Wr5%2BPR9JbtPKPxgy8NLMJTg5CIc7ZymB6AgAAAAAMAAAQAAAAAAAAAAAAAAAAAJIGx3wEE2dsnFvj%2Fm7FHvn%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADK1vZbMG8y%2Bh7jI3iTNgjQMC3G7rk%2Fe9Ymp5%2B%2FPbKsnoc6nhAp3xi6NruRxA3GNdMgg7L%2BgYt9XxI%2Bgy%2FCF99%2FxncY%3D&product=jira&product=confluence>)), then open **Jira → Apps → FirstSeen**.
 2. Press **See a sample case first**. No setup is needed. You see:
    - the two clocks and the **3 day 4 hour gap**,
-   - the evidence timeline and the ladder,
+   - the evidence timeline and the proof behind it,
    - the CRA packet with the SHA-256 digest and **Download .json**.
-3. To try it on your own data, open **Setup & scan**, enter a product (Jira project keys, Confluence space keys, the id of a page holding a CycloneDX SBOM) and press **Scan now**.
+3. To try it on your own data, open **Setup & scan**, enter a product (name, Jira project keys, Confluence space keys, and the address of a page holding a CycloneDX SBOM) and press **Save and scan**.
 4. Open a Jira issue that names a tracked CVE. In the right-hand column, under **Apps**, **FirstSeen** shows how many tracked CVEs it cites; open it for both clocks. On a Confluence page that names one, click **FirstSeen: N CVEs** under the title.
 5. Open Rovo chat, pick the FirstSeen agent and ask: *"Which cases have a passed or due-soon deadline?"* To use the same tools from Claude Code, follow [`skill.md`](skill.md) (a site admin must switch the tools on under Connected apps).
 6. In a case, **Reject** an evidence item with a reason and watch the banner report how the arguable clock moved. **Undo** restores it.
@@ -147,7 +147,7 @@ Requirements: Node 24, the [Forge CLI](https://developer.atlassian.com/platform/
 
 ```bash
 npm install
-npm test                  # 480 unit tests (vitest), core + resolvers + agent actions
+npm test                  # 496 unit tests (vitest), core + resolvers + agent actions
 npm run typecheck
 npm run build:ui          # builds the Custom UI into static/ui/build
 forge lint
@@ -158,7 +158,7 @@ forge install -e development --site <your-site>.atlassian.net --product jira
 forge install -e development --site <your-site>.atlassian.net --product confluence
 ```
 
-Then open **FirstSeen → Setup & scan**, enter a product (Jira project keys, Confluence space keys, SBOM page id) and press **Scan**.
+Then open **FirstSeen → Setup & scan**, enter a product (name, Jira project keys, Confluence space keys, parts-list page) and press **Save and scan**.
 
 Demo data: `npm run seed:setup` then `npm run seed:day` creates a fictional story in the `FSDEMO` project and space (needs a token in `.env`; never commit it). One story day per real day makes a more convincing history.
 

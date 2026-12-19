@@ -19,7 +19,7 @@ export interface NextStepInput {
 }
 
 export interface NextStep {
-  id: 'wait' | 'review' | 'start' | 'ew24' | 'notif72' | 'fix-date' | 'final14' | 'done';
+  id: 'wait' | 'raise' | 'review' | 'start' | 'ew24' | 'notif72' | 'fix-date' | 'final14' | 'done';
   title: string;
   detail: string;
   /** When the report in this step falls due, and whether that time is behind us. */
@@ -45,6 +45,11 @@ export function nextStep(input: NextStepInput, now: number): NextStep {
   const due = (at: string) => ({ dueAt: at, passed: Date.parse(at) <= now });
 
   if (!arguable && !started) {
+    // It affects the product and it is being attacked; the only thing missing is a person writing about it.
+    if (input.missing.length === 1 && input.missing[0] === 'internalMention') {
+      const detail = 'Evidence suggests it affects your product and is being attacked, but FirstSeen found nobody in your team writing about it. Open a Jira issue with its CVE number, then scan again.';
+      return { id: 'raise', title: 'Raise this with your team', detail };
+    }
     return { id: 'wait', title: 'Nothing to do yet', detail: `FirstSeen has not yet seen that ${input.missing.map((m) => MISSING[m]).join(', or that ')}.` };
   }
   if (!started) {

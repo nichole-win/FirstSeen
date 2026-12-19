@@ -10,7 +10,7 @@ import { OPAQUE_PREFIX, redactClocks, restrictEvidence, type Viewable } from '..
 import type { Case, Evidence, Product } from '../core/types';
 import type { KvStore } from '../store/kv';
 import { assessEvidence, clearAssessment, getCase, getProduct, listProducts, saveProduct, upsertCase } from '../store/store';
-import { beginScan, getProgress, type ScanEvent, type ScanProgress } from '../scan/scanner';
+import { getProgress, queueScan, type ScanEvent, type ScanProgress } from '../scan/scanner';
 import { loadCases, loadDetail, parseCaseId } from './cases';
 import type { CaseDetail, CaseResponse, CasesResponse, IssuePanelResponse } from './types';
 
@@ -215,8 +215,7 @@ export function makeHandlers(deps: HandlerDeps) {
     async startScan(productKey: unknown): Promise<{ jobId: string }> {
       await requireAdmin();
       if (typeof productKey !== 'string' || !(await getProduct(deps.kv, productKey))) throw new Error('Unknown product.');
-      const first = await beginScan(deps.kv, productKey);
-      return { jobId: await deps.pushScan(first) };
+      return { jobId: await queueScan(deps.kv, productKey, deps.pushScan) };
     },
 
     async getScanProgress(productKey: unknown): Promise<ScanProgress | null> {

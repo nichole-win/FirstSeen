@@ -16,15 +16,15 @@ describe('validateProduct', () => {
     expect(r).toEqual({ ok: true, product: { key: 'th-200', name: 'Heatwise TH-200', jiraProjectKeys: ['FSDEMO'], confluenceSpaceKeys: ['FSDEMO'], sbom: {} } });
   });
   it.each([
-    [{ ...good, key: 'Bad Key!' }, /Key:/],
-    [{ ...good, key: '' }, /Key:/],
-    [{ ...good, name: '' }, /Name:/],
+    [{ ...good, key: 'Bad Key!' }, /Product ID:/],
+    [{ ...good, key: '' }, /Product ID:/],
+    [{ ...good, name: '' }, /Product name:/],
     [{ ...good, jiraProjectKeys: ['A B OR 1=1'] }, /Jira project key/],
     [{ ...good, confluenceSpaceKeys: ['X" OR space = "Y'] }, /space key/],
     [{ ...good, jiraProjectKeys: [], confluenceSpaceKeys: [] }, /at least one/],
-    [{ ...good, sbom: { pageId: '12/../3' } }, /SBOM page id/],
+    [{ ...good, sbom: { pageId: '12/../3' } }, /Parts list/],
     [{ ...good, sbom: { issueKey: 'FS-1' } }, /Confluence page/],
-    [null, /Key:/],
+    [null, /Product ID:/],
   ])('rejects %j', (input, message) => {
     const r = validateProduct(input);
     expect(r.ok).toBe(false);

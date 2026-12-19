@@ -237,6 +237,25 @@ Aim: Specialized Industries track plus the Best Agents, Best MCP App and Best Ma
 - [x] **G-12.2** `[must]` Run the app's own evidence rules over real public issue text and report how often they are right, with the sample published. **Done:** rules written before judging; results and limits in `docs/replay/`.
   - *Note:* 19 Dec: 59/60 flags right but common wording was missed; rule extended; 21/22 new flags right on unread text. `docs/replay/RESULTS-PRECISION.md`.
 
+## M13 · The other screens, plain first (19 Dec 2026)
+- [x] **G-13.1** `[must]` Proof asks two plain questions and the draft report shows one stage at a time, what a person must fill in first. **Done:** checked at 1100 and 390 px, and the administrator buttons seen.
+  - *Note:* 19 Dec: decisions are worded buttons, mentions fold away, "Copy this report" added (test first). Draft screen height on the sample: 1033 px before, 730 after.
+- [x] **G-13.2** `[must]` Setup leads with the next action and accepts a product name and a page address; the issue panel says in one sentence what happened. **Done:** tests pass; checked at 1100 and 390 px.
+  - *Note:* 19 Dec: name makes the product ID (never reuses one), a pasted page address becomes the id, Scan now comes first. Setup height with a product: 1261 px before, 548 after. Form payload checked in a headless run.
+
+- [x] **G-13.3** `[must]` A scan that is lost never leaves the product reading "scanning". **Done:** test passes; the stuck product in development can be scanned again.
+  - *Note:* 19 Dec: found on development: the daily check's queue push was refused once (400, cause unknown) and the button stayed grey. Now marked failed, and silent scans are released after 20 minutes.
+
+## M14 · Not a single scripted path (19 Dec 2026)
+- [x] **G-14.1** `[must]` The one-click demo makes several real cases from real packages, some with a clock and some nobody has mentioned; the list shows running clocks first. **Done:** tests pass; checked through the real scanner and on the development site.
+  - *Note:* 19 Dec: real scanner with live feeds: 5 cases (3 with a clock) in 9 s. On development the old demo page was updated by hand (the app never edits), and the new cases appear.
+- [x] **G-14.2** `[must]` The browser sandbox shows several sample cases in different states. **Done:** checked at 1100 and 390 px.
+  - *Note:* 19 Dec: three invented cases. Found on the way: an attacked flaw nobody had written about read "Nothing to do yet" (now "Raise this with your team"), and a later date-only item was labelled "Earlier than shown". Tests first for the step.
+- [x] **G-14.3** `[must]` A large real parts list (several hundred components) scans correctly. **Done:** run through the real scanner; time and result written down.
+  - *Note:* 19 Dec: 228 npm, Maven and PyPI components: 12 s, 149 feed requests, 11 cases, no errors or notes. Run locally with the live feeds, not inside Forge (where each step may take 900 s).
+- [ ] **G-14.4** `[must]` Rovo agent and MCP tools tried for real (needed for the two bonus categories). **Done:** each of the four actions answered once, or the failure written down.
+  - *So far (19 Dec, development):* the Rovo agent answered one question using all four actions (6 open cases, both clocks, report readiness 5 of 6, exposure to CVE-2021-44228). Left: the outside MCP client (needs an administrator to switch it on).
+
 ## M6 · Ship (leave enough time for this)
 - [x] **G-6.1** `[must]` Hardening: `forge lint` clean, no errors in `forge logs` during a full demo run, scopes minimal, spike code removed.
   - *Note:* Removed `src/spikes`, `test/spikes` (12 tests), `scripts/spikes`, the `spike:*` npm scripts, the webtrigger module and both spike triggers. Dropped scope `read:confluence-content.summary` (it was only for the cancelled G-4.2); the four remaining scopes are each used (read:jira-work, search:confluence, read:page:confluence, storage:app). That scope change made Forge ask for `--approve MAJOR_VERSION_RULE` (v8.0.0 on development, `install --upgrade` done for Jira; Confluence already current). `forge lint`: 0 errors, 0 warnings; the only line is that approval notice. Logs: 0 errors after load and live events. Kept on purpose: 4 operational `console` lines (counts and failure notes, no issue text). Still to do for production: the approval flag applies again on the first production deploy.

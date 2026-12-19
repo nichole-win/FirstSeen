@@ -17,6 +17,14 @@ describe('nextStep: the one thing to do now (G-12.1)', () => {
     expect(step.detail).toContain('affects your product');
   });
 
+  // G-14.2: in the parts list and under attack, but nobody has written it down. That is not "nothing to do".
+  it('asks to raise a flaw that only nobody has mentioned', () => {
+    const step = nextStep({ missing: ['internalMention'], unreviewed: 2 }, now);
+    expect(step).toMatchObject({ id: 'raise', title: 'Raise this with your team' });
+    expect(step.detail).toContain('nobody');
+    expect(nextStep({ missing: ['internalMention', 'exploited'], unreviewed: 0 }, now).id).toBe('wait');
+  });
+
   it('asks to check unreviewed proof before the clock is started', () => {
     expect(nextStep({ ...base, started: undefined, unreviewed: 2 }, now)).toMatchObject({ id: 'review', title: 'Check the 2 pieces of proof' });
     expect(nextStep({ ...base, started: undefined, unreviewed: 1 }, now).title).toBe('Check 1 piece of proof');

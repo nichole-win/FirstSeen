@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { formatDuration } from '../../src/core/duration';
 import { layoutTimeline } from '../../src/core/timeline';
-import { sampleDetail, samplePacket } from '../../src/resolvers/sample';
+import { sampleCases, sampleDetail, samplePacket } from '../../src/resolvers/sample';
 
 describe('the sample case (preview mode)', () => {
   const d = sampleDetail();
@@ -25,5 +25,26 @@ describe('the sample case (preview mode)', () => {
     expect(p.fields).toHaveLength(16);
     expect(p.fields.find((f) => f.id === 'awareness')!.value).toContain('Started: 2026-12-11 14:00 UTC');
     expect(d.productName).toBe('Sample gateway');
+  });
+});
+
+describe('the sandbox sample list (G-14.2)', () => {
+  const [story, running, quiet] = sampleCases();
+  it('has three invented cases in three different states', () => {
+    expect(sampleCases()).toHaveLength(3);
+    expect(story!.id).toBe(sampleDetail().id);
+    // Clock running, nobody has confirmed awareness, and there is something to review.
+    expect(running!.arguable).toBeDefined();
+    expect(running!.started).toBeUndefined();
+    expect(running!.unreviewed).toBeGreaterThan(0);
+    // In the parts list and attacked, but nobody in the company has written about it.
+    expect(quiet!.arguable).toBeUndefined();
+    expect(quiet!.clocks.missing).toEqual(['internalMention']);
+  });
+  it('builds a report for each, all marked as the sample product', () => {
+    for (const c of sampleCases()) {
+      expect(c.productName).toBe('Sample gateway');
+      expect(samplePacket(c).fields).toHaveLength(16);
+    }
   });
 });

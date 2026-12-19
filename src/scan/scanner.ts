@@ -54,6 +54,8 @@ export interface ScanProgress {
   notes: string[];
   /** Items that failed (one issue or page); the scan went on without them. */
   errors: string[];
+  /** When the scan last saved this record. Not evidence: only used to spot a lost scan. */
+  updatedAt?: string;
 }
 
 export interface ScanDeps {
@@ -88,11 +90,31 @@ const fresh = (productKey: string): ScanProgress => ({
   errors: [],
 });
 
+/** Every save stamps the record, so a scan that goes silent can be told apart from a slow one. */
+async function saveProgress(kv: KvStore, progress: ScanProgress): Promise<void> {
+  progress.updatedAt = new Date().toISOString();
+  await kv.set(progressKey(progress.productKey), progress);
+}
+
 /** Reset progress for a new scan and return the first event. Throws if the product is unknown. */
 export async function beginScan(kv: KvStore, productKey: string): Promise<ScanEvent> {
   if (!(await getProduct(kv, productKey))) throw new Error(`unknown product "${productKey}"`);
-  await kv.set(progressKey(productKey), fresh(productKey));
+  await saveProgress(kv, fresh(productKey));
   return { type: 'sbom', productKey };
+}
+
+/**
+ * Begin a scan and hand its first step to the queue. If the queue refuses it, say so in the
+ * progress record: otherwise the product would read "scanning" for ever.
+ */
+export async function queueScan<T>(kv: KvStore, productKey: string, push: (first: ScanEvent) => Promise<T>): Promise<T> {
+  const first = await beginScan(kv, productKey);
+  try {
+    return await push(first);
+  } catch (error) {
+    await saveProgress(kv, { ...fresh(productKey), status: 'failed', errors: ['The scan could not be started. Press Scan now to try again.'] });
+    throw error;
+  }
 }
 
 function addUnique(list: string[], item: string): void {
@@ -264,7 +286,7 @@ export async function runStep(deps: ScanDeps, event: ScanEvent): Promise<{ next:
   if (!product) {
     progress.status = 'failed';
     addUnique(progress.errors, `Product "${event.productKey}" is not set up.`);
-    await deps.kv.set(progressKey(event.productKey), progress);
+    await saveProgress(deps.kv, progress);
     return { next: [], delaySeconds: 0 };
   }
   try {
@@ -274,18 +296,18 @@ export async function runStep(deps: ScanDeps, event: ScanEvent): Promise<{ next:
       : event.type === 'confluence' ? confluenceStep(deps, product, progress, event)
       : finishStep(deps, product, progress);
     const next = await run;
-    await deps.kv.set(progressKey(event.productKey), progress);
+    await saveProgress(deps.kv, progress);
     return { next, delaySeconds: 0 };
   } catch (error) {
     const attempt = (event.attempt ?? 0) + 1;
     if (attempt >= MAX_ATTEMPTS) {
       progress.status = 'failed';
       addUnique(progress.errors, `Step "${event.type}" failed ${attempt} times: ${String(error).slice(0, 160)}`);
-      await deps.kv.set(progressKey(event.productKey), progress);
+      await saveProgress(deps.kv, progress);
       return { next: [], delaySeconds: 0 };
     }
     addUnique(progress.notes, `Step "${event.type}" failed (attempt ${attempt}), trying again: ${String(error).slice(0, 120)}`);
-    await deps.kv.set(progressKey(event.productKey), progress);
+    await saveProgress(deps.kv, progress);
     return { next: [{ ...event, attempt }], delaySeconds: RETRY_DELAY_SECONDS };
   }
 }

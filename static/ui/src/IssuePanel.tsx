@@ -7,7 +7,7 @@ import { formatDuration, formatUtc } from './format';
 import { useNow } from './useWrite';
 
 const STATE_LABEL = { passed: 'Passed', 'due-soon': 'Due soon', open: 'Open', pending: 'Not set', submitted: 'Submitted' } as const;
-const SHORT_LABEL: Record<string, string> = { ew24: '24 h', notif72: '72 h', final14: 'Final' };
+const REPORT: Record<string, string> = { ew24: '24-hour report', notif72: '72-hour report', final14: 'Final report' };
 
 /** Open FirstSeen's own page, straight on the case when one is given. */
 function openFirstSeen(caseId?: string) {
@@ -70,23 +70,26 @@ function PanelCaseView({ c, now, canOpen }: { c: PanelCase; now: number; canOpen
       <div className="panel-top">
         <strong>{c.cveId}</strong>
         <span className="muted"> · {c.productName}</span>
-        {c.unreviewed > 0 && <span className="badge badge-amber" title="Evidence nobody has accepted or rejected yet.">{c.unreviewed} to review</span>}
+        {c.unreviewed > 0 && <span className="badge badge-amber" title="Proof nobody has accepted or rejected yet.">{c.unreviewed} to check</span>}
       </div>
-      <div className="panel-gap">
+      {/* One sentence a newcomer can follow, then the two dates it is made of. */}
+      <p className="panel-gap">
         {hasGap
-          ? <><span className={c.gapMs! > 0 ? 'panel-gap-value' : 'panel-gap-value gap-none'}>{formatDuration(Math.abs(c.gapMs!))}</span> <span className="muted small">{c.gapMs! > 0 ? 'gap: arguable clock began earlier' : 'started before the arguable clock'}</span></>
+          ? c.gapMs! > 0
+            ? <><span className="panel-gap-value">{formatDuration(c.gapMs!)}</span> passed between when you could have known and when someone said so.</>
+            : <>Someone said so <span className="panel-gap-value gap-none">{formatDuration(-c.gapMs!)}</span> before the evidence alone would show it.</>
           : waiting !== undefined
-            ? <><span className="panel-gap-value">{formatDuration(waiting)}</span> <span className="muted small">since the arguable clock; awareness clock not started</span></>
-            : <span className="muted">Gap: {c.arguable ? 'pending (awareness not started)' : 'not started'}</span>}
-      </div>
+            ? <><span className="panel-gap-value">{formatDuration(waiting)}</span> since you could have known. Nobody has said “we know” yet.</>
+            : <span className="muted">Not enough proof yet to date this.</span>}
+      </p>
       <dl className="panel-clocks">
-        <dt>Arguable</dt><dd>{c.arguable ? formatUtc(c.arguable.at) : 'not started'}</dd>
-        <dt>Started</dt><dd>{c.started ? formatUtc(c.started.at) : 'not started'}</dd>
+        <dt>Could have known</dt><dd>{c.arguable ? formatUtc(c.arguable.at) : 'no date yet'}</dd>
+        <dt>Someone said so</dt><dd>{c.started ? formatUtc(c.started.at) : 'nobody has yet'}</dd>
       </dl>
       {c.arguable && (
-        <ul className="panel-pills" aria-label="Deadlines of the arguable clock">
+        <ul className="panel-pills" aria-label="Report deadlines, counted from when you could have known">
           {deadlineBars(c.arguable, now, c.submissions).map((b) => (
-            <li key={b.stage}><span className="small">{SHORT_LABEL[b.stage]}</span> <span className={`state-pill state-${b.state}`}>{STATE_LABEL[b.state]}</span></li>
+            <li key={b.stage}><span className="small">{REPORT[b.stage]}</span> <span className={`state-pill state-${b.state}`}>{STATE_LABEL[b.state]}</span></li>
           ))}
         </ul>
       )}
