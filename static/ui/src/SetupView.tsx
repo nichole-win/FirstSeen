@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { keyFromName, pageIdFrom } from '../../../src/core/plainInput';
+import { isStalled } from '../../../src/core/scanStalled';
 import { SPACE_HINT } from '../../../src/core/product';
 import type { Product, ScanProgress } from '../../../src/resolvers/types';
 import { getScanProgress, saveProduct, startScan } from './api';
@@ -58,26 +59,34 @@ export function SetupView({ products, isAdmin, onSaved, onScanFinished, onDemoRe
   useEffect(() => {
     setProgress(null);
     if (!selected) return;
-    getScanProgress(selected).then(setProgress).catch(() => undefined);
+    getScanProgress(selected)
+      .then((p) => {
+        setProgress(p);
+        // A scan started earlier (or by the daily check) may still be going: follow it.
+        if (p?.status === 'running' && !isStalled(p, Date.now())) poll(selected, false);
+      })
+      .catch(() => undefined);
+    return stopPolling;
   }, [selected]);
 
-  const poll = (productKey: string) => {
+  /** `moveOn` shows the cases when the scan ends: only for a scan this person just started. */
+  function poll(productKey: string, moveOn: boolean) {
     stopPolling();
     polling.current = window.setInterval(async () => {
       try {
         const p = await getScanProgress(productKey);
         setProgress(p);
-        if (p && p.status !== 'running') { stopPolling(); if (p.status === 'done') finished.current(); }
+        if (p && p.status !== 'running') { stopPolling(); if (p.status === 'done' && moveOn) finished.current(); }
       } catch (e) { stopPolling(); setScanError(String(e)); }
     }, 2000);
-  };
+  }
 
   const scan = async (productKey: string) => {
     setScanError(undefined); setBusy(true);
     try {
       await startScan(productKey);
       setProgress(await getScanProgress(productKey));
-      poll(productKey);
+      poll(productKey, true);
     } catch (e) { setScanError(String(e).replace(/^Error: /, '')); } finally { setBusy(false); }
   };
 
@@ -98,7 +107,8 @@ export function SetupView({ products, isAdmin, onSaved, onScanFinished, onDemoRe
     } catch (e) { setErrors([String(e).replace(/^Error: /, '')]); } finally { setBusy(false); }
   };
 
-  const running = progress?.status === 'running';
+  const stalled = !!progress && isStalled(progress, Date.now());
+  const running = progress?.status === 'running' && !stalled;
   const fields = (
     <>
       <div className="form">
@@ -147,7 +157,7 @@ export function SetupView({ products, isAdmin, onSaved, onScanFinished, onDemoRe
             <p className="lead">Reads your Jira and Confluence, then asks the public lists whether anything you use is being attacked. It can take a few minutes.</p>
             <button className="btn btn-primary btn-large" disabled={!isAdmin || busy || running} onClick={() => scan(product.key)}>{running ? 'Scanning…' : 'Scan now'}</button>
             {scanError && <p className="errors" role="alert">{scanError}</p>}
-            {progress && <ProgressPanel p={progress} onSee={onScanFinished} />}
+            {progress && <ProgressPanel p={progress} stalled={stalled} onSee={onScanFinished} />}
           </section>
           <details className="card" aria-label="Product setup" open={settingsOpen} onToggle={(e) => setSettingsOpen(e.currentTarget.open)}>
             <summary>Product settings</summary>
@@ -171,11 +181,12 @@ export function SetupView({ products, isAdmin, onSaved, onScanFinished, onDemoRe
   );
 }
 
-function ProgressPanel({ p, onSee }: { p: ScanProgress; onSee: () => void }) {
+function ProgressPanel({ p, stalled, onSee }: { p: ScanProgress; stalled: boolean; onSee: () => void }) {
   // A stored record from an older version may lack fields: show it raw instead of crashing.
   if (!p.counts || !p.feeds || !p.errors || !p.notes) return <pre className="muted">Unrecognised scan record: {JSON.stringify(p)}</pre>;
   const headline =
-    p.status === 'running' ? `${PHASE[p.phase] ?? p.phase}…`
+    stalled ? 'The last scan stopped before it finished. Press Scan now to try again.'
+      : p.status === 'running' ? `${PHASE[p.phase] ?? p.phase}…`
       : p.status === 'failed' ? 'The scan did not finish.'
         : p.counts.cases === 0 ? 'Last scan: no cases found.' : `Last scan: ${plural(p.counts.cases, 'case')} found.`;
   return (
