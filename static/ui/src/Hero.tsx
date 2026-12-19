@@ -22,17 +22,17 @@ export function Hero(props: WriteProps) {
 
   return (
     <section className="card hero" aria-label="Two clocks">
+      {/* The one thing to read first: a single number and what it means, full width. */}
+      <div className="headline">
+        <GapBlock detail={detail} now={now} />
+        {!c.startedAt && (
+          <button className="btn btn-primary btn-large" disabled={busy || !viewer.isAdmin} onClick={() => run(() => startAwareness(detail.id))}
+            title={viewer.isAdmin ? 'Records now as the moment awareness was confirmed. This cannot be undone.' : 'Only a Jira administrator can start the clock'}>
+            Start awareness clock
+          </button>
+        )}
+      </div>
       <div className="hero-grid">
-        <div className="gap-col">
-          <GapBlock detail={detail} now={now} />
-        <div className="corrective">
-          <label htmlFor="corrective">Corrective measure available</label>
-          <input id="corrective" type="date" value={date} onChange={(e) => setDate(e.target.value)} disabled={!viewer.isAdmin || busy} />
-          <button className="btn btn-small" disabled={!viewer.isAdmin || busy || !date || date === c.correctiveAvailableAt?.slice(0, 10)} onClick={() => run(() => setCorrectiveDate(detail.id, date))}>Save</button>
-          {c.correctiveAvailableAt && <button className="btn btn-small" disabled={!viewer.isAdmin || busy} onClick={() => run(() => setCorrectiveDate(detail.id, null))}>Clear</button>}
-          <span className="tip" title="Starts the 14-day final report deadline (shown as the start of that day, UTC)."><InfoIcon /></span>
-        </div>
-        </div>
         <ClockColumn
           title="Arguable clock"
           tip={clocks.arguable
@@ -50,13 +50,14 @@ export function Hero(props: WriteProps) {
           clock={clocks.started}
           now={now}
           detail={detail}
-          action={!c.startedAt && (
-            <button className="btn btn-primary" disabled={busy || !viewer.isAdmin} onClick={() => run(() => startAwareness(detail.id))}
-              title={viewer.isAdmin ? 'Records now as the moment awareness was confirmed. This cannot be undone.' : 'Only a Jira administrator can start the clock'}>
-              Start awareness clock
-            </button>
-          )}
         />
+      </div>
+      <div className="corrective">
+        <label htmlFor="corrective">Corrective measure available</label>
+        <input id="corrective" type="date" value={date} onChange={(e) => setDate(e.target.value)} disabled={!viewer.isAdmin || busy} />
+        <button className="btn btn-small" disabled={!viewer.isAdmin || busy || !date || date === c.correctiveAvailableAt?.slice(0, 10)} onClick={() => run(() => setCorrectiveDate(detail.id, date))}>Save</button>
+        {c.correctiveAvailableAt && <button className="btn btn-small" disabled={!viewer.isAdmin || busy} onClick={() => run(() => setCorrectiveDate(detail.id, null))}>Clear</button>}
+        <span className="tip" title="Starts the 14-day final report deadline (shown as the start of that day, UTC)."><InfoIcon /></span>
       </div>
     </section>
   );
@@ -115,7 +116,7 @@ type Mark = (stage: DeadlineBar['stage'], submitted: boolean) => void;
  * the arguable clock only (the prudent one); the pill shows on both, because a report sent is
  * sent whichever clock is used.
  */
-function ClockColumn({ title, tip, clock, now, action, detail, canMark, onMark }: { title: string; tip: string; clock?: Clock; now: number; action?: React.ReactNode; detail: CaseDetail; canMark?: boolean; onMark?: Mark }) {
+function ClockColumn({ title, tip, clock, now, detail, canMark, onMark }: { title: string; tip: string; clock?: Clock; now: number; detail: CaseDetail; canMark?: boolean; onMark?: Mark }) {
   return (
     <div className="clock">
       <h3>{title} <span className="tip" title={tip}><InfoIcon /></span></h3>
@@ -147,7 +148,6 @@ function ClockColumn({ title, tip, clock, now, action, detail, canMark, onMark }
       ) : (
         <p className="clock-time muted">not started</p>
       )}
-      {action}
     </div>
   );
 }

@@ -35,7 +35,7 @@ FirstSeen measures it.
 | Feature | Where | Notes |
 |---|---|---|
 | **Two-clock SVG timeline** | Jira global page | Evidence plotted on one timeline. *Arguable* clock = the latest of first internal mention, evidence the product is affected, evidence of exploitation. *Started* clock = when a person confirmed awareness. The **gap** and the 24h / 72h / 14d deadlines are shown for both. |
-| **Jira Issue Panel** | Any Jira issue | The tracked CVEs this issue cites, with both clocks, the gap and deadline pills. |
+| **Jira issue context and panel** | Any Jira issue | The tracked CVEs this issue cites, with both clocks, the gap and deadline pills. |
 | **Confluence Content Byline** | Confluence pages | "FirstSeen: N CVEs" under the page title; opens a clocks popup (SBOM and security-note pages). |
 | **Rovo Agent + Atlassian MCP + `skill.md`** | Rovo chat, Claude Code and other MCP clients | Four **read-only** actions (`list-open-cases`, `get-case-clocks`, `get-cra-packet-readiness`, `check-cve-exposure`). They run as the person asking. See [`skill.md`](skill.md). |
 | **Daily KEV / OSV watchdog** | Forge scheduled trigger | Once a day: checks the CISA KEV feed for newly listed CVEs that match an open case, and queues an OSV re-check per product. |
@@ -125,7 +125,7 @@ In a hurry? Open the [browser sandbox](https://nichole-win.github.io/FirstSeen/)
    - the evidence timeline and the ladder,
    - the CRA packet with the SHA-256 digest and **Download .json**.
 3. To try it on your own data, open **Setup & scan**, enter a product (Jira project keys, Confluence space keys, the id of a page holding a CycloneDX SBOM) and press **Scan now**.
-4. On a Jira issue that names a tracked CVE, press the **apps button under the issue title** and choose **FirstSeen** to add the panel. On a Confluence page that names one, click **FirstSeen: N CVEs** under the title.
+4. Open a Jira issue that names a tracked CVE. In the right-hand column, under **Apps**, **FirstSeen** shows how many tracked CVEs it cites; open it for both clocks. On a Confluence page that names one, click **FirstSeen: N CVEs** under the title.
 5. Open Rovo chat, pick the FirstSeen agent and ask: *"Which cases have a passed or due-soon deadline?"* To use the same tools from Claude Code, follow [`skill.md`](skill.md) (a site admin must switch the tools on under Connected apps).
 6. In a case, **Reject** an evidence item with a reason and watch the banner report how the arguable clock moved. **Undo** restores it.
 

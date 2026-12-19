@@ -24,6 +24,19 @@ modules:
       resource: ui
       resolver:
         function: resolver
+  # G-8.7: the same view in the issue's right-hand column. Jira shows it on every issue without
+  # anyone adding it, and the label beside it says how many tracked CVEs the issue cites. Fields
+  # checked in the Forge docs (jira:issueContext). No new scopes.
+  jira:issueContext:
+    - key: firstseen-issue-context
+      title: FirstSeen
+      label: FirstSeen
+      icon: resource:ui;icon.svg
+      resource: ui
+      resolver:
+        function: resolver
+      dynamicProperties:
+        function: issue-context-props-fn
   # ---- M8.1: Rovo agent + read-only actions + MCP server -----------------------------------
   # Four READ-ONLY actions (actionVerb GET). They run as the person asking, so Jira and
   # Confluence apply that person's permissions (src/agent/actions.ts). Fields checked in the
@@ -176,6 +189,9 @@ modules:
     # Label of the Confluence byline item (src/resolvers/bylineProps.ts).
     - key: byline-props-fn
       handler: resolvers/bylineProps.bylineProps
+    # Label of the issue context module (src/resolvers/issueContextProps.ts).
+    - key: issue-context-props-fn
+      handler: resolvers/issueContextProps.issueContextProps
     # Rovo actions (M8.1), see src/agent/forge.ts.
     - key: act-list-cases
       handler: agent/forge.listOpenCases

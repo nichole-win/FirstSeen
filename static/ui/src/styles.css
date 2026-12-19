@@ -274,3 +274,24 @@ body:has(.panel) { background: transparent; }
 .tab-preview { font-weight: 500; font-size: 13px; }
 .digest { word-break: break-all; }
 .digest code { font-size: 11px; }
+
+/* G-8.7: one headline, then the two clocks, then the small print. */
+.hero { display: grid; gap: 14px; }
+.headline { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.headline .gap-block { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 18px; align-items: center; flex: 1; min-width: 280px; }
+.headline .gap-label { grid-column: 1 / -1; }
+.headline .gap-number { font-size: 56px; letter-spacing: -0.02em; margin: 0; white-space: nowrap; }
+.headline .gap-number.gap-pending { font-size: 26px; }
+.headline .gap-text { font-size: 14px; max-width: 46ch; }
+.btn-large { font-size: 15px; padding: 10px 18px; }
+.hero .hero-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hero .clock { gap: 8px; padding: 12px 14px; }
+.hero .deadline-list { gap: 10px; }
+.hero .corrective { border-top: 1px solid var(--fs-border); padding-top: 10px; font-size: 12px; color: var(--fs-muted); margin: 0; }
+.tl-now { stroke: var(--fs-muted); stroke-width: 1.5; }
+.tl-now-text { fill: var(--fs-muted); }
+@media (max-width: 900px) { .hero .hero-grid { grid-template-columns: minmax(0, 1fr); } .headline .gap-block { grid-template-columns: minmax(0, 1fr); } }
+/* "Mark as submitted" is an occasional action: a quiet link, so both clock columns stay level. */
+.hero .mark-btn { border: 0; background: none; padding: 0; margin-left: 8px; font-size: 12px; font-weight: 600; color: var(--fs-primary); }
+.hero .mark-btn:hover:not(:disabled) { text-decoration: underline; }
+.hero .mark-btn:disabled { color: var(--fs-muted); }
