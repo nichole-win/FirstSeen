@@ -212,7 +212,8 @@ Aim: Specialized Industries track plus the Best Agents, Best MCP App and Best Ma
 - [ ] **G-9.3** `[nice]` Check your own SBOM in the sandbox: a CycloneDX file matched against KEV in the browser, nothing uploaded. *Done:* feasibility checked first; drop it if the matching would not be honest.
 - [ ] **G-9.4** `[must]` Polish: readable timeline on a phone; the "Assessed" step no longer says "reached" over nothing.
 
-- [ ] **G-9.5** `[must]` Personal data report before sharing: weekly `privacy.reportPersonalData`, erase what it says (scope `report:personal-data`), correct PRIVACY.md. *Done:* tests, deployed, sharing turned on.
+- [x] **G-9.5** `[must]` Personal data report before sharing: weekly `privacy.reportPersonalData`, erase what it says (scope `report:personal-data`), correct PRIVACY.md. *Done:* tests, deployed, sharing turned on.
+  - *Note:* `src/scan/personalData.ts` (tests). Deployed to development (9.0.0) and production (3.0.0). First run seen in development logs: reported=1, unnamed=5 (old names without an id removed; a rescan restores them with ids). Console app renamed to FirstSeen; sharing with anyone is on.
 
 ## M6 · Ship (leave enough time for this)
 - [x] **G-6.1** `[must]` Hardening: `forge lint` clean, no errors in `forge logs` during a full demo run, scopes minimal, spike code removed.
