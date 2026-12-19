@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatDuration } from '../../../src/core/duration';
 import { replayAt, type ReplayState } from '../../../src/core/replayAt';
 import { layoutTimeline, LANES, type TimelineItem } from '../../../src/core/timeline';
@@ -13,8 +13,8 @@ import { useNow } from './useWrite';
  * vertical lines, and the gap between them shaded. Plain SVG, sized with attributes and
  * coloured with CSS classes (Forge's CSP blocks inline styles).
  */
-const W = 900; // drawing width in SVG units; the SVG scales to its container
-const LEFT = 128; // room for the row labels
+const WIDE = 900; // drawing width in SVG units; the SVG scales to its container
+const NARROW_BELOW = 600; // on a phone, draw at the real width so text is not shrunk
 const RIGHT = 16;
 const TOP = 58; // room for the clock labels
 const LANE_H = 46;
@@ -31,6 +31,19 @@ export function Timeline({ detail, onOpen }: { detail: CaseDetail; onOpen: (evid
   const [hover, setHover] = useState<string>();
   const byId = useMemo(() => new Map(evidence.map((e) => [e.id, e])), [evidence]);
 
+  // Scaling a 900-unit drawing into a phone screen makes its text unreadable, so below
+  // NARROW_BELOW the drawing is as wide as the screen and one unit is one pixel.
+  const box = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(WIDE);
+  useEffect(() => {
+    if (!box.current) return undefined;
+    const watch = new ResizeObserver(([entry]) => setWidth(entry!.contentRect.width));
+    watch.observe(box.current);
+    return () => watch.disconnect();
+  }, [evidence.length]);
+  const narrow = width < NARROW_BELOW;
+  const W = narrow ? Math.max(Math.round(width), 300) : WIDE;
+  const LEFT = narrow ? 76 : 128; // room for the row labels
   const x = (f: number) => LEFT + f * (W - LEFT - RIGHT);
   const laneY = (lane: number) => TOP + lane * LANE_H + LANE_H / 2;
   const hovered = hover ? byId.get(hover) : undefined;
@@ -64,7 +77,11 @@ export function Timeline({ detail, onOpen }: { detail: CaseDetail; onOpen: (evid
   // Put the two clock labels on opposite sides of their lines so they never overlap.
   const argFirst = layout.arguableX === undefined || layout.startedX === undefined || layout.arguableX <= layout.startedX;
   // A label that would run off the right edge sits on a second row, ending at its line.
-  const startedEnd = layout.startedX !== undefined && argFirst && x(layout.startedX) > W - RIGHT - 150;
+  // (On a phone it always takes the second row, so the two labels cannot collide.)
+  const startedNearRight = layout.startedX !== undefined && x(layout.startedX) > W - RIGHT - 150;
+  const startedEnd = layout.startedX !== undefined && argFirst && (narrow || startedNearRight);
+  // The arguable label normally ends at its line; near the left edge it starts there instead.
+  const argEnd = argFirst && !(layout.arguableX !== undefined && x(layout.arguableX) < 140);
 
   return (
     <section className="card" aria-label="Evidence timeline">
@@ -81,13 +98,13 @@ export function Timeline({ detail, onOpen }: { detail: CaseDetail; onOpen: (evid
       {!hasEvidence ? (
         <p className="muted">No evidence yet, so there is nothing to draw. Run a scan from Setup &amp; scan.</p>
       ) : (
-        <>
+        <div ref={box}>
           <svg className="timeline" viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Evidence on a time axis. Each dot opens its evidence.">
             {/* rows */}
             {LANES.map((k, i) => (
               <g key={k}>
                 <rect className={i % 2 === 0 ? 'tl-lane tl-lane-alt' : 'tl-lane'} x={LEFT} y={TOP + i * LANE_H} width={W - LEFT - RIGHT} height={LANE_H} />
-                <text className="tl-lane-label" x={LEFT - 10} y={laneY(i) + 4} textAnchor="end">{LANE_LABEL[k]}</text>
+                <text className="tl-lane-label" x={LEFT - 10} y={laneY(i) + 4} textAnchor="end">{narrow && k === 'AFFECTS_PRODUCT' ? 'Affects' : LANE_LABEL[k]}</text>
               </g>
             ))}
             {/* the gap, behind everything else */}
@@ -101,7 +118,7 @@ export function Timeline({ detail, onOpen }: { detail: CaseDetail; onOpen: (evid
               </g>
             )}
             {/* day ticks */}
-            {layout.ticks.map((t) => (
+            {layout.ticks.filter((_, i) => !narrow || layout.ticks.length <= 4 || i % 2 === 0).map((t) => (
               <g key={t.at}>
                 <line className="tl-tick" x1={x(t.x)} x2={x(t.x)} y1={TOP} y2={TOP + LANES.length * LANE_H} />
                 <text className="tl-axis-label" x={x(t.x)} y={H - 8} textAnchor="middle">{layout.tickUnit === 'hour' ? shortTime(t.at) : shortDay(t.at)}</text>
@@ -111,13 +128,13 @@ export function Timeline({ detail, onOpen }: { detail: CaseDetail; onOpen: (evid
             {layout.arguableX !== undefined && showArguable && (
               <g>
                 <line className="tl-clock tl-arguable" x1={x(layout.arguableX)} x2={x(layout.arguableX)} y1={TOP - 6} y2={TOP + LANES.length * LANE_H} />
-                <text className="tl-clock-label tl-arguable-text" x={x(layout.arguableX) + (argFirst ? -6 : 6)} y={TOP - 14} textAnchor={argFirst ? 'end' : 'start'}>{clockText('Arguable', clocks.arguable!.at)}</text>
+                <text className="tl-clock-label tl-arguable-text" x={x(layout.arguableX) + (argEnd ? -6 : 6)} y={TOP - 14} textAnchor={argEnd ? 'end' : 'start'}>{clockText('Arguable', clocks.arguable!.at)}</text>
               </g>
             )}
             {layout.startedX !== undefined && showStarted && (
               <g>
                 <line className="tl-clock tl-started" x1={x(layout.startedX)} x2={x(layout.startedX)} y1={startedEnd ? TOP - 24 : TOP - 6} y2={TOP + LANES.length * LANE_H} />
-                <text className="tl-clock-label tl-started-text" x={x(layout.startedX) + (argFirst && !startedEnd ? 6 : -6)} y={startedEnd ? TOP - 32 : TOP - 14} textAnchor={argFirst && !startedEnd ? 'start' : 'end'}>{clockText('Started', clocks.started!.at)}</text>
+                <text className="tl-clock-label tl-started-text" x={x(layout.startedX) + (argFirst && !(startedEnd && startedNearRight) ? 6 : -6)} y={startedEnd ? TOP - 32 : TOP - 14} textAnchor={argFirst && !(startedEnd && startedNearRight) ? 'start' : 'end'}>{clockText('Started', clocks.started!.at)}</text>
               </g>
             )}
             {/* evidence: a bar for a whole day (date-only sources), a dot for an exact time */}
@@ -139,7 +156,7 @@ export function Timeline({ detail, onOpen }: { detail: CaseDetail; onOpen: (evid
           <p className="readout" aria-live="polite">
             {hovered ? describe(hovered) : <span className="muted">Hover or focus a dot for details; click it to open the evidence.</span>}
           </p>
-        </>
+        </div>
       )}
     </section>
   );

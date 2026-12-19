@@ -210,7 +210,8 @@ Aim: Specialized Industries track plus the Best Agents, Best MCP App and Best Ma
 - [x] **G-9.2** `[must]` Time machine: a slider over a case, so evidence appears, the arguable clock starts and the 24 h runs out. *Done:* computed by `src/core` (tested), works in the sandbox and the app.
   - *Note:* `src/core/replayAt.ts` (4 tests) reuses `computeClocks`. Checked in headless Chrome on the sandbox and live on development with CVE-2026-48710.
 - [ ] **G-9.3** `[nice]` Check your own SBOM in the sandbox: a CycloneDX file matched against KEV in the browser, nothing uploaded. *Done:* feasibility checked first; drop it if the matching would not be honest.
-- [ ] **G-9.4** `[must]` Polish: readable timeline on a phone; the "Assessed" step no longer says "reached" over nothing.
+- [x] **G-9.4** `[must]` Polish: readable timeline on a phone; the "Assessed" step no longer says "reached" over nothing.
+  - *Note:* below 600 px the timeline is drawn at its real width; the Assessed step explains itself. Checked in headless Chrome at 390 and 1200 px.
 
 - [x] **G-9.5** `[must]` Personal data report before sharing: weekly `privacy.reportPersonalData`, erase what it says (scope `report:personal-data`), correct PRIVACY.md. *Done:* tests, deployed, sharing turned on.
   - *Note:* `src/scan/personalData.ts` (tests). Deployed to development (9.0.0) and production (3.0.0). First run seen in development logs: reported=1, unnamed=5 (old names without an id removed; a rescan restores them with ids). Console app renamed to FirstSeen; sharing with anyone is on.

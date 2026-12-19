@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Evidence, EvidenceKind } from '../../../src/core/types';
 import { assess, openLink } from './api';
-import { formatEvidenceTime } from './format';
+import { formatEvidenceTime, formatUtc } from './format';
 import { Bar, CheckIcon, CrossIcon, InfoIcon, SourceIcon, sourceName, UndoIcon } from './Icons';
 import { useWrite, type WriteProps } from './useWrite';
 
@@ -34,6 +34,13 @@ function sourcePart(e: Evidence): string {
   else if (e.ref.changeId) bits.push('description change');
   if (e.ref.version) bits.push(`page version ${e.ref.version}`);
   return bits.join(' · ');
+}
+
+/** The Assessed step is worked out from the Accept decisions, so it has no items of its own: say so. */
+function assessedNote(evidence: Evidence[], reached: boolean): string {
+  if (!reached) return 'Accept at least one item under “Affects our product” and one under “Exploited” to reach this step.';
+  const latest = evidence.flatMap((e) => (e.assessment?.decision === 'accepted' ? [e.assessment.at] : [])).sort().pop();
+  return `A person accepted the evidence above${latest ? ` (latest decision ${formatUtc(latest)})` : ''}.`;
 }
 
 /** The review progress: how many affects/exploited items a person has accepted or rejected. */
@@ -69,6 +76,7 @@ export function EvidencePanel(props: WriteProps & { focusId?: string }) {
                   <span className="tip" title={rung.hint}><InfoIcon /></span>
                   {reached.has(rung.kind) ? <span className="badge badge-green">reached</span> : <span className="badge badge-grey">not yet</span>}
                 </h3>
+                {rung.kind === 'ASSESSED' && items.length === 0 && <p className="muted">{assessedNote(detail.evidence, reached.has('ASSESSED'))}</p>}
                 <ul className="evidence">{items.map((e) => <EvidenceCard key={e.id} e={e} props={props} focused={props.focusId === e.id} />)}</ul>
               </div>
             </li>
