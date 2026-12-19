@@ -219,9 +219,9 @@ Aim: Specialized Industries track plus the Best Agents, Best MCP App and Best Ma
 ## M10 · Beat the field on the judge's path (19 Dec 2026)
 - [x] **G-10.1** `[must]` First 30 seconds: a short introduction wherever the app or sandbox opens, a guided tour that ends on the replay, the biggest gap opened first, no empty "Assessed" row. *Done:* a stranger can say what the app does without scrolling; tour works on desktop and phone. *Note:* checked headless at 1280px and 390px; the in-Jira view is checked after the dev deploy.
 - [x] **G-10.2** `[must]` One-click demo on the judge's own site: an admin picks a project and space, FirstSeen creates labelled demo issues and a parts-list page there and scans them. *Done:* scopes checked in the docs, tests, a real case appears on the dev site. *Note:* scopes checked against the API specs; a real case appeared on the dev site about 25 s after one press (project CLSD, space EO). Not yet tried on a clean site.
-- [ ] **G-10.3** `[must]` More proof: a second real-data test with rules pushed before fetching, and "check your own Jira export" in the sandbox (read in the browser, nothing uploaded). *Done:* results published as they come out, with limits.
+- [x] **G-10.3** `[must]` More proof: a second real-data test with rules pushed before fetching, and "check your own Jira export" in the sandbox (read in the browser, nothing uploaded). *Done:* results published as they come out, with limits. *Note:* GitHub replay, 547 pairs: 14% before listing, 12% within two days, 73% later (`docs/replay/RESULTS-GITHUB.md`); export check in the sandbox.
 - [x] **G-10.4** `[must]` Design pass: less plain, same clarity. *Done:* before and after screenshots at desktop and phone width. *Note:* clocks colour-coded to the timeline, headline band, round deadline bars, segmented case tabs; screenshots checked headless.
-- [ ] **G-10.5** `[must]` `JUDGES.md`: a 3-minute path and every number linked to its proof.
+- [x] **G-10.5** `[must]` `JUDGES.md`: a 3-minute path and every number linked to its proof. *Note:* linked from the README; its install step is true once M10 is merged and deployed to production.
 
 ## M6 · Ship (leave enough time for this)
 - [x] **G-6.1** `[must]` Hardening: `forge lint` clean, no errors in `forge logs` during a full demo run, scopes minimal, spike code removed.

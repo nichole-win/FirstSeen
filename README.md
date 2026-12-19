@@ -17,9 +17,13 @@ A Forge app for Jira and Confluence, built for Codegeist 2026 (category: **Apps 
 
 ---
 
+**Judging?** [JUDGES.md](JUDGES.md) is one page: a 3-minute path, with every number linked to its proof.
+
 ## Does the gap happen outside our demo?
 
 We replayed public Apache issue trackers against CISA's list of exploited vulnerabilities, with the rules [written first](docs/replay/PROTOCOL.md). In 57 cases where a project shipped someone else's affected component, the tracker first named the CVE more than 24 hours after the listing in 36 (63%). 52 of those 57 are Log4Shell, and allowing for tickets that named only the library lowers the figure to 47%. [Full results and limits](docs/replay/RESULTS.md).
+
+A [second test](docs/replay/RESULTS-GITHUB.md) on public GitHub issues (547 repository–vulnerability pairs) found the id written down before the listing in 14%, within two days of it in 12%, and later in 73%. To try your own tracker, use **Check your own export** in the sandbox: the file stays in your browser.
 
 ## The problem: the awareness gap in EU CRA Article 14
 
@@ -141,7 +145,7 @@ Requirements: Node 24, the [Forge CLI](https://developer.atlassian.com/platform/
 
 ```bash
 npm install
-npm test                  # 450 unit tests (vitest), core + resolvers + agent actions
+npm test                  # 456 unit tests (vitest), core + resolvers + agent actions
 npm run typecheck
 npm run build:ui          # builds the Custom UI into static/ui/build
 forge lint
