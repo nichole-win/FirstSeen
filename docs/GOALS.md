@@ -205,7 +205,8 @@ Aim: Specialized Industries track plus the Best Agents, Best MCP App and Best Ma
   - *Note:* `layoutTimeline` takes an injected `now` (tested); new `jira:issueContext` with a CVE-count label (no new scopes). Checked live on FSDEMO-3 and CVE-2025-55182.
 
 ## M9 · Proof and a moment to remember (19 Dec 2026)
-- [ ] **G-9.1** `[must]` Real-data replay: public Apache Jira against CISA KEV. *Done:* rules pushed before any date is fetched (`docs/replay/PROTOCOL.md`), script with tests, results and limits published as they come out, linked from the README.
+- [x] **G-9.1** `[must]` Real-data replay: public Apache Jira against CISA KEV. *Done:* rules pushed before any date is fetched (`docs/replay/PROTOCOL.md`), script with tests, results and limits published as they come out, linked from the README.
+  - *Note:* `scripts/replay/`. Primary set: 36 of 57 late (63%), 47% allowing for library-name tickets (post-hoc, labelled). 52 of 57 are Log4Shell.
 - [ ] **G-9.2** `[must]` Time machine: a slider over a case, so evidence appears, the arguable clock starts and the 24 h runs out. *Done:* computed by `src/core` (tested), works in the sandbox and the app.
 - [ ] **G-9.3** `[nice]` Check your own SBOM in the sandbox: a CycloneDX file matched against KEV in the browser, nothing uploaded. *Done:* feasibility checked first; drop it if the matching would not be honest.
 - [ ] **G-9.4** `[must]` Polish: readable timeline on a phone; the "Assessed" step no longer says "reached" over nothing.

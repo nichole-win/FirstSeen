@@ -16,6 +16,10 @@ A Forge app for Jira and Confluence, built for Codegeist 2026 (category: **Apps 
 
 ---
 
+## Does the gap happen outside our demo?
+
+We replayed public Apache issue trackers against CISA's list of exploited vulnerabilities, with the rules [written first](docs/replay/PROTOCOL.md). In 57 cases where a project shipped someone else's affected component, the tracker first named the CVE more than 24 hours after the listing in 36 (63%). 52 of those 57 are Log4Shell, and allowing for tickets that named only the library lowers the figure to 47%. [Full results and limits](docs/replay/RESULTS.md).
+
 ## The problem: the awareness gap in EU CRA Article 14
 
 Since **11 September 2026** the EU Cyber Resilience Act requires manufacturers of products with digital elements to report an **actively exploited vulnerability** to ENISA and the national CSIRT:
@@ -135,7 +139,7 @@ Requirements: Node 24, the [Forge CLI](https://developer.atlassian.com/platform/
 
 ```bash
 npm install
-npm test                  # 427 unit tests (vitest), core + resolvers + agent actions
+npm test                  # 431 unit tests (vitest), core + resolvers + agent actions
 npm run typecheck
 npm run build:ui          # builds the Custom UI into static/ui/build
 forge lint
