@@ -68,7 +68,7 @@ Data stays in Forge storage while the app is installed. Evidence and cases are n
 - Least privilege: write access is used only by the one-click demo described above; two egress hosts.
 - Backend logic runs on Forge's managed runtime. The app has no public endpoints (no web triggers).
 - Logs contain counts and failure notes only, not issue or page text.
-- The decision logic is deterministic, open to review in the source and covered by automated tests (457 at the time of writing), including tests that confirm restricted issue keys, page ids and evidence ids never appear in the case payload or in Rovo action answers.
+- The decision logic is deterministic, open to review in the source and covered by automated tests (458 at the time of writing), including tests that confirm restricted issue keys, page ids and evidence ids never appear in the case payload or in Rovo action answers.
 - The Atlassian Forge platform provides hosting, authentication, encryption in transit and at rest, and tenant isolation. FirstSeen relies on those platform controls and adds none of its own beyond those listed above.
 
 ## Not legal advice
