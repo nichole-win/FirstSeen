@@ -250,7 +250,8 @@ Aim: Specialized Industries track plus the Best Agents, Best MCP App and Best Ma
 - [ ] **G-14.1** `[must]` The one-click demo makes several real cases from real packages, some with a clock and some nobody has mentioned; the list shows running clocks first. **Done:** tests pass; checked through the real scanner and on the development site.
 - [x] **G-14.2** `[must]` The browser sandbox shows several sample cases in different states. **Done:** checked at 1100 and 390 px.
   - *Note:* 19 Dec: three invented cases. Found on the way: an attacked flaw nobody had written about read "Nothing to do yet" (now "Raise this with your team"), and a later date-only item was labelled "Earlier than shown". Tests first for the step.
-- [ ] **G-14.3** `[must]` A large real parts list (several hundred components) scans correctly. **Done:** run through the real scanner; time and result written down.
+- [x] **G-14.3** `[must]` A large real parts list (several hundred components) scans correctly. **Done:** run through the real scanner; time and result written down.
+  - *Note:* 19 Dec: 228 npm, Maven and PyPI components: 12 s, 149 feed requests, 11 cases, no errors or notes. Run locally with the live feeds, not inside Forge (where each step may take 900 s).
 - [ ] **G-14.4** `[must]` Rovo agent and MCP tools tried for real (needed for the two bonus categories). **Done:** each of the four actions answered once, or the failure written down.
 
 ## M6 · Ship (leave enough time for this)
