@@ -37,7 +37,6 @@ export const CheckIcon = () => <Svg><path d="M3.5 8.5l3 3 6-6.5" /></Svg>;
 export const CrossIcon = () => <Svg><path d="M4 4l8 8M12 4l-8 8" /></Svg>;
 export const UndoIcon = () => <Svg><path d="M5.5 3.5L3 6l2.5 2.5" /><path d="M3 6h6a3.5 3.5 0 010 7H6" /></Svg>;
 export const InfoIcon = () => <Svg><circle cx="8" cy="8" r="6" /><path d="M8 7.2V11M8 5v.1" /></Svg>;
-export const ChevronIcon = () => <Svg><path d="M5 6.5l3 3 3-3" /></Svg>;
 export const ArchiveIcon = () => <Svg><rect x="2" y="3" width="12" height="3" rx="1" /><path d="M3 6v6.5h10V6M6.5 9h3" /></Svg>;
 
 /** A thin horizontal bar, drawn in SVG so no inline style is needed. `fraction` is 0 to 1. */

@@ -237,6 +237,11 @@ Aim: Specialized Industries track plus the Best Agents, Best MCP App and Best Ma
 - [x] **G-12.2** `[must]` Run the app's own evidence rules over real public issue text and report how often they are right, with the sample published. **Done:** rules written before judging; results and limits in `docs/replay/`.
   - *Note:* 19 Dec: 59/60 flags right but common wording was missed; rule extended; 21/22 new flags right on unread text. `docs/replay/RESULTS-PRECISION.md`.
 
+## M13 · The other screens, plain first (19 Dec 2026)
+- [x] **G-13.1** `[must]` Proof asks two plain questions and the draft report shows one stage at a time, what a person must fill in first. **Done:** checked at 1100 and 390 px, and the administrator buttons seen.
+  - *Note:* 19 Dec: decisions are worded buttons, mentions fold away, "Copy this report" added (test first). Draft screen height on the sample: 1033 px before, 730 after.
+- [ ] **G-13.2** `[must]` Setup leads with the next action and accepts a product name and a page address; the issue panel says in one sentence what happened. **Done:** tests pass; checked at 1100 and 390 px.
+
 ## M6 · Ship (leave enough time for this)
 - [x] **G-6.1** `[must]` Hardening: `forge lint` clean, no errors in `forge logs` during a full demo run, scopes minimal, spike code removed.
   - *Note:* Removed `src/spikes`, `test/spikes` (12 tests), `scripts/spikes`, the `spike:*` npm scripts, the webtrigger module and both spike triggers. Dropped scope `read:confluence-content.summary` (it was only for the cancelled G-4.2); the four remaining scopes are each used (read:jira-work, search:confluence, read:page:confluence, storage:app). That scope change made Forge ask for `--approve MAJOR_VERSION_RULE` (v8.0.0 on development, `install --upgrade` done for Jira; Confluence already current). `forge lint`: 0 errors, 0 warnings; the only line is that approval notice. Logs: 0 errors after load and live events. Kept on purpose: 4 operational `console` lines (counts and failure notes, no issue text). Still to do for production: the approval flag applies again on the first production deploy.

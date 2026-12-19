@@ -2,14 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import type { Evidence, EvidenceKind } from '../../../src/core/types';
 import { assess, openLink } from './api';
 import { formatEvidenceTime, formatUtc } from './format';
-import { Bar, CheckIcon, CrossIcon, InfoIcon, SourceIcon, sourceName, UndoIcon } from './Icons';
+import { CheckIcon, CrossIcon, SourceIcon, sourceName, UndoIcon } from './Icons';
 import { useWrite, type WriteProps } from './useWrite';
 
-const RUNGS: { kind: EvidenceKind; title: string; hint: string }[] = [
-  { kind: 'MENTIONED', title: 'Mentioned', hint: 'The CVE appears in Jira or Confluence.' },
-  { kind: 'AFFECTS_PRODUCT', title: 'Affects our product', hint: 'A component in the SBOM is in the affected range.' },
-  { kind: 'EXPLOITED', title: 'Exploited', hint: 'A feed or internal text says it is being exploited.' },
-  { kind: 'ASSESSED', title: 'Assessed', hint: 'A person accepted the affects and exploited evidence. Accept at least one affects item and one exploited item.' },
+/** The two questions a person answers, in plain words. Plain mentions are background and fold away. */
+const QUESTIONS: { kind: EvidenceKind; title: string; hint: string }[] = [
+  { kind: 'AFFECTS_PRODUCT', title: 'Does it affect our product?', hint: 'A part in your parts list (SBOM) is an affected version.' },
+  { kind: 'EXPLOITED', title: 'Is it being attacked?', hint: 'A public list or your own text says attackers are using it.' },
 ];
 
 /** Where to send the reader: the exact Jira issue/comment or Confluence page version. */
@@ -36,53 +35,52 @@ function sourcePart(e: Evidence): string {
   return bits.join(' · ');
 }
 
-/** The Assessed step is worked out from the Accept decisions, so it has no items of its own: say so. */
+/** The Assessed step is worked out from the Accept decisions: say what it took, or what is left. */
 function assessedNote(evidence: Evidence[], reached: boolean): string {
-  if (!reached) return 'Accept at least one item under “Affects our product” and one under “Exploited” to reach this step.';
+  if (!reached) return 'The check is complete once you accept at least one item under each question.';
   const latest = evidence.flatMap((e) => (e.assessment?.decision === 'accepted' ? [e.assessment.at] : [])).sort().pop();
-  return `A person accepted the evidence above${latest ? ` (latest decision ${formatUtc(latest)})` : ''}.`;
+  return `A person has checked both answers${latest ? ` (latest decision ${formatUtc(latest)})` : ''}.`;
 }
 
-/** The review progress: how many affects/exploited items a person has accepted or rejected. */
-function reviewProgress(evidence: Evidence[]) {
-  const needs = evidence.filter((e) => e.kind === 'AFFECTS_PRODUCT' || e.kind === 'EXPLOITED');
-  return { done: needs.filter((e) => e.assessment).length, total: needs.length };
-}
+/** How many affects/exploited items this viewer could still check. Hidden sources cannot be checked. */
+const waiting = (evidence: Evidence[]) =>
+  evidence.filter((e) => (e.kind === 'AFFECTS_PRODUCT' || e.kind === 'EXPLOITED') && !e.assessment && !e.restricted).length;
 
 export function EvidencePanel(props: WriteProps & { focusId?: string }) {
-  const { detail } = props;
+  const { detail, viewer } = props;
   const reached = new Set(detail.ladder.reached);
-  const { done, total } = reviewProgress(detail.evidence);
+  const left = waiting(detail.evidence);
+  const card = (e: Evidence) => <EvidenceCard key={e.id} e={e} props={props} focused={props.focusId === e.id} />;
+  const mentions = detail.evidence.filter((e) => e.kind === 'MENTIONED');
   return (
     <section className="card" aria-label="Evidence">
-      <div className="card-head">
-        <h2>Evidence</h2>
-        {total > 0 && (
-          <div className="progress-line" title="Affects and exploited items a person has accepted or rejected. The Assessed step needs at least one of each accepted.">
-            <span>Reviewed {done} of {total}</span>
-            <Bar fraction={total ? done / total : 0} className={done === total ? 'state-open' : 'state-due-soon'} />
+      <h2>Proof</h2>
+      <p className="lead">
+        {left === 0
+          ? 'Nothing is waiting for a check.'
+          : `${left} ${left === 1 ? 'item waits' : 'items wait'} for a check. ${viewer.isAdmin ? 'Open each source and say if it is right.' : 'A Jira administrator accepts or rejects each one.'}`}
+      </p>
+      {QUESTIONS.map((q) => {
+        const items = detail.evidence.filter((e) => e.kind === q.kind);
+        return (
+          <div key={q.kind} className="question">
+            <h3>
+              {q.title}
+              {reached.has(q.kind) ? <span className="badge badge-green">Evidence suggests yes</span> : <span className="badge badge-grey">No proof yet</span>}
+            </h3>
+            <p className="muted small">{q.hint}</p>
+            <ul className="evidence">{items.map(card)}</ul>
           </div>
-        )}
-      </div>
-      <ol className="ladder">
-        {RUNGS.map((rung) => {
-          const items = detail.evidence.filter((e) => e.kind === rung.kind);
-          return (
-            <li key={rung.kind} className={reached.has(rung.kind) ? 'rung reached' : 'rung'}>
-              <span className="dot" aria-hidden="true" />
-              <div className="rung-body">
-                <h3>
-                  {rung.title}
-                  <span className="tip" title={rung.hint}><InfoIcon /></span>
-                  {reached.has(rung.kind) ? <span className="badge badge-green">reached</span> : <span className="badge badge-grey">not yet</span>}
-                </h3>
-                {rung.kind === 'ASSESSED' && items.length === 0 && <p className="muted">{assessedNote(detail.evidence, reached.has('ASSESSED'))}</p>}
-                <ul className="evidence">{items.map((e) => <EvidenceCard key={e.id} e={e} props={props} focused={props.focusId === e.id} />)}</ul>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
+        );
+      })}
+      <p className="muted">{assessedNote(detail.evidence, reached.has('ASSESSED'))}</p>
+      {mentions.length > 0 && (
+        // Opens by itself when the timeline sent the reader to one of these items.
+        <details className="more" open={mentions.some((e) => e.id === props.focusId) || undefined}>
+          <summary>Where it was mentioned <span className="muted">{mentions.length}</span></summary>
+          <ul className="evidence">{mentions.map(card)}</ul>
+        </details>
+      )}
     </section>
   );
 }
@@ -133,7 +131,7 @@ function EvidenceCard({ e, props, focused }: { e: Evidence; props: WriteProps; f
             ? <span className="source" title="Sample source: there is nothing to open.">{sourceTitle(e)}</span>
             : <a className="source" href={href} onClick={(ev) => { ev.preventDefault(); void openLink(sourcePath(e)); }}>{sourceTitle(e)} ↗</a>}
           <span className="muted">{when}</span>
-          {e.basis === 'inferred' && <span className="badge badge-amber" title="Read from wording or dated by a quick search; a person should confirm it.">inferred</span>}
+          {e.basis === 'inferred' && <span className="badge badge-amber" title="Read from wording or dated by a quick search; a person should confirm it.">read from wording</span>}
           {a && <span className={a.decision === 'accepted' ? 'badge badge-green' : 'badge badge-red'}>{a.decision} by {who}</span>}
         </div>
         {part && <div className="muted small">{part}</div>}
@@ -147,14 +145,19 @@ function EvidenceCard({ e, props, focused }: { e: Evidence; props: WriteProps; f
             <button className="btn btn-small" disabled={busy} onClick={() => setPending(null)}>Cancel</button>
           </div>
         )}
+        {viewer.isAdmin && !pending && (
+          <div className="decide">
+            {a
+              ? <button className="btn btn-small" disabled={busy} onClick={() => decide('clear')}><UndoIcon /> Undo</button>
+              : (
+                <>
+                  <button className="btn btn-small" disabled={busy} onClick={() => setPending('accepted')}><CheckIcon /> Yes, this is right</button>
+                  <button className="btn btn-small" disabled={busy} onClick={() => setPending('rejected')}><CrossIcon /> No, leave it out</button>
+                </>
+              )}
+          </div>
+        )}
       </div>
-      {viewer.isAdmin && !pending && (
-        <div className="item-actions">
-          <button className="icon-btn icon-accept" title="Accept: this evidence is right" aria-label="Accept this evidence" disabled={busy || a?.decision === 'accepted'} onClick={() => setPending('accepted')}><CheckIcon /></button>
-          <button className="icon-btn icon-reject" title="Reject: exclude this evidence from the clocks" aria-label="Reject this evidence" disabled={busy || a?.decision === 'rejected'} onClick={() => setPending('rejected')}><CrossIcon /></button>
-          {a && <button className="icon-btn" title="Undo the decision" aria-label="Undo the decision" disabled={busy} onClick={() => decide('clear')}><UndoIcon /></button>}
-        </div>
-      )}
     </li>
   );
 }
