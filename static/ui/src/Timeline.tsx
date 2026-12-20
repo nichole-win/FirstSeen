@@ -54,16 +54,16 @@ export function Timeline({ detail, replay, onOpen }: { detail: CaseDetail; repla
   const showStarted = !past || past.started;
   // When both clocks fall on the same UTC day the date alone cannot tell them apart: add HH:MM.
   const sameDay = !!clocks.arguable && !!clocks.started && clocks.arguable.at.slice(0, 10) === clocks.started.at.slice(0, 10);
-  const clockText = (name: string, at: string) => `${name} · ${shortDay(at)}${sameDay ? ` ${shortTime(at)}` : ''}`;
+  const clockText = (name: string, at: string) => `${name} · ${shortDay(at)}${sameDay || !narrow ? ` ${shortTime(at)}` : ''}`;
 
   // Put the two clock labels on opposite sides of their lines so they never overlap.
   const argFirst = layout.arguableX === undefined || layout.startedX === undefined || layout.arguableX <= layout.startedX;
   // A label that would run off the right edge sits on a second row, ending at its line.
   // (On a phone it always takes the second row, so the two labels cannot collide.)
-  const startedNearRight = layout.startedX !== undefined && x(layout.startedX) > W - RIGHT - 190;
+  const startedNearRight = layout.startedX !== undefined && x(layout.startedX) > W - RIGHT - 210;
   const startedEnd = layout.startedX !== undefined && argFirst && (narrow || startedNearRight);
   // The arguable label normally ends at its line; near the left edge it starts there instead.
-  const argEnd = argFirst && !(layout.arguableX !== undefined && x(layout.arguableX) < 190);
+  const argEnd = argFirst && !(layout.arguableX !== undefined && x(layout.arguableX) < (narrow ? 140 : 210));
 
   // Labels take one row above the drawing, or two when they would collide.
   // With no clock at all there is nothing to label.
@@ -96,6 +96,8 @@ export function Timeline({ detail, replay, onOpen }: { detail: CaseDetail; repla
               <g key={k}>
                 <rect className={i % 2 === 0 ? 'tl-lane tl-lane-alt' : 'tl-lane'} x={LEFT} y={LANES_Y + i * LANE_H} width={W - LEFT - RIGHT} height={LANE_H} />
                 <text className="tl-lane-label" x={LEFT - 10} y={laneY(i) + 4} textAnchor="end">{narrow ? LANE_LABEL[k].replace('In our', 'Our').replace('Being attacked', 'Attacked') : LANE_LABEL[k]}</text>
+                {/* An empty row is the answer to "what is missing?", so it says so. */}
+                {!replaying && !layout.items.some((it) => it.kind === k) && <text className="tl-empty" x={LEFT + 12} y={laneY(i) + 4}>Nothing found yet</text>}
               </g>
             ))}
             {/* the 24 hours running out, then everything after them */}
@@ -154,11 +156,25 @@ export function Timeline({ detail, replay, onOpen }: { detail: CaseDetail; repla
             {replaying && <button type="button" className="btn" onClick={() => replay.seek(STEPS)}>Show all</button>}
           </div>}
           <p className="readout" aria-live="polite">
-            {hovered ? describe(hovered) : <span className="muted">Each dot is one piece of evidence. Click it to see the source.{layout.items.some((i) => i.clamped) && ' An arrow marks a date outside this range.'}</span>}
+            {hovered ? describe(hovered) : <Why detail={detail} onOpen={onOpen} />}
           </p>
         </div>
       )}
     </section>
+  );
+}
+
+const PART_KIND: Record<string, EvidenceKind> = { internalMention: 'MENTIONED', affects: 'AFFECTS_PRODUCT', exploited: 'EXPLOITED' };
+
+/** Why the clock starts where it does: the rule in one sentence, and the item that completed it. */
+function Why({ detail: { clocks, evidence }, onOpen }: { detail: CaseDetail; onOpen: (id: string) => void }) {
+  const kind = PART_KIND[clocks.decidedBy ?? ''];
+  const last = clocks.arguable && evidence.find((e) => e.kind === kind && e.observedAt === clocks.arguable!.at && e.assessment?.decision !== 'rejected' && !e.restricted);
+  return (
+    <span className="muted">
+      The 24 hours start once all three rows have evidence.
+      {last && <> Last to arrive: <button type="button" className="link-btn" onClick={() => onOpen(last.id)}>{last.ref.title ?? last.ref.issueKey ?? sourceName(last.source)}</button></>}
+    </span>
   );
 }
 

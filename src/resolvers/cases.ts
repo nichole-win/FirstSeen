@@ -51,6 +51,7 @@ export async function loadDetail(kv: KvStore, id: unknown, overrides: Evidence[]
     submissions: stored.submissions,
     arguable: clocks.arguable,
     started: clocks.started,
+    missing: clocks.missing,
     unreviewed: evidence.filter((e) => (e.kind === 'AFFECTS_PRODUCT' || e.kind === 'EXPLOITED') && !e.assessment).length,
     case: stored,
     product,

@@ -64,11 +64,10 @@ export function EvidencePanel(props: WriteProps & { focusId?: string }) {
         const items = detail.evidence.filter((e) => e.kind === q.kind);
         return (
           <div key={q.kind} className="question">
-            <h3>
+            <h3 title={q.hint}>
               {q.title}
               {reached.has(q.kind) ? <span className="badge badge-green">Evidence suggests yes</span> : <span className="badge badge-grey">No proof yet</span>}
             </h3>
-            <p className="muted small">{q.hint}</p>
             <ul className="evidence">{items.map(card)}</ul>
           </div>
         );
@@ -90,6 +89,9 @@ function EvidenceCard({ e, props, focused }: { e: Evidence; props: WriteProps; f
   const { busy, run } = useWrite(props);
   const [pending, setPending] = useState<'accepted' | 'rejected' | null>(null);
   const [reason, setReason] = useState('');
+  // A decided item folds to one line; what still needs a person stays open.
+  const [open, setOpen] = useState(!e.assessment || focused);
+  useEffect(() => { if (focused) setOpen(true); }, [focused]);
   const ref = useRef<HTMLLIElement>(null);
   // Arriving from a timeline dot: bring this card into view.
   useEffect(() => { if (focused) ref.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, [focused]);
@@ -133,7 +135,9 @@ function EvidenceCard({ e, props, focused }: { e: Evidence; props: WriteProps; f
           <span className="muted">{when}</span>
           {e.basis === 'inferred' && <span className="badge badge-amber" title="Read from wording or dated by a quick search; a person should confirm it.">read from wording</span>}
           {a && <span className={a.decision === 'accepted' ? 'badge badge-green' : 'badge badge-red'}>{a.decision} by {who}</span>}
+          {a && <button type="button" className="link-btn small push-right" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Hide' : 'Show'}</button>}
         </div>
+        {open && <>
         {part && <div className="muted small">{part}</div>}
         {e.excerpt && <blockquote>{e.excerpt}</blockquote>}
         {a?.reason && <p className="muted small">Reason: {a.reason}</p>}
@@ -157,6 +161,7 @@ function EvidenceCard({ e, props, focused }: { e: Evidence; props: WriteProps; f
               )}
           </div>
         )}
+        </>}
       </div>
     </li>
   );

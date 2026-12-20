@@ -39,7 +39,7 @@ export function PacketView({ id, siteUrl, detail, preset }: { id: string; siteUr
   return (
     <section className="card" aria-label="CRA Art. 14 packet">
       <h2>Draft report</h2>
-      <p className="lead">The law asks for three reports. Most of each one is already written from the proof.</p>
+      <p className="lead">Three reports, mostly written from the proof.</p>
 
       <div className="steps" role="group" aria-label="Which report">
         {STAGES.map((s) => {

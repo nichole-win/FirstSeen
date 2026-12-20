@@ -34,4 +34,3 @@ body:has(.panel) { background: var(--fs-surface); }
 }
 :root[data-theme='dark'] :is(.btn-primary, .seg-btn.active) { color: #161a1d; }
 :root[data-theme='dark'] .btn-primary:hover:not(:disabled) { background: #85b8ff; }
-:root[data-theme='dark'] .intro { background: #1d2b45; }

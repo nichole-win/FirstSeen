@@ -3,10 +3,10 @@ import { view } from '@forge/bridge';
 import type { CaseDetail, CasesResponse } from '../../../src/resolvers/types';
 import { getCase, getCases, getSiteUrl } from './api';
 import { CaseView } from './CaseView';
-import { CaseList, SummaryStrip } from './CaseList';
+import { CaseList } from './CaseList';
 import { useNow } from './useWrite';
 import { SetupView } from './SetupView';
-import { Intro } from './Intro';
+import { Opening } from './Opening';
 import { Tour } from './Tour';
 import { pickCase } from '../../../src/core/pickCase';
 import { sampleDetail } from '../../../src/resolvers/sample';
@@ -102,20 +102,17 @@ export function App() {
 
       {list && tab === 'cases' && sample && (
         <div className="layout layout-single">
-          <Intro onTour={() => setTouring(true)}>
-            {list.products.length === 0 && <button type="button" className="btn btn-large" onClick={() => { setSample(undefined); setTab('setup'); }}>Try it on this site</button>}
-          </Intro>
-          <div className="detail">
-            <div><button className="btn btn-small" onClick={() => setSample(undefined)}>← Exit preview</button></div>
+          <Opening
+            onTour={() => setTouring(true)}
+            extra={list.products.length === 0 && <button type="button" className="btn" onClick={() => { setSample(undefined); setTab('setup'); }}>Try it on this site</button>}
+          >
             <CaseView detail={sample} viewer={{ isAdmin: false }} sample onChanged={() => undefined} onError={setError} />
-          </div>
+          </Opening>
         </div>
       )}
 
       {list && tab === 'cases' && !sample && (
         <>
-          {/* Totals only help once there is more than one case to add up. */}
-          {list.cases.length > 1 && <SummaryStrip cases={list.cases} now={now} />}
           <div className="layout">
             <CaseList
               cases={list.cases}

@@ -13,7 +13,9 @@ A Forge app for Jira and Confluence, built for Codegeist 2026 (category: **Apps 
 
 <p align="center">The real UI on made-up sample data. Read-only, nothing is stored.</p>
 
-![A sample case: a 3 day 4 hour gap, the two dates, and a timeline on which the 24 hours run out](docs/assets/screens/timeline.png)
+![The opening question: when did the 24 hours start? Four moments to pick from](docs/assets/screens/opening.png)
+
+![The answer: evidence suggests you could have known 3 days 4 hours before anyone said so, with a timeline on which the 24 hours run out](docs/assets/screens/timeline.png)
 
 ---
 
@@ -51,6 +53,8 @@ Apps for CRA reporting already exist, and they do a different job. On 20 Decembe
 | Deadlines and draft reports | Yes | Yes, counted from both dates |
 
 If you already use one of them, FirstSeen answers the question that comes before it.
+
+**Why "arguable"?** A [law-firm summary of the Commission's guidance](https://cms.law/en/aut/legal-updates/cra-reporting-obligations-the-24-hour-clock-is-ticking-but-when-does-it-start) (CMS, 1 October 2026) says each signal needs an immediate first assessment, and that awareness begins when that assessment gives sufficient certainty. FirstSeen shows when the signals were all there to be assessed. It cannot say when an assessment should have been finished, or whether anyone saw the ticket. That is for a person to decide.
 
 ## What it does
 
@@ -166,7 +170,7 @@ Requirements: Node 24, the [Forge CLI](https://developer.atlassian.com/platform/
 
 ```bash
 npm install
-npm test                  # 499 unit tests (vitest), core + resolvers + agent actions
+npm test                  # 506 unit tests (vitest), core + resolvers + agent actions
 npm run typecheck
 npm run build:ui          # builds the Custom UI into static/ui/build
 forge lint

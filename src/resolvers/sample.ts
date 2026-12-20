@@ -87,6 +87,7 @@ export function sampleDetail(): CaseDetail {
     archived: false,
     arguable: clocks.arguable,
     started: clocks.started,
+    missing: clocks.missing,
     unreviewed: 0,
     case: stored,
     product,
@@ -136,6 +137,7 @@ function otherCase(cveId: string, component: string, listedOn: string, affectsAt
     rung: ladder.rung,
     archived: false,
     arguable: clocks.arguable,
+    missing: clocks.missing,
     // The same rule as the app: affects or exploited evidence that nobody has accepted or rejected.
     unreviewed: evidence.filter((e) => e.kind !== 'MENTIONED' && !e.assessment).length,
     case: { cveId, productKey: PRODUCT_KEY, status: 'open' },
@@ -167,4 +169,16 @@ export function samplePacket(d: CaseDetail = sampleDetail()): Packet {
     case: { startedAt: d.case.startedAt, correctiveAvailableAt: d.case.correctiveAvailableAt, status: d.case.status },
     evidence: d.evidence,
   });
+}
+
+/** The opening question (G-17.1): four moments of the sample story. One of them is where the evidence was complete. */
+export function sampleMoments(): { at: string; text: string; right: boolean }[] {
+  const d = sampleDetail();
+  const first = (kind: Evidence['kind']) => d.evidence.find((e) => e.kind === kind)!.observedAt;
+  return [
+    { at: first('EXPLOITED'), text: 'A public list says attackers are using the flaw' },
+    { at: first('MENTIONED'), text: 'An engineer writes it in your Confluence' },
+    { at: first('AFFECTS_PRODUCT'), text: 'Your parts list shows the product has it' },
+    { at: d.clocks.started!.at, text: 'Someone says “we know”' },
+  ].map((m) => ({ ...m, right: m.at === d.clocks.arguable!.at }));
 }

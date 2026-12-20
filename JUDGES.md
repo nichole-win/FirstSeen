@@ -8,9 +8,9 @@ the evidence in Jira and Confluence suggests you could already have known, next 
 "we know". None of their listings describes looking back through your history. FirstSeen does, and shows the gap.
 
 ## 1. No install (1 minute)
-Open the [browser sandbox](https://nichole-win.github.io/FirstSeen/) and press **Replay how it happened**:
-evidence arrives, the 24 hours begin, run out, and the number keeps climbing until someone says so. The tour then
-shows the source behind each date and the drafted report. It uses three made-up cases:
+Open the [browser sandbox](https://nichole-win.github.io/FirstSeen/) and answer one question:
+when did the 24 hours start? Your answer starts a replay: evidence arrives, the 24 hours begin and run out, and the
+number climbs until someone says so. **Show me around** then points to the source behind each date and the drafted report. It uses three made-up cases:
 the gap story, a clock nobody has started, and a flaw nobody has mentioned yet.
 
 ## 2. On your own site (1 minute)
@@ -36,7 +36,7 @@ Under **Apps > Sites > your site > Connected apps > FirstSeen**:
 | GitHub issues: of 547 pairs, 14% before listing, 12% within two days, 73% later | [rules](docs/replay/PROTOCOL-GITHUB.md), [results and limits](docs/replay/RESULTS-GITHUB.md) |
 | The wording rule on unread public text: 21 of 22 new flags right; it still misses some | [rules](docs/replay/PROTOCOL-PRECISION.md), [results and limits](docs/replay/RESULTS-PRECISION.md) |
 | Your own tracker | **Check your own export** in the sandbox (the file stays in your browser) |
-| Decisions are deterministic, no model decides | `src/core/` (pure code), 499 tests: `npm test` |
+| Decisions are deterministic, no model decides | `src/core/` (pure code), 506 tests: `npm test` |
 | What is read, written and stored | [PRIVACY.md](PRIVACY.md) |
 
 ## What it does not do

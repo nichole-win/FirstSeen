@@ -3,7 +3,7 @@
  * functions), because it crosses the iframe boundary through `invoke`.
  * The UI imports these as TYPES only, so no server code ends up in the browser bundle.
  */
-import type { Clock, ClockResult } from '../core/clocks';
+import type { Clock, ClockPart, ClockResult } from '../core/clocks';
 import type { LadderStatus } from '../core/ladder';
 import type { Packet } from '../core/packet';
 import type { Case, Evidence, Product } from '../core/types';
@@ -33,6 +33,8 @@ export interface CaseSummary {
   submissions?: Case['submissions'];
   /** Affects/exploited evidence nobody has accepted or rejected yet ("awaiting review"). */
   unreviewed: number;
+  /** What the arguable clock still needs, so the list can name the next task. */
+  missing?: ClockPart[];
 }
 
 /** Everything the case view needs. */
