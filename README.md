@@ -13,7 +13,7 @@ A Forge app for Jira and Confluence, built for Codegeist 2026 (category: **Apps 
 
 <p align="center">The real UI on made-up sample data. Read-only, nothing is stored.</p>
 
-![A sample case: a 3 day 4 hour gap between the arguable and started clocks, the one thing to do now, and the evidence timeline](docs/assets/screens/timeline.png)
+![A sample case: a 3 day 4 hour gap, the two dates, and a timeline on which the 24 hours run out](docs/assets/screens/timeline.png)
 
 ---
 
@@ -37,15 +37,26 @@ Since **11 September 2026** the EU Cyber Resilience Act requires manufacturers o
 | **72 hours** | Vulnerability notification | Becoming *aware* |
 | **14 days** | Final report | A corrective or mitigating measure being available |
 
-Every tool starts these clocks when somebody presses "start". But the organisation's own records usually show awareness earlier: a Jira comment says the library is "being exploited in the wild", a Confluence SBOM already lists the vulnerable component, CISA KEV has listed the CVE for days. **That gap between the clock the team started and the clock the evidence supports is the real exposure, and nobody measures it.**
+Deadline trackers count from the moment somebody says so. But the organisation's own records usually show awareness earlier: a Jira comment says the library is "being exploited in the wild", a Confluence SBOM already lists the vulnerable component, CISA KEV has listed the CVE for days. **That gap between the clock the team started and the clock the evidence supports is the real exposure.** FirstSeen measures it.
 
-FirstSeen measures it.
+### How this differs from CRA reporting apps
+
+Apps for CRA reporting already exist, and they do a different job. On 20 December 2026 we read the Marketplace listings we could find:
+
+| | CRA reporting apps we found | FirstSeen |
+|---|---|---|
+| Question answered | "We know. What is due, and when?" | "When could we already have known?" |
+| Where the time comes from | A person's confirmation, or an event in the process | Dated evidence already in Jira, Confluence and public feeds |
+| Looks back through history | Not described in the listings | Yes: comments, descriptions, page versions, parts lists |
+| Deadlines and draft reports | Yes | Yes, counted from both dates |
+
+If you already use one of them, FirstSeen answers the question that comes before it.
 
 ## What it does
 
 | Feature | Where | Notes |
 |---|---|---|
-| **Two-clock SVG timeline** | Jira global page | Evidence plotted on one timeline. *Arguable* clock = the latest of first internal mention, evidence the product is affected, evidence of exploitation. *Started* clock = when a person confirmed awareness. The **gap** and the 24h / 72h / 14d deadlines are shown for both. |
+| **Replayable two-clock timeline** | Jira global page | Evidence plotted on one timeline, with the 24 hours drawn running out. Press replay and the number runs from the first evidence to the moment someone said so. *Arguable* clock = the latest of first internal mention, evidence the product is affected, evidence of exploitation. *Started* clock = when a person confirmed awareness. The **gap** and the 24h / 72h / 14d deadlines are shown for both. |
 | **Jira issue context and panel** | Any Jira issue | The tracked CVEs this issue cites, with both clocks, the gap and deadline pills. |
 | **Confluence Content Byline** | Confluence pages | "FirstSeen: N CVEs" under the page title; opens a clocks popup (SBOM and security-note pages). |
 | **Rovo Agent + Atlassian MCP + `skill.md`** | Rovo chat, Claude Code and other MCP clients | Four **read-only** actions (`list-open-cases`, `get-case-clocks`, `get-cra-packet-readiness`, `check-cve-exposure`). They run as the person asking. See [`skill.md`](skill.md). |
@@ -63,6 +74,10 @@ No LLM decides anything. Every clock, ladder rung and redaction is deterministic
 
 From the browser sandbox, which runs the same UI components as the app, on sample data.
 
+**Replay it.** Evidence arrives, the 24 hours begin and run out, and the number climbs until someone says so.
+
+![The replay paused 1 day 7 hours in: the 24 hours are over and nobody has said so yet](docs/assets/screens/replay.png)
+
 **Every clock is backed by evidence** you can open, accept or reject.
 
 ![The Proof tab asks two questions: does it affect our product, and is it being attacked](docs/assets/screens/evidence.png)
@@ -74,6 +89,10 @@ From the browser sandbox, which runs the same UI components as the app, on sampl
 **On the Jira issue itself**, both clocks and the gap (the Confluence byline popup shows the same).
 
 <img src="docs/assets/screens/issue-panel.png" width="560" alt="The FirstSeen issue panel with both clocks, the gap and deadline states">
+
+**Dark mode** follows Jira's theme.
+
+![The same case in dark mode](docs/assets/screens/dark.png)
 
 ## Architecture
 

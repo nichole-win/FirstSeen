@@ -4,9 +4,13 @@
 actively exploited vulnerability to send an early warning. When did your 24 hours start? FirstSeen shows when
 the evidence in Jira and Confluence suggests you could already have known, next to when someone said so.
 
+**What is new:** the CRA reporting apps we found on the Marketplace (20 Dec 2026) help once somebody has said
+"we know". None of their listings describes looking back through your history. FirstSeen does, and shows the gap.
+
 ## 1. No install (1 minute)
-Open the [browser sandbox](https://nichole-win.github.io/FirstSeen/) and take the tour: the gap, the two
-clocks, the sourced evidence, the drafted CRA packet, and a replay of the week. It uses three made-up cases:
+Open the [browser sandbox](https://nichole-win.github.io/FirstSeen/) and press **Replay how it happened**:
+evidence arrives, the 24 hours begin, run out, and the number keeps climbing until someone says so. The tour then
+shows the source behind each date and the drafted report. It uses three made-up cases:
 the gap story, a clock nobody has started, and a flaw nobody has mentioned yet.
 
 ## 2. On your own site (1 minute)

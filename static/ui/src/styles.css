@@ -254,9 +254,7 @@ body:has(.panel) { background: transparent; }
 /* G-9.2: the time machine under the timeline */
 .replay { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
 .replay input[type='range'] { flex: 1 1 220px; min-width: 0; }
-.replay-caption { margin: 8px 0 0; font-size: 15px; }
-.replay-late { color: #ae2a19; }
-.tl-head { stroke: #172b4d; stroke-width: 2; }
+.tl-head { stroke: var(--fs-text); stroke-width: 2; }
 
 /* G-10.1: introduction and guided tour */
 .intro { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: #172b4d; color: #fff; border-radius: 12px; padding: 20px 24px; }
@@ -418,3 +416,48 @@ summary:focus-visible, input:focus-visible, select:focus-visible { outline: 2px 
 .progress details { margin-top: 8px; }
 .progress summary { cursor: pointer; }
 .panel-gap { margin: 0; }
+
+/* =====================================================================
+   G-16.1: one story at the top. The number, the two dates and the timeline
+   are one picture; replaying it runs the number.
+   ===================================================================== */
+.kpis { display: flex; flex-wrap: wrap; gap: 4px 28px; padding: 2px 4px; }
+.kpi { background: none; border: 0; padding: 0; gap: 6px; }
+.kpi-value { font-size: 17px; }
+.kpi-label { font-size: 13px; }
+
+.hero > .headline { padding: 14px 20px; }
+.headline .gap-block { min-height: 70px; }
+.headline-replay .gap-number { min-width: 250px; }
+.headline .gap-number.gap-soon { color: var(--fs-amber); }
+.headline-replay .gap-text { min-height: 2.9em; }
+.headline-replay .gap-text strong { display: block; font-size: 14px; }
+.moment { padding: 8px 14px; }
+.hero > .headline-quiet { background: var(--fs-surface); }
+.moment h3 { font-size: 14px; margin: 0; }
+.moment-name { font-weight: 400; font-size: 12px; color: var(--fs-muted); }
+.moment .clock-time { font-size: 17px; }
+
+.tl-band-soon .tl-band-bar { fill: var(--fs-state-soon); }
+.tl-band-late .tl-band-bar { fill: var(--fs-state-passed); }
+.tl-band-soon .tl-band-fill { fill: var(--fs-amber-bg); }
+.tl-band-late .tl-band-fill { fill: var(--fs-gap-fill); }
+.tl-band-text { font-size: 12px; font-weight: 700; fill: #fff; }
+.tl-band-soon .tl-band-text { fill: #172b4d; }
+.tl-band-soon .tl-band-bar { fill: #f5cd47; }
+.replay { margin-top: 6px; }
+.replay input[type='range'] { accent-color: var(--fs-primary); }
+.btn-dark { background: var(--fs-text); border-color: var(--fs-text); color: var(--fs-card); }
+.btn-dark:hover:not(:disabled) { background: var(--fs-muted); }
+.readout { margin: 4px 0 0; }
+/* A piece of evidence lands with a short pop while replaying. */
+@media (prefers-reduced-motion: no-preference) {
+  .tl-replaying .tl-dot { transform-box: fill-box; transform-origin: center; animation: land 450ms cubic-bezier(0.16, 1, 0.3, 1); }
+  @keyframes land { from { transform: scale(2.6); opacity: 0.2; } }
+}
+.intro { padding: 16px 24px; }
+.intro h1 { font-size: 26px; text-wrap: balance; }
+@media (max-width: 600px) {
+  .headline-replay .gap-number { min-width: 0; }
+  .headline-replay .gap-block { min-height: 132px; align-content: start; }
+}

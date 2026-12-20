@@ -6,6 +6,8 @@ import type { CaseDetail } from '../../../src/resolvers/types';
 import { setCorrectiveDate, setSubmitted, startAwareness } from './api';
 import { formatDuration, formatRemaining, formatUtc } from './format';
 import { InfoIcon } from './Icons';
+import { Timeline } from './Timeline';
+import { useReplay, type Replay } from './useReplay';
 import { useNow, useWrite, type WriteProps } from './useWrite';
 
 const STATE_LABEL: Record<DeadlineBar['state'], string> = { passed: 'Passed', 'due-soon': 'Due soon', open: 'Open', pending: 'Not set', submitted: 'Submitted' };
@@ -13,14 +15,16 @@ const STATE_LABEL: Record<DeadlineBar['state'], string> = { passed: 'Passed', 'd
 const PART: Record<string, string> = { internalMention: 'somebody writing it down', affects: 'that it affects the product', exploited: 'that attackers are using it' };
 
 /**
- * The top of a case (goal G-12.1), in the order a newcomer needs it: the answer in one
- * sentence, the two dates, the one thing to do now. Everything else is one click away.
+ * The top of a case (goals G-12.1 and G-16.1), in the order a newcomer needs it: the answer in
+ * one sentence, the two dates, how it happened, the one thing to do now. Replaying the timeline
+ * also runs the number in the headline. Everything else is one click away.
  */
-export function Hero(props: WriteProps & { onGo: (tab: 'evidence' | 'packet') => void }) {
-  const { detail, viewer, onGo } = props;
+export function Hero(props: WriteProps & { onGo: (tab: 'evidence' | 'packet') => void; onOpen: (evidenceId: string) => void }) {
+  const { detail, viewer, onGo, onOpen } = props;
   const { clocks, case: c } = detail;
   const { busy, run } = useWrite(props);
   const now = useNow();
+  const replay = useReplay(detail, now);
   const [date, setDate] = useState(c.correctiveAvailableAt?.slice(0, 10) ?? '');
   useEffect(() => setDate(c.correctiveAvailableAt?.slice(0, 10) ?? ''), [c.correctiveAvailableAt]);
   const [open, setOpen] = useState(false);
@@ -31,31 +35,31 @@ export function Hero(props: WriteProps & { onGo: (tab: 'evidence' | 'packet') =>
   const startTitle = viewer.isAdmin ? 'Records now as the moment awareness was confirmed. This cannot be undone.' : 'Only a Jira administrator can start the clock';
 
   return (
-    <section className="card hero" aria-label="Two clocks">
-      <div className="headline" data-tour="headline">
-        <GapBlock detail={detail} now={now} />
+    <section className="card hero" aria-label="Two clocks" data-tour="story">
+      <div className={replay.past ? 'headline headline-replay' : clocks.arguable ? 'headline' : 'headline headline-quiet'}>
+        {replay.past ? <ReplayBlock replay={replay} /> : <GapBlock detail={detail} now={now} />}
       </div>
 
       <div className="story" data-tour="clocks">
         <Moment
           kind="arguable"
-          title="Could have known"
-          clock={clocks.arguable}
-          none="Not enough proof yet"
-          note="From the evidence (the “arguable clock”)"
+          title="Could have known" name="arguable clock"
+          clock={!replay.past || replay.past.arguableAt ? clocks.arguable : undefined}
+          none={replay.past ? 'Not yet' : 'Not enough proof yet'}
           tip={clocks.arguable
             ? `The latest of three things: somebody wrote the flaw down, it affects the product, attackers are using it. Here the last one was ${PART[clocks.decidedBy ?? '']}.`
             : `Still missing: ${clocks.missing.map((m) => PART[m]).join(', ')}.`}
         />
         <Moment
           kind="started"
-          title="Someone said so"
-          clock={clocks.started}
-          none="Nobody has yet"
-          note="Confirmed by a person (the “started clock”)"
+          title="Someone said so" name="started clock"
+          clock={!replay.past || replay.past.started ? clocks.started : undefined}
+          none={replay.past ? 'Not yet' : 'Nobody has yet'}
           tip="A person confirmed awareness in FirstSeen."
         />
       </div>
+
+      <Timeline detail={detail} replay={replay} onOpen={onOpen} />
 
       <div className="next" aria-label="What to do now">
         <div className="next-text">
@@ -107,12 +111,11 @@ export function Hero(props: WriteProps & { onGo: (tab: 'evidence' | 'packet') =>
   );
 }
 
-function Moment({ kind, title, clock, none, note, tip }: { kind: 'arguable' | 'started'; title: string; clock?: Clock; none: string; note: string; tip: string }) {
+function Moment({ kind, title, name, clock, none, tip }: { kind: 'arguable' | 'started'; title: string; name: string; clock?: Clock; none: string; tip: string }) {
   return (
     <div className={`moment moment-${kind}`}>
-      <h3>{title}</h3>
+      <h3>{title} <span className="moment-name">the “{name}”</span> <span className="tip" title={tip}><InfoIcon /></span></h3>
       <p className={clock ? 'clock-time' : 'clock-time muted'}>{clock ? `${clock.approximate ? 'on or before ' : ''}${formatUtc(clock.at)}` : none}</p>
-      <p className="moment-note">{note} <span className="tip" title={tip}><InfoIcon /></span></p>
     </div>
   );
 }
@@ -153,6 +156,24 @@ function GapBlock({ detail, now }: { detail: CaseDetail; now: number }) {
   return clocks.arguable
     ? show('Pending', 'Start the awareness clock to measure the gap.', 'gap-none gap-pending')
     : show('No clock yet', 'There is not enough evidence yet to say when you could have known.', 'gap-none gap-pending');
+}
+
+/** The headline while a replay runs: the same number, at the moment the replay stands on. */
+function ReplayBlock({ replay: { past, elapsedMs, t } }: { replay: Replay }) {
+  const s = past!;
+  const names = { internalMention: 'anyone writing it down', affects: 'a link to our product', exploited: 'a sign of attacks' };
+  const left = s.earlyWarningLeftMs;
+  const text = left === undefined
+    ? `Not enough evidence yet. Still missing: ${s.missing.map((m) => names[m]).join(', ')}.`
+    : s.started ? 'A person says “we know”. The evidence had been there this long.'
+    : left >= 0 ? `The evidence is complete. ${formatDuration(left)} left to send the early warning.`
+    : 'The 24 hours are over, and nobody has said so yet.';
+  return (
+    <div className="gap-block">
+      <div className={left === undefined ? 'gap-number gap-none' : left >= 0 ? 'gap-number gap-soon' : 'gap-number'}>{elapsedMs === undefined ? '0h' : formatDuration(elapsedMs)}</div>
+      <p className="gap-text"><strong>{formatUtc(new Date(t).toISOString())}</strong> {text}</p>
+    </div>
+  );
 }
 
 /** The three reports, each counted from both clocks. */

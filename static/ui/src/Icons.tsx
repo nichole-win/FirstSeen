@@ -49,3 +49,7 @@ export function Bar({ fraction, className }: { fraction: number; className?: str
     </svg>
   );
 }
+
+/** Replay controls. Drawn, not typed: a "▶" character turns into an emoji on some phones. */
+export const PlayIcon = () => <svg className="icon" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path fill="currentColor" d="M3 1.8v10.4c0 .6.7 1 1.2.7l8-5.2c.5-.3.5-1 0-1.4l-8-5.2C3.7.8 3 1.2 3 1.8z" /></svg>;
+export const PauseIcon = () => <svg className="icon" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path fill="currentColor" d="M3 1.5h3v11H3zM8 1.5h3v11H8z" /></svg>;

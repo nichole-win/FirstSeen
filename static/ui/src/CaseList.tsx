@@ -4,6 +4,9 @@ import { orderCases } from '../../../src/core/pickCase';
 import type { CaseSummary } from '../../../src/resolvers/types';
 import { formatDuration } from './format';
 
+/** The evidence ladder in plain words. */
+const RUNG: Record<string, string> = { MENTIONED: 'Written down', AFFECTS_PRODUCT: 'In our product', EXPLOITED: 'Being attacked', ASSESSED: 'Reviewed' };
+
 type Filter = 'open' | 'archived';
 
 /** The worst state of a case's arguable clock, as a badge: what the list shows beside each case. */
@@ -12,7 +15,7 @@ function stateOf(c: CaseSummary, now: number): { text: string; className: string
   const bars = deadlineBars(c.arguable, now, c.submissions);
   const submitted = bars.filter((b) => b.state === 'submitted').length;
   const passed = passedCount(bars);
-  if (passed > 0) return { text: `${passed} passed`, className: 'badge badge-red' };
+  if (passed > 0) return { text: `${passed} overdue`, className: 'badge badge-red' };
   if (submitted > 0 && !bars.some((b) => b.state === 'due-soon')) return { text: `${submitted} submitted`, className: 'badge badge-green' };
   if (bars.some((b) => b.state === 'due-soon')) return { text: 'Due soon', className: 'badge badge-amber' };
   return { text: 'Open', className: 'badge badge-green' };
@@ -74,10 +77,10 @@ export function CaseList({ cases, selected, onSelect, now, empty, onPreview }: {
                   <span className="case-item-top"><strong>{c.cveId}</strong><span className={s.className}>{s.text}</span></span>
                   <span className="case-item-sub">{c.productName}</span>
                   <span className="case-item-meta">
-                    <span className={`badge rung-${c.rung}`}>{c.rung.replace('_', ' ')}</span>
+                    <span className={`badge rung-${c.rung}`}>{RUNG[c.rung] ?? c.rung}</span>
                     {c.gapMs !== undefined
                       ? <span className="badge badge-red">{c.gapMs > 0 ? `${formatDuration(c.gapMs)} gap` : 'no gap'}</span>
-                      : <span className="muted small">{c.startedAt ? 'n/a' : 'awareness not started'}</span>}
+                      : <span className="muted small">{c.startedAt ? 'n/a' : 'nobody has said so'}</span>}
                   </span>
                 </button>
               </li>

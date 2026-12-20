@@ -2,7 +2,7 @@
  * Entry point of the browser sandbox (GitHub Pages). It mounts the SAME components as the Forge
  * app on the built-in sample case. Nothing is fetched and nothing is stored.
  */
-import { StrictMode, useState } from 'react';
+import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { DISCLAIMER } from '../../../src/core/packet';
 import { sampleCases } from '../../../src/resolvers/sample';
@@ -32,6 +32,13 @@ const SURFACES: { id: Surface; label: string }[] = [
 
 const cases = sampleCases();
 
+/** Light or dark: the visitor's own setting at first, then whatever they press. */
+function useDark(): [boolean, () => void] {
+  const [dark, setDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches);
+  useEffect(() => { document.documentElement.dataset.theme = dark ? 'dark' : 'light'; }, [dark]);
+  return [dark, () => setDark((d) => !d)];
+}
+
 function Sandbox() {
   const [surface, setSurface] = useState<Surface>('app');
   const [error, setError] = useState<string>();
@@ -41,6 +48,7 @@ function Sandbox() {
   const [selected, setSelected] = useState(cases[0]!.id);
   const detail = cases.find((c) => c.id === selected) ?? cases[0]!;
   const now = useNow();
+  const [dark, flipDark] = useDark();
   const show = (next: Surface) => {
     if (next === 'issue' || next === 'page') host.surface = next;
     setSurface(next);
@@ -54,6 +62,7 @@ function Sandbox() {
         <span className="sandbox-links">
           {INSTALL_URL ? <a href={INSTALL_URL}>Install FirstSeen</a> : <span>Install link coming soon</span>}
           <a href={REPO_URL}>GitHub</a>
+          <button type="button" className="sandbox-theme" onClick={flipDark}>{dark ? 'Light mode' : 'Dark mode'}</button>
         </span>
       </div>
       <main className="page">
