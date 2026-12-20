@@ -18,6 +18,13 @@ the gap story, a clock nobody has started, and a flaw nobody has mentioned yet.
    flaws are not listed as attacked. Open CVE-2025-55182 and press **Start awareness clock** to record the other clock.
 4. Open the created issue: the FirstSeen panel is on it.
 
+## Optional: agents and search (a site administrator, in admin.atlassian.com)
+Under **Apps > Sites > your site > Connected apps > FirstSeen**:
+- **Rovo agent:** nothing to switch on. In Rovo chat pick **FirstSeen Compliance Assistant**.
+- **MCP:** **Details** tab, **Expose tools to MCP-compatible apps > Enable tools**, then follow [skill.md](skill.md).
+- **Teamwork Graph:** **Connections** tab, **Teamwork Graph connectors > Connect**, then run a scan. Search for a
+  CVE id: the two clock times are in Atlassian search. Everyone on the site can find these summaries.
+
 ## 3. Proof, if you want it (1 minute)
 | Claim | Where to check it |
 |---|---|
@@ -25,7 +32,7 @@ the gap story, a clock nobody has started, and a flaw nobody has mentioned yet.
 | GitHub issues: of 547 pairs, 14% before listing, 12% within two days, 73% later | [rules](docs/replay/PROTOCOL-GITHUB.md), [results and limits](docs/replay/RESULTS-GITHUB.md) |
 | The wording rule on unread public text: 21 of 22 new flags right; it still misses some | [rules](docs/replay/PROTOCOL-PRECISION.md), [results and limits](docs/replay/RESULTS-PRECISION.md) |
 | Your own tracker | **Check your own export** in the sandbox (the file stays in your browser) |
-| Decisions are deterministic, no model decides | `src/core/` (pure code), 496 tests: `npm test` |
+| Decisions are deterministic, no model decides | `src/core/` (pure code), 499 tests: `npm test` |
 | What is read, written and stored | [PRIVACY.md](PRIVACY.md) |
 
 ## What it does not do

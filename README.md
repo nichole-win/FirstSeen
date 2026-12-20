@@ -147,7 +147,7 @@ Requirements: Node 24, the [Forge CLI](https://developer.atlassian.com/platform/
 
 ```bash
 npm install
-npm test                  # 496 unit tests (vitest), core + resolvers + agent actions
+npm test                  # 499 unit tests (vitest), core + resolvers + agent actions
 npm run typecheck
 npm run build:ui          # builds the Custom UI into static/ui/build
 forge lint
@@ -162,7 +162,7 @@ Then open **FirstSeen → Setup & scan**, enter a product (name, Jira project ke
 
 Demo data: `npm run seed:setup` then `npm run seed:day` creates a fictional story in the `FSDEMO` project and space (needs a token in `.env`; never commit it). One story day per real day makes a more convincing history.
 
-Scopes: `read:jira-work`, `search:confluence`, `read:page:confluence`, `read:space:confluence`, `storage:app`, `report:personal-data`, plus `write:jira-work` and `write:page:confluence` for the one-click demo only. Egress: `api.osv.dev`, `www.cisa.gov`. See [`PRIVACY.md`](PRIVACY.md).
+Scopes: `read:jira-work`, `search:confluence`, `read:page:confluence`, `read:space:confluence`, `storage:app`, `report:personal-data`, plus `write:jira-work` and `write:page:confluence` for the one-click demo only. `write:object:jira`, `read:object:jira` and `delete:object:jira` are for the optional Teamwork Graph connector only. Egress: `api.osv.dev`, `www.cisa.gov`. See [`PRIVACY.md`](PRIVACY.md).
 
 Repository map: `src/core` (pure logic) · `src/adapters` (Jira, Confluence, OSV, KEV) · `src/scan` (scanner, watchdog) · `src/resolvers` (handlers, viewer filter) · `src/agent` (Rovo/MCP actions) · `static/ui` (React UI, and `sandbox/` for the browser demo) · `test` (vitest) · `docs` (spec, goals, demo script).
 

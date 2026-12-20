@@ -37,6 +37,19 @@ modules:
         function: resolver
       dynamicProperties:
         function: issue-context-props-fn
+  # G-15.1: short case summaries (CVE id, product name, the two clock times; never source text)
+  # go to Teamwork Graph, only after an administrator connects it under Connected apps.
+  graph:connector:
+    - key: firstseen-graph
+      name: FirstSeen
+      icons:
+        light: https://nichole-win.github.io/FirstSeen/icon.svg
+        dark: https://nichole-win.github.io/FirstSeen/icon.svg
+      objectTypes:
+        - atlassian:document
+      datasource:
+        onConnectionChange:
+          function: graph-connection-fn
   # ---- M8.1: Rovo agent + read-only actions + MCP server -----------------------------------
   # Four READ-ONLY actions (actionVerb GET). They run as the person asking, so Jira and
   # Confluence apply that person's permissions (src/agent/actions.ts). Fields checked in the
@@ -194,6 +207,10 @@ modules:
     - key: watchdog-fn
       handler: scan/watchdogTrigger.handler
       timeoutSeconds: 300
+    # Connect / disconnect of the Teamwork Graph connector (src/graph/forge.ts).
+    - key: graph-connection-fn
+      handler: graph/forge.onConnectionChange
+      timeoutSeconds: 300
     # Label of the Confluence byline item (src/resolvers/bylineProps.ts).
     - key: byline-props-fn
       handler: resolvers/bylineProps.bylineProps
@@ -235,6 +252,10 @@ permissions:
     - search:confluence
     # Confluence: page, version list and historical page bodies.
     - read:page:confluence
+    # Teamwork Graph connector only (G-15.1): write, read and remove the app's own case summaries.
+    - write:object:jira
+    - read:object:jira
+    - delete:object:jira
     # Forge Key-Value Storage for evidence, cases, products and caches.
     - storage:app
   external:

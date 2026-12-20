@@ -253,8 +253,12 @@ Aim: Specialized Industries track plus the Best Agents, Best MCP App and Best Ma
   - *Note:* 19 Dec: three invented cases. Found on the way: an attacked flaw nobody had written about read "Nothing to do yet" (now "Raise this with your team"), and a later date-only item was labelled "Earlier than shown". Tests first for the step.
 - [x] **G-14.3** `[must]` A large real parts list (several hundred components) scans correctly. **Done:** run through the real scanner; time and result written down.
   - *Note:* 19 Dec: 228 npm, Maven and PyPI components: 12 s, 149 feed requests, 11 cases, no errors or notes. Run locally with the live feeds, not inside Forge (where each step may take 900 s).
-- [ ] **G-14.4** `[must]` Rovo agent and MCP tools tried for real (needed for the two bonus categories). **Done:** each of the four actions answered once, or the failure written down.
-  - *So far (19 Dec, development):* the Rovo agent answered one question using all four actions (6 open cases, both clocks, report readiness 5 of 6, exposure to CVE-2021-44228). Left: the outside MCP client (needs an administrator to switch it on).
+- [x] **G-14.4** `[must]` Rovo agent and MCP tools tried for real (needed for the two bonus categories). **Done:** each of the four actions answered once, or the failure written down.
+  - *So far (19 Dec, development):* the Rovo agent answered one question using all four actions (6 open cases, both clocks, report readiness 5 of 6, exposure to CVE-2021-44228). Later the same day, with the tools switched on by an administrator, an outside MCP client (Claude Code) signed in and all four tools answered.
+
+## M15 · Teamwork Graph bonus (19 Dec 2026)
+- [x] **G-15.1** `[nice]` Case summaries (CVE id, product, clock times; no source text) go to Teamwork Graph once an administrator connects it. **Done:** tests and lint pass; connected on the development site and a case found in Atlassian search or Rovo. Merge only if that works.
+  - *Note:* 19 Dec, development: connected by an administrator, 6 summaries accepted; Atlassian search then answered with both clock times for CVE-2025-29927 and its link opened the case.
 
 ## M6 · Ship (leave enough time for this)
 - [x] **G-6.1** `[must]` Hardening: `forge lint` clean, no errors in `forge logs` during a full demo run, scopes minimal, spike code removed.

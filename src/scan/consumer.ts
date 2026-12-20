@@ -8,6 +8,7 @@ import { Queue } from '@forge/events';
 import { forgeConfluence } from '../adapters/forgeConfluence';
 import { forgeFeedHttp, snapshots } from '../adapters/forgeFeeds';
 import { forgeJira } from '../adapters/forgeJira';
+import { publishToGraph } from '../graph/forge';
 import { forgeKv } from '../store/forgeKv';
 import { runStep, type ScanEvent } from './scanner';
 
@@ -31,6 +32,8 @@ export async function handler(event: { body?: unknown }): Promise<void> {
     { kv: forgeKv, jira: forgeJira, confluence: forgeConfluence, http: forgeFeedHttp, snapshots },
     event.body,
   );
+  // A finished scan refreshes the case summaries in Teamwork Graph, if an admin connected it.
+  if (event.body.type === 'finish' && next.length === 0) await publishToGraph(event.body.productKey);
   if (next.length > 0) {
     // One push may hold up to 50 events; a scan only ever has one next step.
     await new Queue({ key: SCAN_QUEUE_KEY }).push(next.map((body) => ({ body, ...(delaySeconds > 0 ? { delayInSeconds: delaySeconds } : {}) })));
