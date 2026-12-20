@@ -267,7 +267,8 @@ Aim: Specialized Industries track plus the Best Agents, Best MCP App and Best Ma
   - *Note:* two listings read on 20 Dec (CRA Clock for Jira, CRA Reporting Copilot); neither describes looking back through history.
 
 ## M17 · Ask, then show (20 Dec 2026)
-- [ ] **G-17.1** `[must]` The first screen is one question a newcomer can answer with a click; each case is one sentence, one picture and one next task; decided proof folds to one line; the list shows tasks instead of labels. **Done:** tests pass; checked at 1280 and 390 px, light and dark, and on the development site.
+- [x] **G-17.1** `[must]` The first screen is one question a newcomer can answer with a click; each case is one sentence, one picture and one next task; decided proof folds to one line; the list shows tasks instead of labels. **Done:** tests pass; checked at 1280 and 390 px, light and dark, and on the development site.
+  - *Note:* 20 Dec: 506 tests; sandbox at 1280 px (light and dark) and 390 px with no errors or overflow; on development 11.2.0 the real cases, the task list and the opening question were seen.
 
 ## M6 · Ship (leave enough time for this)
 - [x] **G-6.1** `[must]` Hardening: `forge lint` clean, no errors in `forge logs` during a full demo run, scopes minimal, spike code removed.
