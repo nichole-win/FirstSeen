@@ -89,9 +89,9 @@ From the browser sandbox, which runs the same UI components as the app, on sampl
 
 ![With FirstSeen watching: the laps unwind to one green lap, with the Jira issue it would have opened](docs/assets/screens/in-time.png)
 
-**Every clock is backed by evidence** you can open, accept or reject.
+**Every clock is backed by evidence** you can open, accept or reject. The words FirstSeen read are marked, and *What if this is wrong?* shows the clock without that item.
 
-![The Proof tab asks two questions: does it affect our product, and is it being attacked](docs/assets/screens/evidence.png)
+![The proof as a chain: was it written down, does it affect our product, is it being attacked, and the moment the 24 hours start](docs/assets/screens/evidence.png)
 
 **The draft report** shows one CRA Art. 14 stage at a time: first what only a person can fill in, then what the proof already answers. The export carries a SHA-256 digest.
 

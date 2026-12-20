@@ -14,3 +14,7 @@
 ## After G-19 (the clock)
 1. **All cases on one wall:** every case as one clock, side by side, on a Jira dashboard gadget. A manager sees in a second which ones have gone round more than once. (M)
 2. **Copy the clock as a picture:** one button puts the clock and its sentence on the clipboard for a chat or a slide. The picture travels further than the app. (S)
+
+## After G-20 (the proof chain)
+1. **Keyboard review.** J/K to move between items, Y/N to decide. Why it impresses: a security team can clear a week of proof in a minute. Effort: S.
+2. **Print the proof.** A print layout of the chain on one page. Why it impresses: an auditor gets the same picture the team saw. Effort: S.

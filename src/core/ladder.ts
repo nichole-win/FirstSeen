@@ -176,6 +176,8 @@ export interface ExploitationSignal {
   phrase: string;
   /** Every distinct phrase label found in the same clause. */
   phrases: string[];
+  /** Where those phrases stand in the text, so the UI can mark the words that were read. */
+  spans: { start: number; end: number }[];
   /** The whole sentence, for the evidence excerpt. */
   sentence: string;
 }
@@ -254,6 +256,7 @@ export function findExploitationSignals(text: string, mentions: Mention[]): Expl
       mention,
       phrase: usable[0]!.label,
       phrases: [...new Set(usable.map((u) => u.label))],
+      spans: usable.map(({ start, end }) => ({ start, end })),
       sentence: sentenceText,
     });
   }

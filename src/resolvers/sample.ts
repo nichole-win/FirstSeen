@@ -37,7 +37,7 @@ function sampleEvidence(): Evidence[] {
 
   // 5 Dec: the public catalogue lists it as exploited (a date only).
   // Checked like the rest: the story is finished, so nothing may be left waiting in it.
-  const kev = { ...exploitedFromFeed({ source: 'kev', cveId: CVE, date: '2026-12-05', productKey: PRODUCT_KEY }), assessment: { decision: 'accepted' as const, ...REVIEW } };
+  const kev = { ...exploitedFromFeed({ source: 'kev', cveId: CVE, date: '2026-12-05', productKey: PRODUCT_KEY, excerpt: 'Sample Codec Buffer Overflow Vulnerability: This listing is invented. A crafted file lets an attacker run code on the gateway.' }), assessment: { decision: 'accepted' as const, ...REVIEW } };
 
   // 7 Dec: an internal ticket reports exploitation in the wild.
   const exploitedNote = evidenceFromText(
@@ -62,7 +62,7 @@ function sampleEvidence(): Evidence[] {
     observedAt: '2026-12-08T10:00:00.000Z',
     precision: 'instant',
     basis: 'direct',
-    excerpt: 'pkg:npm/libsample-codec@2.3.1 is in the sample gateway SBOM (version in range).',
+    excerpt: 'pkg:npm/libsample-codec@2.3.1 is listed in the SBOM; OSV reports it as affected (SAMPLE-ADVISORY-1).',
     assessment: { decision: 'accepted', ...REVIEW },
   };
 
@@ -121,9 +121,9 @@ function otherCase(cveId: string, component: string, listedOn: string, affectsAt
     observedAt: affectsAt,
     precision: 'instant',
     basis: 'direct',
-    excerpt: `${component} is in the sample gateway SBOM (version in range).`,
+    excerpt: `pkg:npm/${component}@1.4.0 is listed in the SBOM; OSV reports it as affected (SAMPLE-ADVISORY-2).`,
   };
-  const evidence = [...fromNote, exploitedFromFeed({ source: 'kev', cveId, date: listedOn, productKey: PRODUCT_KEY }), affects].sort(
+  const evidence = [...fromNote, exploitedFromFeed({ source: 'kev', cveId, date: listedOn, productKey: PRODUCT_KEY, excerpt: 'Sample Component Improper Access Vulnerability: This listing is invented. An attacker can reach the admin page without a password.' }), affects].sort(
     (a, b) => a.observedAt.localeCompare(b.observedAt) || a.id.localeCompare(b.id),
   );
   const product: Product = sampleDetail().product;
