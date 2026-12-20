@@ -81,4 +81,10 @@ describe('layoutTimeline', () => {
     const l = layoutTimeline({ evidence: [ev('k', 'EXPLOITED', '2026-12-03T00:00:00.000Z', 'day'), ev('m', 'MENTIONED', '2026-12-05T00:00:00.000Z')] });
     expect(l.items.every((i) => i.clamped === undefined)).toBe(true);
   });
+  it('shows a listing a week away at its real place while there is no clock, but pins a very old one', () => {
+    const at = (kev: string) => layoutTimeline({ evidence: [ev('a', 'AFFECTS_PRODUCT', '2026-12-08T10:00:00.000Z'), ev('k', 'EXPLOITED', kev, 'day')] });
+    expect(at('2026-12-16T00:00:00.000Z').items.find((i) => i.id === 'k')!.clamped).toBeUndefined();
+    expect(at('2026-12-16T00:00:00.000Z').tickUnit).toBe('day');
+    expect(at('2025-12-05T00:00:00.000Z').items.find((i) => i.id === 'k')!.clamped).toBe('before');
+  });
 });

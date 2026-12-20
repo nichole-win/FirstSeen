@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { replayAt, type ReplayState } from '../../../src/core/replayAt';
+import { advance, storyBeats } from '../../../src/core/story';
 import { layoutTimeline, type TimelineLayout } from '../../../src/core/timeline';
 import { parseUtcIso } from '../../../src/core/time';
 import type { CaseDetail } from '../../../src/resolvers/types';
 
 export const STEPS = 1000; // resolution of the replay slider
-const PLAY_MS = 9000; // one full replay, end to end
+const PLAY_MS = 6000; // travelling from end to end, without the stops
+const HOLD_MS = 1100; // how long it rests on each moment of the story, so it can be read
 
 export interface Replay {
   layout: TimelineLayout;
@@ -18,6 +20,8 @@ export interface Replay {
   past?: ReplayState;
   /** Milliseconds since the arguable clock began, at `t`. It stops when a person says "we know". */
   elapsedMs?: number;
+  /** What has just happened at `t`, in one sentence. */
+  caption?: string;
   toggle: () => void;
   seek: (at: number) => void;
 }
@@ -32,15 +36,29 @@ export function useReplay(detail: CaseDetail, now: number): Replay {
   const [at, setAt] = useState(STEPS);
   const [playing, setPlaying] = useState(false);
 
+  // Where the story has something to tell. A moment before the chart begins counts as its start.
+  const beats = useMemo(() => storyBeats(evidence, clocks, clocks.started ? layout.endMs : now), [evidence, clocks, layout.endMs, now]);
+  const stops = useRef<number[]>([]);
+  // A hair past the moment, so rounding never leaves its evidence out of the picture.
+  stops.current = beats.map((b) => Math.max(((b.ms - layout.startMs) / (layout.endMs - layout.startMs)) * STEPS, 0) + 0.01);
+
   // requestAnimationFrame gives the time of each frame, so the replay takes the same time on
   // every screen and pauses by itself when the tab is hidden.
+  const place = useRef(at);
   useEffect(() => {
     if (!playing) return undefined;
     let last: number | undefined;
+    let hold = 0;
     let frame = requestAnimationFrame(function tick(time) {
-      const step = last === undefined ? 0 : (Math.min(time - last, 100) / PLAY_MS) * STEPS;
+      const passed = last === undefined ? 0 : Math.min(time - last, 100);
       last = time;
-      setAt((v) => Math.min(v + step, STEPS));
+      if (hold > 0) hold -= passed;
+      else {
+        const next = advance(place.current, (passed / PLAY_MS) * STEPS, stops.current);
+        if (next.stopped) hold = HOLD_MS;
+        place.current = Math.min(next.at, STEPS);
+        setAt(place.current);
+      }
       frame = requestAnimationFrame(tick);
     });
     return () => cancelAnimationFrame(frame);
@@ -55,7 +73,8 @@ export function useReplay(detail: CaseDetail, now: number): Replay {
 
   return {
     layout, at, t, playing, past, elapsedMs,
-    toggle: () => { if (!playing && !replaying) setAt(0); setPlaying(!playing); },
-    seek: (next) => { setPlaying(false); setAt(next); },
+    caption: replaying ? beats.filter((b) => b.ms <= t).at(-1)?.text : undefined,
+    toggle: () => { if (!playing && !replaying) { place.current = 0; setAt(0); } setPlaying(!playing); },
+    seek: (next) => { setPlaying(false); place.current = next; setAt(next); },
   };
 }

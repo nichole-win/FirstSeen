@@ -18,3 +18,7 @@
 ## After G-20 (the proof chain)
 1. **Keyboard review.** J/K to move between items, Y/N to decide. Why it impresses: a security team can clear a week of proof in a minute. Effort: S.
 2. **Print the proof.** A print layout of the chain on one page. Why it impresses: an auditor gets the same picture the team saw. Effort: S.
+
+## After G-21 (the story chart)
+1. **Copy the chart as a picture.** One button puts the story chart on the clipboard for a slide or a Jira comment. Why it impresses: the finding travels outside the app. Effort: S.
+2. **Show the hours still left.** For a running case, draw the unused part of the 24 hours as an empty outline up to the deadline. Why it impresses: the deadline becomes something you can see coming. Effort: S.

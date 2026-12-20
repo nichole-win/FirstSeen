@@ -149,7 +149,6 @@ input { font: inherit; padding: 4px 8px; border: 1px solid var(--fs-border); bor
 .tl-mark { cursor: pointer; outline: none; }
 .tl-hit { fill: transparent; }
 .tl-dot { fill: var(--fs-text); stroke: var(--fs-card); stroke-width: 2; }
-.tl-day { fill: var(--fs-grey-bg); stroke: var(--fs-muted); stroke-width: 1; stroke-dasharray: 3 2; }
 .tl-rejected .tl-dot { fill: var(--fs-card); stroke: var(--fs-muted); stroke-width: 2; }
 .tl-restricted .tl-dot { fill: var(--fs-muted); }
 .tl-mark:hover .tl-dot, .tl-mark:focus .tl-dot, .tl-active .tl-dot { stroke: var(--fs-text); stroke-width: 3; }
@@ -212,7 +211,6 @@ body:has(.panel) { background: transparent; }
 
 /* G-9.2: the time machine under the timeline */
 .replay { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
-.replay input[type='range'] { flex: 1 1 220px; min-width: 0; }
 .tl-head { stroke: var(--fs-text); stroke-width: 2; }
 
 /* G-10.1: introduction and guided tour */
@@ -339,13 +337,10 @@ summary:focus-visible, input:focus-visible, select:focus-visible { outline: 2px 
 
 .tl-band-soon .tl-band-bar { fill: var(--fs-state-soon); }
 .tl-band-late .tl-band-bar { fill: var(--fs-state-passed); }
-.tl-band-soon .tl-band-fill { fill: var(--fs-amber-bg); }
-.tl-band-late .tl-band-fill { fill: var(--fs-gap-fill); }
 .tl-band-text { font-size: 12px; font-weight: 700; fill: #fff; }
 .tl-band-soon .tl-band-text { fill: #172b4d; }
 .tl-band-soon .tl-band-bar { fill: var(--lap); }
 .replay { margin-top: 6px; }
-.replay input[type='range'] { accent-color: var(--fs-primary); }
 .btn-dark { background: var(--fs-text); border-color: var(--fs-text); color: var(--fs-card); }
 .btn-dark:hover:not(:disabled) { background: var(--fs-muted); }
 .readout { margin: 4px 0 0; }
@@ -676,3 +671,37 @@ summary:focus-visible, input:focus-visible, select:focus-visible { outline: 2px 
   .switch { flex-wrap: nowrap; }
   .switch button { font-size: 13px; padding: 8px 10px; white-space: nowrap; }
 }
+
+/* =====================================================================
+   G-21.1: the story chart. A fact is a bar that says what it is, in the same
+   colour per kind of source as the proof; the last row is the silence.
+   ===================================================================== */
+.tl-fact-blue .tl-fact-bar { fill: var(--ds-background-accent-blue-subtler, #cfe1fd); }
+.tl-fact-purple .tl-fact-bar { fill: var(--ds-background-accent-purple-subtler, #eed7fc); }
+.tl-fact-teal .tl-fact-bar { fill: var(--ds-background-accent-teal-subtler, #c6edfb); }
+.tl-fact-name { font-size: 13px; font-weight: 700; fill: var(--fs-text); }
+.tl-fact-when { font-size: 12px; font-weight: 400; fill: var(--fs-muted); }
+.tl-fact-line { font-size: 12px; fill: var(--fs-text); }
+.tl-fact text { pointer-events: none; paint-order: stroke; stroke-width: 5px; stroke-linejoin: round; }
+/* A rim in the colour of the bar, so a clock line passes behind the words. */
+.tl-fact-blue text { stroke: var(--ds-background-accent-blue-subtler, #cfe1fd); }
+.tl-fact-purple text { stroke: var(--ds-background-accent-purple-subtler, #eed7fc); }
+.tl-fact-teal text { stroke: var(--ds-background-accent-teal-subtler, #c6edfb); }
+.tl-fact-beside text { stroke: none; }
+.tl-silence rect { fill: var(--fs-red-bg); stroke: var(--fs-state-passed); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.tl-silence text { font-size: 13px; font-weight: 700; fill: var(--fs-red); }
+.tl-told rect { fill: var(--fs-green-bg); stroke: var(--fs-state-open); stroke-width: 1.5; }
+.tl-told text { font-size: 13px; font-weight: 700; fill: var(--fs-green); }
+.tl-said circle { fill: var(--fs-started); stroke: var(--fs-card); stroke-width: 3; }
+.tl-slide { display: block; width: calc(85.78% + 16px); margin: 2px 0 0 calc(12.44% - 8px); padding: 0; accent-color: var(--fs-primary); }
+.tl-slide-narrow { width: calc(100% - 94px); margin-left: 86px; }
+.replay { flex-wrap: nowrap; margin-top: 10px; }
+.replay .btn { flex: none; }
+.replay .readout { flex: 1; min-width: 0; margin: 0; }
+.readout-story { font-size: 16px; font-weight: 600; line-height: 1.35; text-wrap: pretty; }
+@media (max-width: 760px) {
+  .replay { flex-wrap: wrap; }
+  .replay .readout { flex: 1 0 100%; order: 3; min-height: 44px; }
+}
+.tl-fact-ahead { opacity: 0.35; }
+.tl-replaying .tl-fact text { stroke: none; }

@@ -56,9 +56,9 @@ export function Hero(props: WriteProps & { onGo: (tab: 'evidence' | 'packet') =>
         </div>
         <CaseDial detail={detail} now={now} replay={replay} watched={watched} within={ending?.within} />
       </div>
-      {watched && <EndingIssue ending={ending} onSetup={viewer.isAdmin ? props.onSetup : undefined} />}
 
-      <Timeline detail={detail} replay={replay} onOpen={onOpen} />
+      <Timeline detail={detail} now={now} replay={replay} told={watched ? ending?.within : undefined} onOpen={onOpen} />
+      {watched && <EndingIssue ending={ending} onSetup={viewer.isAdmin ? props.onSetup : undefined} />}
 
       <div className="next" aria-label="What to do now">
         <div className="next-text">

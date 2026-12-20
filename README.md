@@ -15,7 +15,7 @@ A Forge app for Jira and Confluence, built for Codegeist 2026 (category: **Apps 
 
 ![The opening question: when did the 24 hours start? Four moments to pick from](docs/assets/screens/opening.png)
 
-![The answer: evidence suggests you could have known 3 days 4 hours before anyone said so, drawn as a clock where one lap is 24 hours: one yellow lap, then more than two red ones](docs/assets/screens/timeline.png)
+![The answer: evidence suggests you could have known 3 days 4 hours before anyone said so, drawn as a clock where one lap is 24 hours, above a chart of the three facts, each with its source and words, and how long nobody said so](docs/assets/screens/timeline.png)
 
 **One lap is the 24 hours.** Everything after it winds outwards in red.
 
@@ -62,7 +62,7 @@ If you already use one of them, FirstSeen answers the question that comes before
 
 | Feature | Where | Notes |
 |---|---|---|
-| **Replayable two-clock timeline** | Jira global page | Evidence plotted on one timeline, with the 24 hours drawn running out. Press replay and the number runs from the first evidence to the moment someone said so. *Arguable* clock = the latest of first internal mention, evidence the product is affected, evidence of exploitation. *Started* clock = when a person confirmed awareness. The **gap** and the 24h / 72h / 14d deadlines are shown for both. |
+| **Replayable two-clock timeline** | Jira global page | Each fact is a bar from the moment it was known, with its source and words; the 24 hours start where all three overlap, and the last row shows how long nobody said so. Press replay and it stops at each moment with one sentence. *Arguable* clock = the latest of first internal mention, evidence the product is affected, evidence of exploitation. *Started* clock = when a person confirmed awareness. The **gap** and the 24h / 72h / 14d deadlines are shown for both. |
 | **Jira issue context and panel** | Any Jira issue | The tracked CVEs this issue cites, with both clocks, the gap and deadline pills. |
 | **Confluence Content Byline** | Confluence pages | "FirstSeen: N CVEs" under the page title; opens a clocks popup (SBOM and security-note pages). |
 | **Rovo Agent + Atlassian MCP + `skill.md`** | Rovo chat, Claude Code and other MCP clients | Four **read-only** actions (`list-open-cases`, `get-case-clocks`, `get-cra-packet-readiness`, `check-cve-exposure`). They run as the person asking. See [`skill.md`](skill.md). |
@@ -87,7 +87,7 @@ From the browser sandbox, which runs the same UI components as the app, on sampl
 
 **The other ending.** With FirstSeen watching, a Jira issue opens when the evidence lines up, and the clock is still full.
 
-![With FirstSeen watching: the laps unwind to one green lap, with the Jira issue it would have opened](docs/assets/screens/in-time.png)
+![With FirstSeen watching: the laps unwind to one green lap and the silent row of the chart turns green, with the Jira issue it would have opened](docs/assets/screens/in-time.png)
 
 **Every clock is backed by evidence** you can open, accept or reject. The words FirstSeen read are marked, and *What if this is wrong?* shows the clock without that item.
 

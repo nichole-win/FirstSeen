@@ -15,7 +15,7 @@ interface Step {
 }
 
 const STEPS: Step[] = [
-  { target: 'story', press: ['replay'], title: 'Watch it happen', text: 'Evidence arrives day by day. Once all three rows have some, the 24 hours begin. The number runs until somebody says “we know”.' },
+  { target: 'story', press: ['replay'], title: 'Watch it happen', text: 'Each bar is a fact, from the day it was known. Once all three are there, the 24 hours begin. The last row is how long nobody said so.' },
   { target: 'panel', title: 'Every date has a source', press: ['tab-evidence'], text: 'Three facts start the clock, each with the source it came from. Press “What if this is wrong?” to see the clock without one of them.' },
   { target: 'panel', title: 'The report, drafted', press: ['tab-packet'], text: 'The CRA Art. 14 fields are filled from the same evidence. What FirstSeen cannot know is marked for you to fill in.' },
 ];
