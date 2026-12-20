@@ -47,7 +47,7 @@ export function nextStep(input: NextStepInput, now: number): NextStep {
   if (!arguable && !started) {
     // It affects the product and it is being attacked; the only thing missing is a person writing about it.
     if (input.missing.length === 1 && input.missing[0] === 'internalMention') {
-      const detail = 'Evidence suggests your product has this flaw and it is being attacked, but nobody has written about it. Put the text in a Jira issue, then scan again.';
+      const detail = 'Evidence suggests your product has this flaw and it is being attacked, but nobody has written about it. Create the Jira issue: it writes the flaw down, and the 24 hours count from then.';
       return { id: 'raise', title: 'Raise this with your team', detail };
     }
     return { id: 'wait', title: 'Nothing to do yet', detail: `FirstSeen has not yet seen that ${input.missing.map((m) => MISSING[m]).join(', or that ')}.` };

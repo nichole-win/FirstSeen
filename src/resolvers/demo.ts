@@ -3,7 +3,7 @@
  * space, and FirstSeen creates a small, clearly labelled story there and scans it, so a new
  * install shows a REAL case with real sources in under a minute.
  *
- * This is the only place the app writes to Jira or Confluence. It writes only when the button
+ * The other place the app writes is src/scan/alerts.ts (one Jira issue per case). It writes only when the button
  * is pressed, as the person pressing it (so their own permissions apply), and only:
  *  - one Confluence page holding a CycloneDX parts list,
  *  - one Jira issue and one comment on it.
@@ -13,6 +13,7 @@
  * starts "now": nothing is backdated.
  */
 import { validateProduct } from '../core/product';
+import { issueTypeOf } from '../scan/alerts';
 import type { KvStore } from '../store/kv';
 import { getProduct, saveProduct } from '../store/store';
 
@@ -126,10 +127,7 @@ export function makeDemo(deps: DemoDeps) {
       try {
         // Everything that can be checked is checked before the first write.
         const project = await deps.jira('GET', `/rest/api/3/project/${projectKey}`);
-        const types: any[] = (project?.issueTypes ?? []).filter((t: any) => !t.subtask);
-        // Not every project has "Task". Then take an ordinary work item (hierarchy level 0):
-        // Jira may list Epic (level 1) first, and an epic is an odd home for a small check.
-        const type = types.find((t) => t.name === 'Task') ?? types.find((t) => t.hierarchyLevel === 0) ?? types[0];
+        const type = issueTypeOf(project);
         if (!type) return { ok: false, error: `Project ${projectKey} has no issue type to create.` };
         const space = (await deps.confluence('GET', `/wiki/api/v2/spaces?keys=${spaceKey}`))?.results?.[0];
         if (!space) return { ok: false, error: `Space ${spaceKey} was not found.` };

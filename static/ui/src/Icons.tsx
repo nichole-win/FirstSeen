@@ -12,6 +12,9 @@ function Svg({ children, label }: { children: React.ReactNode; label?: string })
   );
 }
 
+/** A bell: FirstSeen tells you in time. */
+export const BellIcon = () => <Svg><path d="M8 2.2a3.8 3.8 0 0 0-3.8 3.8c0 3.6-1.4 4.8-1.4 4.8h10.4s-1.4-1.2-1.4-4.8A3.8 3.8 0 0 0 8 2.2z" /><path d="M6.8 13.2a1.3 1.3 0 0 0 2.4 0" /></Svg>;
+
 const ICONS: Record<Source, { label: string; body: React.ReactNode }> = {
   'jira-issue': { label: 'Jira issue', body: <><rect x="2.5" y="2.5" width="11" height="11" rx="2" /><path d="M5.5 8.2l1.8 1.8 3.4-3.6" /></> },
   'jira-comment': { label: 'Jira comment', body: <><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z" /></> },

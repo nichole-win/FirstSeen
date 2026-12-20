@@ -8,6 +8,7 @@
 import { computeClocks } from '../core/clocks';
 import { ladderStatus } from '../core/ladder';
 import type { Case, Evidence } from '../core/types';
+import { alertRecordKey, alertSettingsKey, type AlertRecord, type AlertSettings } from '../store/alertRecords';
 import type { KvStore } from '../store/kv';
 import { getCase, getProduct, listCases, listEvidence, listProducts } from '../store/store';
 import type { CaseDetail, CaseSummary } from './types';
@@ -35,7 +36,11 @@ export async function loadDetail(kv: KvStore, id: unknown, overrides: Evidence[]
   const stored = current ?? (await getCase(kv, parsed.productKey, parsed.cveId));
   const product = await getProduct(kv, parsed.productKey);
   if (!stored || !product) return null;
-  const evidence = await evidenceFor(kv, stored, overrides);
+  const [evidence, alert, alerts] = await Promise.all([
+    evidenceFor(kv, stored, overrides),
+    kv.get<AlertRecord>(alertRecordKey(stored.productKey, stored.cveId)),
+    kv.get<AlertSettings>(alertSettingsKey(stored.productKey)),
+  ]);
   const clocks = computeClocks(evidence, { startedAt: stored.startedAt, correctiveAvailableAt: stored.correctiveAvailableAt });
   const ladder = ladderStatus(evidence);
   return {
@@ -53,6 +58,8 @@ export async function loadDetail(kv: KvStore, id: unknown, overrides: Evidence[]
     started: clocks.started,
     missing: clocks.missing,
     unreviewed: evidence.filter((e) => (e.kind === 'AFFECTS_PRODUCT' || e.kind === 'EXPLOITED') && !e.assessment).length,
+    ...(alert?.issueKey ? { alertIssue: alert.issueKey } : {}),
+    alertsOn: !!alerts,
     case: stored,
     product,
     clocks,
@@ -68,7 +75,7 @@ export async function loadCases(kv: KvStore): Promise<{ products: Awaited<Return
   for (const c of await listCases(kv)) {
     const d = await loadDetail(kv, caseId(c));
     if (d) {
-      const { case: _c, product: _p, clocks: _k, ladder: _l, evidence: _e, ...summary } = d;
+      const { case: _c, product: _p, clocks: _k, ladder: _l, evidence: _e, alertsOn: _a, ...summary } = d;
       cases.push(summary);
     }
   }

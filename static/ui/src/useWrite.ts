@@ -10,6 +10,8 @@ export interface WriteProps {
   sample?: boolean;
   onChanged: (detail: CaseDetail | null) => void;
   onError: (message: string) => void;
+  /** Opens Setup & scan; absent on samples. */
+  onSetup?: () => void;
 }
 
 /** Run a write, hand back the recomputed case, report a failure in plain words. */

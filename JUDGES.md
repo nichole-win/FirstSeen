@@ -5,7 +5,8 @@ actively exploited vulnerability to send an early warning. When did your 24 hour
 the evidence in Jira and Confluence suggests you could already have known, next to when someone said so.
 
 **What is new:** the CRA reporting apps we found on the Marketplace (20 Dec 2026) help once somebody has said
-"we know". None of their listings describes looking back through your history. FirstSeen does, and shows the gap.
+"we know". None of their listings describes looking back through your history. FirstSeen does, shows the gap, and opens a Jira issue when the next
+one starts.
 
 ## 1. No install (1 minute)
 Open the [browser sandbox](https://nichole-win.github.io/FirstSeen/) and answer one question:
@@ -21,6 +22,9 @@ the gap story, a clock nobody has started, and a flaw nobody has mentioned yet.
    a clock running, two in the parts list that nobody has written about, and no case for the two libraries whose
    flaws are not listed as attacked. Open CVE-2025-55182 and press **Start awareness clock** to record the other clock.
 4. Open the created issue: the FirstSeen panel is on it.
+5. **Be told in time:** in **Setup & scan** press **Turn on** under "Be told in time". Then pick a case that says
+   "Tell your team" and write its CVE id in a comment on the demo issue. That was the last missing piece of evidence:
+   FirstSeen opens a Jira issue with the 24-hour deadline on it.
 
 ## Optional: agents and search (a site administrator, in admin.atlassian.com)
 Under **Apps > Sites > your site > Connected apps > FirstSeen**:
@@ -36,7 +40,7 @@ Under **Apps > Sites > your site > Connected apps > FirstSeen**:
 | GitHub issues: of 547 pairs, 14% before listing, 12% within two days, 73% later | [rules](docs/replay/PROTOCOL-GITHUB.md), [results and limits](docs/replay/RESULTS-GITHUB.md) |
 | The wording rule on unread public text: 21 of 22 new flags right; it still misses some | [rules](docs/replay/PROTOCOL-PRECISION.md), [results and limits](docs/replay/RESULTS-PRECISION.md) |
 | Your own tracker | **Check your own export** in the sandbox (the file stays in your browser) |
-| Decisions are deterministic, no model decides | `src/core/` (pure code), 506 tests: `npm test` |
+| Decisions are deterministic, no model decides | `src/core/` (pure code), 535 tests: `npm test` |
 | What is read, written and stored | [PRIVACY.md](PRIVACY.md) |
 
 ## What it does not do

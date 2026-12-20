@@ -4,6 +4,7 @@ import { isStalled } from '../../../src/core/scanStalled';
 import { SPACE_HINT } from '../../../src/core/product';
 import type { Product, ScanProgress } from '../../../src/resolvers/types';
 import { getScanProgress, saveProduct, startScan } from './api';
+import { AlertsCard } from './AlertsCard';
 import { DemoCard } from './DemoCard';
 
 const EMPTY = { key: '', name: '', version: '', jiraProjectKeys: '', confluenceSpaceKeys: '', sbomPageId: '' };
@@ -159,6 +160,7 @@ export function SetupView({ products, isAdmin, onSaved, onScanFinished, onDemoRe
             {scanError && <p className="errors" role="alert">{scanError}</p>}
             {progress && <ProgressPanel p={progress} stalled={stalled} onSee={onScanFinished} />}
           </section>
+          {isAdmin && <AlertsCard product={product} />}
           <details className="card" aria-label="Product setup" open={settingsOpen} onToggle={(e) => setSettingsOpen(e.currentTarget.open)}>
             <summary>Product settings</summary>
             {fields}

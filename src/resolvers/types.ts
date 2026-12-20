@@ -35,6 +35,8 @@ export interface CaseSummary {
   unreviewed: number;
   /** What the arguable clock still needs, so the list can name the next task. */
   missing?: ClockPart[];
+  /** The Jira issue FirstSeen opened for this case. */
+  alertIssue?: string;
 }
 
 /** Everything the case view needs. */
@@ -44,6 +46,8 @@ export interface CaseDetail extends CaseSummary {
   clocks: ClockResult;
   ladder: LadderStatus;
   evidence: Evidence[];
+  /** FirstSeen opens Jira issues by itself for this product. Absent on samples. */
+  alertsOn?: boolean;
 }
 
 export interface CasesResponse {

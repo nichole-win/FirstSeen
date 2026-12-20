@@ -23,11 +23,15 @@ FirstSeen is a Forge app for Atlassian Jira and Confluence. It helps a manufactu
 | `storage:app` | Keep the app's own records in Forge storage. |
 | `report:personal-data` | Report stored account ids to Atlassian's personal data reporting API. |
 | `read:space:confluence` | List spaces for the one-click demo. |
-| `write:jira-work`, `write:page:confluence` | The one-click demo only (below). |
+| `write:jira-work` | Create the Jira issue of a case, and the one-click demo (below). |
+| `write:page:confluence` | The one-click demo only (below). |
+| `read:confluence-content.summary` | Receive an event when a Confluence page is created or edited. |
 
 **Teamwork Graph (optional).** Nothing is sent until an administrator connects the connector under Connected apps. Then, after each scan, FirstSeen sends one summary per open case: the CVE id, the product name, the two clock times and a link. No issue or page text, keys or titles. Everyone in the workspace can find these summaries. Disconnecting removes them.
 
-**Writing.** Scanning and everything else only reads product data. There are two write scopes, `write:jira-work` and `write:page:confluence`, used for one thing: the **one-click demo**. When a Jira administrator presses "Create the demo", FirstSeen creates one Confluence page, one Jira issue and one comment, all labelled "safe to delete", as that administrator. It never edits or deletes anything, and writes nothing unless the button is pressed. `read:space:confluence` is used to list spaces for that screen.
+**Writing.** Scanning only reads product data. FirstSeen creates things in two cases and never edits or deletes anything:
+- **The Jira issue of a case.** One issue per case, holding the CVE id, the product name, the clock times and the deadlines, with no text from your issues or pages. It is created when a person presses "Create Jira issue" (as that person), or by the app itself after a Jira administrator turned alerts on for a product, in the project they chose. Everyone who can see that project can read it.
+- **The one-click demo.** When a Jira administrator presses "Create the demo", FirstSeen creates one Confluence page, one Jira issue and one comment, all labelled "safe to delete", as that administrator. `read:space:confluence` is used to list spaces for that screen.
 
 Scans only search the Jira projects and Confluence spaces an administrator lists when setting up a product, plus the single SBOM page they name. (Scopes in Forge are not per-project, so this limit is enforced by the app's behaviour, not by the platform.)
 
@@ -37,6 +41,7 @@ Scans only search the Jira projects and Confluence spaces an administrator lists
 - **Cases**: CVE id, product, the time a person pressed "Start awareness clock", submission marks, feed status.
 - **Evidence items**: kind, source type, the source system's own timestamp, a link to the original issue/comment/page version, and a **short excerpt** of the matching text so the evidence can be reviewed.
 - **Review decisions**: accept or reject, who, when, and the free-text reason the reviewer typed.
+- **Alerts**: for a product, the project for new issues; for a case, the key of the issue that was opened and when.
 - Cached copies of public feed data.
 
 Stored data is scoped to the installation (your site) by the Forge platform. FirstSeen has no database or server outside Forge.

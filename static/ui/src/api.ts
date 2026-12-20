@@ -1,5 +1,6 @@
 import { invoke, router, view } from '@forge/bridge';
 import type { DemoResult, DemoTargets } from '../../../src/resolvers/demo';
+import type { AlertSettings } from '../../../src/store/alertRecords';
 import type { CaseResponse, CasesResponse, IssuePanelResponse, Packet, Product, ScanProgress } from '../../../src/resolvers/types';
 
 /** Typed calls to the resolver functions defined in src/resolvers/index.ts. */
@@ -15,6 +16,10 @@ export const startAwareness = (id: string) => call<CaseResponse>('startAwareness
 export const setArchived = (id: string, archived: boolean) => call<CaseResponse>('setArchived', { id, archived });
 export const setSubmitted = (id: string, stage: 'ew24' | 'notif72' | 'final14', submitted: boolean) => call<CaseResponse>('setSubmitted', { id, stage, submitted });
 export const setCorrectiveDate = (id: string, date: string | null) => call<CaseResponse>('setCorrectiveDate', { id, date });
+/** Creates the Jira issue of a case as the person pressing the button (G-18.1). */
+export const createIssue = (id: string) => call<CaseResponse>('createIssue', { id });
+export const getAlerts = (productKey: string) => call<{ alerts: AlertSettings | null }>('getAlerts', { productKey });
+export const setAlerts = (productKey: string, projectKey: string | null) => call<{ alerts: AlertSettings | null }>('setAlerts', { productKey, projectKey });
 export const getPacket = async (id: string, siteUrl?: string): Promise<Packet | null> => {
   const p = await call<Packet | null>('getPacket', { id, siteUrl });
   return p && Array.isArray(p.fields) ? p : null; // invoke turns null into {}

@@ -377,3 +377,25 @@ describe('the Confluence byline item', () => {
     expect(JSON.stringify(r)).not.toMatch(/excerpt|FSDEMO-\d/);
   });
 });
+
+describe('Jira issue and alerts (G-18.1)', () => {
+  const jira = async (_m: string, path: string) =>
+    path.includes('mypermissions') ? { permissions: { CREATE_ISSUES: { havePermission: true } } } : path.includes('/project/') ? { issueTypes: [{ id: '1', name: 'Task' }] } : { key: 'FSDEMO-9' };
+  const withJira = (x: Awaited<ReturnType<typeof seeded>>, admin: boolean) =>
+    makeHandlers({ kv: x.kv, isAdmin: async () => admin, viewable: allVisible, pushScan: async () => 'j', now: () => '2026-12-12T14:00:00.000Z', jiraAsUser: jira, jiraAsApp: jira });
+
+  it('anyone may create the issue; the case then carries its key', async () => {
+    const x = await seeded(false);
+    const { detail } = await withJira(x, false).createIssue(ID);
+    expect(detail?.alertIssue).toBe('FSDEMO-9');
+  });
+  it('only an administrator may read or change the alert setting', async () => {
+    const x = await seeded();
+    await expect(withJira(x, false).setAlerts({ productKey: 'th-200', projectKey: 'FSDEMO' })).rejects.toThrow('administrator');
+    await expect(withJira(x, false).getAlerts('th-200')).rejects.toThrow('administrator');
+    const h = withJira(x, true);
+    expect(await h.setAlerts({ productKey: 'th-200', projectKey: 'FSDEMO' })).toEqual({ alerts: { projectKey: 'FSDEMO' } });
+    expect(await h.getAlerts('th-200')).toEqual({ alerts: { projectKey: 'FSDEMO' } });
+    await expect(h.setAlerts({ productKey: 'th-200' })).rejects.toThrow('Choose');
+  });
+});

@@ -36,7 +36,8 @@ function sampleEvidence(): Evidence[] {
   ).evidence.filter((e) => e.kind === 'MENTIONED');
 
   // 5 Dec: the public catalogue lists it as exploited (a date only).
-  const kev = exploitedFromFeed({ source: 'kev', cveId: CVE, date: '2026-12-05', productKey: PRODUCT_KEY });
+  // Checked like the rest: the story is finished, so nothing may be left waiting in it.
+  const kev = { ...exploitedFromFeed({ source: 'kev', cveId: CVE, date: '2026-12-05', productKey: PRODUCT_KEY }), assessment: { decision: 'accepted' as const, ...REVIEW } };
 
   // 7 Dec: an internal ticket reports exploitation in the wild.
   const exploitedNote = evidenceFromText(

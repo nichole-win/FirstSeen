@@ -131,6 +131,7 @@ export function App() {
                   siteUrl={siteUrl}
                   onChanged={onChanged}
                   onError={setError}
+                  onSetup={() => setTab('setup')}
                 />
               )}
               {selected && detail === undefined && <div className="card muted">Loading the case…</div>}

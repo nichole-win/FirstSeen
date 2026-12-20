@@ -69,6 +69,7 @@ If you already use one of them, FirstSeen answers the question that comes before
 | **Permission-aware opaque redaction** | Everywhere | Evidence from a Jira issue or Confluence page the *viewer* cannot open becomes a placeholder: time and kind stay (so the clocks stay honest), but text, links, issue keys, page ids and even the evidence id are replaced by an opaque hash. Applies to the case view, issue/page panels, packet, export and Rovo/MCP answers. |
 | **Human review, live clock shift** | Evidence list | Accept or reject each item with a reason. A banner shows exactly how the arguable clock moved ("shifted +2d 4h", "lost", "unchanged"). Rejecting is how a team says "this mention was not about our product". |
 | **CRA packet** | Case view | Fields grouped by the three reports, named after the CRA Art. 14 wording, with copy buttons, plus the evidence appendix. FirstSeen submits nothing: ENISA's platform has no public API. |
+| **Told in time** | Setup & scan, every case | Turn alerts on and FirstSeen opens one Jira issue, with the 24-hour deadline on it, when the evidence for a case lines up. Jira and Confluence changes are read as they happen; the public lists once a day. Cases already on the list get no issue. Anyone can also press **Create Jira issue** on a case. The issue counts as a written record like any other: FirstSeen does not hide its own alert from the clock |
 | **One-click demo** | Setup & scan | An administrator picks a project and space; FirstSeen creates one parts-list page, one issue and one comment there, labelled "safe to delete", and scans them into several real cases from real packages and CVEs. |
 | **One-click Sample Preview** | Top navigation, always visible | A read-only, made-up case with a 3 day 4 hour gap. Nothing is stored. Works with no setup. |
 
@@ -170,7 +171,7 @@ Requirements: Node 24, the [Forge CLI](https://developer.atlassian.com/platform/
 
 ```bash
 npm install
-npm test                  # 506 unit tests (vitest), core + resolvers + agent actions
+npm test                  # 535 unit tests (vitest), core + resolvers + agent actions
 npm run typecheck
 npm run build:ui          # builds the Custom UI into static/ui/build
 forge lint
@@ -185,7 +186,7 @@ Then open **FirstSeen → Setup & scan**, enter a product (name, Jira project ke
 
 Demo data: `npm run seed:setup` then `npm run seed:day` creates a fictional story in the `FSDEMO` project and space (needs a token in `.env`; never commit it). One story day per real day makes a more convincing history.
 
-Scopes: `read:jira-work`, `search:confluence`, `read:page:confluence`, `read:space:confluence`, `storage:app`, `report:personal-data`, plus `write:jira-work` and `write:page:confluence` for the one-click demo only. `write:object:jira`, `read:object:jira` and `delete:object:jira` are for the optional Teamwork Graph connector only. Egress: `api.osv.dev`, `www.cisa.gov`. See [`PRIVACY.md`](PRIVACY.md).
+Scopes: `read:jira-work`, `search:confluence`, `read:page:confluence`, `read:space:confluence`, `storage:app`, `report:personal-data`, plus `write:jira-work` (the one Jira issue per case, and the demo), `write:page:confluence` (the demo only) and `read:confluence-content.summary` (only to receive page events). `write:object:jira`, `read:object:jira` and `delete:object:jira` are for the optional Teamwork Graph connector only. Egress: `api.osv.dev`, `www.cisa.gov`. See [`PRIVACY.md`](PRIVACY.md).
 
 Repository map: `src/core` (pure logic) · `src/adapters` (Jira, Confluence, OSV, KEV) · `src/scan` (scanner, watchdog) · `src/resolvers` (handlers, viewer filter) · `src/agent` (Rovo/MCP actions) · `static/ui` (React UI, and `sandbox/` for the browser demo) · `test` (vitest) · `docs` (spec, goals, demo script).
 

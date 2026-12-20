@@ -12,7 +12,7 @@
  * changelog), never from the moment the trigger ran.
  *
  * What it does NOT do: SBOM/"affects" evidence (needs OSV and the Confluence history; the
- * backfill scan and the Confluence trigger own that). The case policy is the scan's: a case
+ * scan owns that, and livePage.ts starts one when the parts list changes). The case policy is the scan's: a case
  * opens only for a CVE with exploitation evidence (a KEV listing or exploited wording).
  *
  * Pure TypeScript: Jira, feeds and storage are injected (forge wiring is in liveJira.ts).
@@ -28,6 +28,8 @@ export interface LiveDeps {
   jira: JiraClient;
   http: FeedHttp;
   snapshots: { kev: unknown };
+  /** Called for every case opened or refreshed, with its evidence (G-18.1: tell people in time). */
+  onCase?(caseId: string, evidence: Evidence[]): Promise<unknown>;
 }
 
 export interface LiveResult {
@@ -76,6 +78,16 @@ export async function handleJiraEvent(deps: LiveDeps, event: JiraEvent | undefin
   }
   if (found.size === 0) return { products: products.map((p) => p.key), evidence: 0, cases: 0 };
 
+  const opened = await openCases(deps, found);
+  written += opened.written;
+  cases += opened.cases;
+  return { products: products.map((p) => p.key), evidence: written, cases };
+}
+
+/** Add KEV evidence for what was just found, and open or refresh the case of every attacked flaw. */
+export async function openCases(deps: Pick<LiveDeps, 'kv' | 'http' | 'snapshots' | 'onCase'>, found: Map<string, Evidence[]>): Promise<{ written: number; cases: number }> {
+  let written = 0;
+  let cases = 0;
   // KEV is global: ask about every CVE found. One download for all products.
   const kev = await loadKev(deps.http, deps.snapshots.kev);
   for (const [productKey, items] of found) {
@@ -99,7 +111,9 @@ export async function handleJiraEvent(deps: LiveDeps, event: JiraEvent | undefin
         feedSnapshot: { kev: describeFeed(kev), osv: existing?.feedSnapshot?.osv ?? 'not used' },
       });
       cases += 1;
+      // Items just written go along: listing storage may not show them yet.
+      await deps.onCase?.(`${productKey}:${cveId}`, [...stored, ...items, ...(listed ? [listed] : [])].filter((e) => e.cveId === cveId));
     }
   }
-  return { products: products.map((p) => p.key), evidence: written, cases };
+  return { written, cases };
 }

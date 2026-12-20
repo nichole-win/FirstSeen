@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { deadlineBars, msSince, passedCount, type DeadlineBar } from '../../../src/core/deadlines';
 import { nextStep } from '../../../src/core/nextStep';
 import type { CaseDetail } from '../../../src/resolvers/types';
-import { setCorrectiveDate, setSubmitted, startAwareness } from './api';
+import { createIssue, openLink, setCorrectiveDate, setSubmitted, startAwareness } from './api';
 import { formatRemaining, formatUtc } from './format';
 import { formatDurationLong } from '../../../src/core/duration';
 import { CopyButton } from './Copy';
 import { InfoIcon } from './Icons';
+import { InTime } from './InTime';
 import { Timeline } from './Timeline';
 import { useReplay, type Replay } from './useReplay';
 import { useNow, useWrite, type WriteProps } from './useWrite';
@@ -41,6 +42,8 @@ export function Hero(props: WriteProps & { onGo: (tab: 'evidence' | 'packet') =>
 
       <Timeline detail={detail} replay={replay} onOpen={onOpen} />
 
+      {!replay.past && <InTime detail={detail} now={now} onSetup={viewer.isAdmin ? props.onSetup : undefined} />}
+
       <div className="next" aria-label="What to do now">
         <div className="next-text">
           <h3>Next: {step.title}</h3>
@@ -57,7 +60,13 @@ export function Hero(props: WriteProps & { onGo: (tab: 'evidence' | 'packet') =>
           {step.id === 'fix-date' && (
             <button type="button" className="btn btn-primary btn-large" onClick={() => { setOpen(true); setTimeout(() => dateInput.current?.focus(), 0); }}>Enter the date</button>
           )}
-          {step.id === 'raise' && <CopyButton label="Copy text for an issue" text={`${detail.cveId} may affect ${detail.productName}. Evidence suggests it is being actively exploited. Please assess it now and write down what you find.`} />}
+          {step.id === 'raise' && props.sample && <CopyButton label="Copy text for an issue" text={`${detail.cveId} may affect ${detail.productName}. Evidence suggests it is being actively exploited. Please assess it now and write down what you find.`} />}
+          {/* One issue per case: create it, or go to it. Anyone may: Jira checks their permission. */}
+          {!props.sample && (detail.alertIssue
+            ? <button type="button" className="btn" onClick={() => openLink(`/browse/${detail.alertIssue}`)}>Open {detail.alertIssue}</button>
+            : step.id !== 'wait' && step.id !== 'done' && (
+              <button type="button" className={step.id === 'raise' ? 'btn btn-primary btn-large' : 'btn'} disabled={busy} title="Creates one Jira issue, as you, with the deadline on it." onClick={() => run(() => createIssue(detail.id))}>Create Jira issue</button>
+            ))}
           {/* Someone who cannot press it only needs to see it when it is the next step. */}
           {!c.startedAt && (viewer.isAdmin || step.id === 'start') && (
             <button type="button" className={step.id === 'start' ? 'btn btn-primary btn-large' : 'btn'} disabled={busy || !viewer.isAdmin} onClick={start} title={startTitle}>

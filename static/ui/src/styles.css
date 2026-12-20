@@ -447,3 +447,11 @@ summary:focus-visible, input:focus-visible, select:focus-visible { outline: 2px 
 .hero { scroll-margin-top: 8px; }
 .next-actions .btn-small { font-size: 15px; padding: 10px 18px; background: var(--fs-primary); border-color: var(--fs-primary); color: var(--fs-card); }
 .next-actions .btn-small:hover:not(:disabled) { background: #0055cc; }
+
+/* With FirstSeen watching (G-18.1): the good ending, so it is the only green block in the story. */
+.in-time { display: flex; gap: 12px; align-items: flex-start; background: var(--fs-green-bg); color: var(--fs-text, inherit); border-radius: 10px; padding: 12px 16px; }
+.in-time p { margin: 0; }
+.in-time-bell { color: var(--fs-green); display: grid; }
+.in-time-bell .icon { width: 22px; height: 22px; }
+.in-time summary { cursor: pointer; margin-top: 4px; color: var(--fs-green); font-weight: 600; }
+.issue-preview { background: var(--fs-card); border: 1px solid var(--fs-border); border-radius: 8px; padding: 12px 14px; margin-top: 8px; display: grid; gap: 6px; max-width: 70ch; }

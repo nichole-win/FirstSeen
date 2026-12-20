@@ -6,3 +6,7 @@
 
 ## After G-10.6 (Jira-only install)
 1. **Say "Confluence not connected" in Setup & scan too.** A one-line note by the Confluence space field. Why it impresses: a Jira-only admin learns it before a scan fails on it. Effort: S.
+
+## After G-18 (told in time)
+1. **Second reminder on the same issue.** A comment on the opened issue when six hours are left and nobody has reacted. Why it impresses: the app follows the deadline to the end, not only to its start. Effort: S.
+2. **"Caught in time" count.** One line above the case list: how many cases got an issue with time left. Why it impresses: shows the value after a month of use, not only on day one. Effort: S.
