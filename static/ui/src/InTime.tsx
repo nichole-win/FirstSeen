@@ -1,37 +1,31 @@
 import { alertText, wouldHaveTold } from '../../../src/core/alert';
 import { formatDurationLong } from '../../../src/core/duration';
+import { LAP_MS } from '../../../src/core/windings';
 import type { CaseDetail } from '../../../src/resolvers/types';
-import { BellIcon } from './Icons';
 
-const DAY = 24 * 3_600_000;
+export interface Ending { within: 'minutes' | 'day'; lateBy: string; issue: { summary: string; lines: string[] } }
 
 /**
- * The other ending of the story (goal G-18.1): what would have happened with FirstSeen watching.
- * Only shown when the 24 hours were missed and alerts are not on, and it can show the very issue.
+ * The other ending of the story (goals G-18.1 and G-19.1): what would have happened with
+ * FirstSeen watching. Only when the 24 hours were missed and nothing was watching.
  */
-export function InTime({ detail, now, onSetup }: { detail: CaseDetail; now: number; onSetup?: () => void }) {
+export function otherEnding(detail: CaseDetail, now: number): Ending | undefined {
   const told = wouldHaveTold(detail.clocks);
-  const lateBy = told ? (detail.clocks.started ? Date.parse(detail.clocks.started.at) : now) - Date.parse(told.at) - DAY : 0;
-  if (!told || lateBy <= 0 || detail.alertsOn || detail.alertIssue) return null;
+  const lateBy = told ? (detail.clocks.started ? Date.parse(detail.clocks.started.at) : now) - Date.parse(told.at) - LAP_MS : 0;
+  if (!told || lateBy <= 0 || detail.alertsOn || detail.alertIssue) return undefined;
   // The issue as it would have read a moment after the evidence was complete.
   const issue = alertText({ cveId: detail.cveId, productName: detail.productName, arguable: detail.clocks.arguable }, Date.parse(told.at));
+  return { within: told.within, lateBy: formatDurationLong(lateBy), issue };
+}
+
+/** The issue FirstSeen would have opened, as it would have read. */
+export function EndingIssue({ ending, onSetup }: { ending: Ending; onSetup?: () => void }) {
   return (
-    <div className="in-time" data-tour="in-time">
-      <span className="in-time-bell"><BellIcon /></span>
-      <div>
-        <p>
-          <strong>With FirstSeen watching:</strong> a Jira issue {told.within === 'minutes' ? 'minutes after the evidence lined up, with almost 24 hours left' : 'within a day of the public listing'}.
-          {' '}Not {formatDurationLong(lateBy)} late.
-          {onSetup && <> <button type="button" className="link-btn" onClick={onSetup}>Turn on alerts</button></>}
-        </p>
-        <details>
-          <summary>See that issue</summary>
-          <div className="issue-preview">
-            <strong>{issue.summary}</strong>
-            {issue.lines.map((l) => <p key={l}>{l}</p>)}
-          </div>
-        </details>
-      </div>
+    <div className="ending-issue">
+      <p className="muted small">The Jira issue FirstSeen would have opened</p>
+      <strong>{ending.issue.summary}</strong>
+      {ending.issue.lines.map((l) => <p key={l}>{l}</p>)}
+      {onSetup && <button type="button" className="btn btn-primary" onClick={onSetup}>Turn on alerts</button>}
     </div>
   );
 }

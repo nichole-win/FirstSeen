@@ -1,6 +1,8 @@
+import { MiniDial } from './Dial';
 import { useMemo, useState } from 'react';
 import { caseTask } from '../../../src/core/caseTask';
 import { orderCases } from '../../../src/core/pickCase';
+import { listElapsed } from '../../../src/core/windings';
 import type { CaseSummary } from '../../../src/resolvers/types';
 
 type Filter = 'open' | 'archived';
@@ -34,8 +36,11 @@ export function CaseList({ cases, selected, onSelect, now, empty, onPreview }: {
             return (
               <li key={c.id}>
                 <button className={c.id === selected ? 'case-item active' : 'case-item'} aria-current={c.id === selected} onClick={() => onSelect(c.id)}>
+                  <MiniDial elapsedMs={listElapsed(c, now)} />
+                  <span className="case-item-words">
                   <span className="case-item-top"><strong>{task.text}</strong>{task.time && <span className={`case-time case-${task.tone}`}>{task.time}</span>}</span>
                   <span className="case-item-sub">{c.cveId} · {c.productName}</span>
+                  </span>
                 </button>
               </li>
             );

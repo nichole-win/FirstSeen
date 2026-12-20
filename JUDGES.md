@@ -11,7 +11,8 @@ one starts.
 ## 1. No install (1 minute)
 Open the [browser sandbox](https://nichole-win.github.io/FirstSeen/) and answer one question:
 when did the 24 hours start? Your answer starts a replay: evidence arrives, the 24 hours begin and run out, and the
-number climbs until someone says so. **Show me around** then points to the source behind each date and the drafted report. It uses three made-up cases:
+number climbs until someone says so. One lap of the clock is 24 hours; what comes after winds outwards in red. Press
+**With FirstSeen watching** to see it unwind. **Show me around** then points to the source behind each date and the drafted report. It uses three made-up cases:
 the gap story, a clock nobody has started, and a flaw nobody has mentioned yet.
 
 ## 2. On your own site (1 minute)

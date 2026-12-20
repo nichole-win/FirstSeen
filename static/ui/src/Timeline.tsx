@@ -3,7 +3,7 @@ import { LANES, type TimelineItem } from '../../../src/core/timeline';
 import type { Evidence, EvidenceKind } from '../../../src/core/types';
 import type { CaseDetail } from '../../../src/resolvers/types';
 import { formatEvidenceTime, formatUtc, shortDay, shortTime } from './format';
-import { PauseIcon, PlayIcon, sourceName } from './Icons';
+import { KindGlyph, PauseIcon, PlayIcon, sourceName } from './Icons';
 import { STEPS, type Replay } from './useReplay';
 
 /**
@@ -16,7 +16,7 @@ const WIDE = 900; // drawing width in SVG units; the SVG scales to its container
 const NARROW_BELOW = 600; // on a phone, draw at the real width so text is not shrunk
 const RIGHT = 16;
 const STRIP_H = 22; // the bar that shows the 24 hours running out
-const LANE_H = 38;
+const LANE_H = 40;
 const AXIS_H = 28;
 const DAY_MS = 24 * 3_600_000;
 
@@ -210,9 +210,10 @@ function Mark(props: { it: TimelineItem; e: Evidence; cx: number; cy: number; sp
       {it.clamped === 'before' && <path className="tl-edge" d={`M ${cx - 9} ${cy - 6} l -6 6 l 6 6`} />}
       {it.clamped === 'after' && <path className="tl-edge" d={`M ${cx + 9} ${cy - 6} l 6 6 l -6 6`} />}
       {spanX !== undefined && <rect className="tl-day" x={cx} y={cy - 5} width={Math.max(spanX - cx, 6)} height={10} rx={5} />}
-      <circle className="tl-dot" cx={cx} cy={cy} r={7} />
-      {/* a larger invisible target so small dots are easy to hit */}
-      <circle className="tl-hit" cx={cx} cy={cy} r={13} />
+      <circle className="tl-dot" cx={cx} cy={cy} r={it.stack === 0 ? 12 : 7} />
+      {it.stack === 0 && <KindGlyph kind={it.kind} x={cx - 7} y={cy - 7} />}
+      {/* a larger invisible target so small marks are easy to hit */}
+      <circle className="tl-hit" cx={cx} cy={cy} r={15} />
     </g>
   );
 }

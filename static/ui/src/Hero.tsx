@@ -5,19 +5,21 @@ import type { CaseDetail } from '../../../src/resolvers/types';
 import { createIssue, openLink, setCorrectiveDate, setSubmitted, startAwareness } from './api';
 import { formatRemaining, formatUtc } from './format';
 import { formatDurationLong } from '../../../src/core/duration';
+import { dialWords, MAX_LAPS, windings } from '../../../src/core/windings';
 import { CopyButton } from './Copy';
 import { InfoIcon } from './Icons';
-import { InTime } from './InTime';
+import { Dial } from './Dial';
+import { EndingIssue, otherEnding } from './InTime';
 import { Timeline } from './Timeline';
-import { useReplay, type Replay } from './useReplay';
+import { STEPS, useReplay, type Replay } from './useReplay';
 import { useNow, useWrite, type WriteProps } from './useWrite';
 
 const STATE_LABEL: Record<DeadlineBar['state'], string> = { passed: 'Passed', 'due-soon': 'Due soon', open: 'Open', pending: 'Not set', submitted: 'Submitted' };
 
 /**
- * The top of a case (goals G-12.1 and G-16.1), in the order a newcomer needs it: the answer in
- * one sentence, how it happened, the one thing to do now. Replaying the timeline
- * also runs the number in the headline. Everything else is one click away.
+ * The top of a case (goals G-12.1, G-16.1 and G-19.1), in the order a newcomer needs it: the
+ * answer as one sentence and one clock, how it happened, the one thing to do now. Replaying the
+ * timeline also runs the number and the clock. Everything else is one click away.
  */
 export function Hero(props: WriteProps & { onGo: (tab: 'evidence' | 'packet') => void; onOpen: (evidenceId: string) => void }) {
   const { detail, viewer, onGo, onOpen } = props;
@@ -27,6 +29,12 @@ export function Hero(props: WriteProps & { onGo: (tab: 'evidence' | 'packet') =>
   const replay = useReplay(detail, now);
   const [date, setDate] = useState(c.correctiveAvailableAt?.slice(0, 10) ?? '');
   useEffect(() => setDate(c.correctiveAvailableAt?.slice(0, 10) ?? ''), [c.correctiveAvailableAt]);
+  // "With FirstSeen watching": the same case, had somebody been told in time.
+  const ending = otherEnding(detail, now);
+  const [chosen, setWatched] = useState(false);
+  const replaying = replay.past !== undefined;
+  useEffect(() => { if (replaying) setWatched(false); }, [replaying]);
+  const watched = chosen && !replaying && ending !== undefined;
   const [open, setOpen] = useState(false);
   const dateInput = useRef<HTMLInputElement>(null);
   const step = nextStep({ arguable: clocks.arguable, started: clocks.started, missing: clocks.missing, unreviewed: detail.unreviewed, submissions: detail.submissions }, now);
@@ -36,13 +44,21 @@ export function Hero(props: WriteProps & { onGo: (tab: 'evidence' | 'packet') =>
 
   return (
     <section className="card hero" aria-label="Two clocks" data-tour="story">
-      <div className={replay.past ? 'headline headline-replay' : clocks.arguable ? 'headline' : 'headline headline-quiet'}>
-        {replay.past ? <ReplayBlock replay={replay} /> : <GapBlock detail={detail} now={now} />}
+      <div className="stage">
+        <div className={replaying ? 'stage-text headline-replay' : 'stage-text headline'}>
+          {replaying ? <ReplayBlock replay={replay} /> : watched ? <EndingBlock within={ending.within} lateBy={ending.lateBy} /> : <GapBlock detail={detail} now={now} />}
+          {ending && (
+            <div className="switch" role="group" aria-label="Two endings" data-tour="in-time">
+              <button type="button" aria-pressed={!watched} onClick={() => setWatched(false)}>What happened</button>
+              <button type="button" aria-pressed={watched} onClick={() => { replay.seek(STEPS); setWatched(true); }}>With FirstSeen watching</button>
+            </div>
+          )}
+        </div>
+        <CaseDial detail={detail} now={now} replay={replay} watched={watched} within={ending?.within} />
       </div>
+      {watched && <EndingIssue ending={ending} onSetup={viewer.isAdmin ? props.onSetup : undefined} />}
 
       <Timeline detail={detail} replay={replay} onOpen={onOpen} />
-
-      {!replay.past && <InTime detail={detail} now={now} onSetup={viewer.isAdmin ? props.onSetup : undefined} />}
 
       <div className="next" aria-label="What to do now">
         <div className="next-text">
@@ -123,6 +139,32 @@ function Headline({ before, number, after, tone = '' }: { before?: React.ReactNo
       <span className="big-line">{after}</span>
     </p>
   );
+}
+
+/** The clock beside the headline. It reads the same replay, so the two never disagree. */
+function CaseDial({ detail, now, replay, watched, within }: { detail: CaseDetail; now: number; replay: Replay; watched: boolean; within?: 'minutes' | 'day' }) {
+  const { arguable, gapMs, missing } = detail.clocks;
+  const total = !arguable ? undefined : gapMs !== undefined ? Math.max(gapMs, 0) : msSince(arguable.at, now) ?? 0;
+  const elapsed = replay.past ? replay.elapsedMs : total;
+  const found = 3 - (replay.past ? replay.past.missing : missing).length;
+  const early = !replay.past && gapMs !== undefined && gapMs <= 0;
+  const saved = watched || early;
+  const capped = !saved && total !== undefined && windings(total).capped;
+  return (
+    <figure className="stage-dial">
+      <Dial elapsedMs={elapsed} longestMs={total} found={found} live={!!replay.past} saved={saved}
+        words={saved ? early ? { value: 'In time', label: 'said first' } : within === 'day' ? { value: 'Told', label: 'within a day' } : { value: 'In time', label: 'almost 24h' } : !replay.past && gapMs !== undefined ? dialWords(gapMs, true) : undefined}
+        label={elapsed === undefined ? `No clock yet: ${found} of 3 kinds of evidence found.` : saved ? 'Told in time, instead of after the 24 hours.' : `${formatDurationLong(elapsed)} on a clock where one lap is 24 hours.`} />
+      <figcaption>One lap is 24 hours{capped && `. Only the first ${MAX_LAPS} laps are drawn`}</figcaption>
+    </figure>
+  );
+}
+
+/** The headline of the other ending. */
+function EndingBlock({ within, lateBy }: { within: 'minutes' | 'day'; lateBy: string }) {
+  return within === 'minutes'
+    ? <Headline before="You would have had" number="almost 24 hours" after={`to report it, because a Jira issue opens minutes after the evidence lines up. Not ${lateBy} late.`} tone="good" />
+    : <Headline before="You would have been told" number="within a day" after={`of the public listing, by a Jira issue. Not ${lateBy} late.`} tone="good" />;
 }
 
 function GapBlock({ detail, now }: { detail: CaseDetail; now: number }) {

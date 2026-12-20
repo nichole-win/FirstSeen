@@ -1,4 +1,4 @@
-import type { Source } from '../../../src/core/types';
+import type { EvidenceKind, Source } from '../../../src/core/types';
 
 /**
  * Small inline SVG icons. They use `currentColor`, so CSS classes set their colour, and
@@ -26,6 +26,13 @@ const ICONS: Record<Source, { label: string; body: React.ReactNode }> = {
   osv: { label: 'OSV advisory', body: <><path d="M8 2l5 2v4c0 3-2.2 4.8-5 6-2.8-1.2-5-3-5-6V4z" /><path d="M5.8 8l1.6 1.6L10.4 6.4" /></> },
   human: { label: 'Person', body: <><circle cx="8" cy="5.5" r="2.5" /><path d="M3 13.5c.6-2.6 2.5-4 5-4s4.4 1.4 5 4" /></> },
 };
+
+const KIND_SOURCE: Record<EvidenceKind, Source> = { MENTIONED: 'confluence-version', AFFECTS_PRODUCT: 'sbom', EXPLOITED: 'kev', ASSESSED: 'human' };
+
+/** The picture of one kind of evidence, drawn inside another SVG (the timeline marks). */
+export function KindGlyph({ kind, x, y }: { kind: EvidenceKind; x: number; y: number }) {
+  return <svg className="kind-glyph" x={x} y={y} width="14" height="14" viewBox="0 0 16 16" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONS[KIND_SOURCE[kind]].body}</svg>;
+}
 
 /** The icon for where a piece of evidence came from. */
 export function SourceIcon({ source }: { source: Source }) {

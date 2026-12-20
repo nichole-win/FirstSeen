@@ -10,3 +10,7 @@
 ## After G-18 (told in time)
 1. **Second reminder on the same issue.** A comment on the opened issue when six hours are left and nobody has reacted. Why it impresses: the app follows the deadline to the end, not only to its start. Effort: S.
 2. **"Caught in time" count.** One line above the case list: how many cases got an issue with time left. Why it impresses: shows the value after a month of use, not only on day one. Effort: S.
+
+## After G-19 (the clock)
+1. **All cases on one wall:** every case as one clock, side by side, on a Jira dashboard gadget. A manager sees in a second which ones have gone round more than once. (M)
+2. **Copy the clock as a picture:** one button puts the clock and its sentence on the clipboard for a chat or a slide. The picture travels further than the app. (S)

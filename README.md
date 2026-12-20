@@ -15,7 +15,9 @@ A Forge app for Jira and Confluence, built for Codegeist 2026 (category: **Apps 
 
 ![The opening question: when did the 24 hours start? Four moments to pick from](docs/assets/screens/opening.png)
 
-![The answer: evidence suggests you could have known 3 days 4 hours before anyone said so, with a timeline on which the 24 hours run out](docs/assets/screens/timeline.png)
+![The answer: evidence suggests you could have known 3 days 4 hours before anyone said so, drawn as a clock where one lap is 24 hours: one yellow lap, then more than two red ones](docs/assets/screens/timeline.png)
+
+**One lap is the 24 hours.** Everything after it winds outwards in red.
 
 ---
 
@@ -82,6 +84,10 @@ From the browser sandbox, which runs the same UI components as the app, on sampl
 **Replay it.** Evidence arrives, the 24 hours begin and run out, and the number climbs until someone says so.
 
 ![The replay paused 1 day 7 hours in: the 24 hours are over and nobody has said so yet](docs/assets/screens/replay.png)
+
+**The other ending.** With FirstSeen watching, a Jira issue opens when the evidence lines up, and the clock is still full.
+
+![With FirstSeen watching: the laps unwind to one green lap, with the Jira issue it would have opened](docs/assets/screens/in-time.png)
 
 **Every clock is backed by evidence** you can open, accept or reject.
 

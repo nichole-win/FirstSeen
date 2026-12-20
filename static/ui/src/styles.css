@@ -152,12 +152,8 @@ input { font: inherit; padding: 4px 8px; border: 1px solid var(--fs-border); bor
 .tl-started-text { fill: var(--fs-started); }
 .tl-mark { cursor: pointer; outline: none; }
 .tl-hit { fill: transparent; }
-.tl-dot { fill: var(--fs-primary); stroke: var(--fs-card); stroke-width: 2; }
-.tl-MENTIONED .tl-dot { fill: #8f6a00; }
-.tl-AFFECTS_PRODUCT .tl-dot { fill: #1f845a; }
-.tl-EXPLOITED .tl-dot { fill: #c9372c; }
-.tl-ASSESSED .tl-dot { fill: #5e4db2; }
-.tl-day { fill: var(--fs-red-bg); stroke: #c9372c; stroke-width: 1; stroke-dasharray: 3 2; }
+.tl-dot { fill: var(--fs-text); stroke: var(--fs-card); stroke-width: 2; }
+.tl-day { fill: var(--fs-grey-bg); stroke: var(--fs-muted); stroke-width: 1; stroke-dasharray: 3 2; }
 .tl-rejected .tl-dot { fill: var(--fs-card); stroke: var(--fs-muted); stroke-width: 2; }
 .tl-restricted .tl-dot { fill: var(--fs-muted); }
 .tl-mark:hover .tl-dot, .tl-mark:focus .tl-dot, .tl-active .tl-dot { stroke: var(--fs-text); stroke-width: 3; }
@@ -226,7 +222,6 @@ body:has(.panel) { background: transparent; }
 
 /* G-8.7: one headline, then the two clocks, then the small print. */
 .hero { display: grid; gap: 14px; }
-.headline { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .btn-large { font-size: 15px; padding: 10px 18px; }
 .hero .corrective { border-top: 1px solid var(--fs-border); padding-top: 10px; font-size: 12px; color: var(--fs-muted); margin: 0; }
 .tl-now { stroke: var(--fs-muted); stroke-width: 1.5; }
@@ -269,7 +264,6 @@ body:has(.tour-card) .page { padding-bottom: 240px; }
 
 .hero { padding: 0 0 14px; border-left: 0; overflow: hidden; gap: 12px; }
 .hero > * { margin-left: 16px; margin-right: 16px; }
-.hero > .headline { margin: 0; padding: 18px 20px; background: linear-gradient(100deg, var(--fs-red-bg), var(--fs-card) 70%); border-bottom: 1px solid var(--fs-border); }
 .clock-time { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
 
 .case-header h2 { font-size: 24px; letter-spacing: -0.015em; }
@@ -291,7 +285,6 @@ body:has(.tour-card) .page { padding-bottom: 240px; }
   .case-tabs .tab { flex: 1; padding: 6px 4px; }
 }
 .hero > .corrective { margin: 0 16px; }
-.hero > .headline.tour-lit { outline-offset: -4px; }
 
 /* =====================================================================
    G-12.1: plain first. Answer, two dates, one next step; the rest folds.
@@ -378,8 +371,6 @@ summary:focus-visible, input:focus-visible, select:focus-visible { outline: 2px 
    are one picture; replaying it runs the number.
    ===================================================================== */
 
-.hero > .headline { padding: 14px 20px; }
-.hero > .headline-quiet { background: var(--fs-surface); }
 
 .tl-band-soon .tl-band-bar { fill: var(--fs-state-soon); }
 .tl-band-late .tl-band-bar { fill: var(--fs-state-passed); }
@@ -405,11 +396,6 @@ summary:focus-visible, input:focus-visible, select:focus-visible { outline: 2px 
 .opening { background: #172b4d; color: #fff; border-radius: 16px; padding: clamp(28px, 6vw, 64px) clamp(20px, 5vw, 56px); }
 .opening h1 { font-size: clamp(34px, 6vw, 60px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.05; text-wrap: balance; }
 .opening p { margin: 14px 0 0; max-width: 58ch; font-size: clamp(16px, 2vw, 19px); line-height: 1.5; color: #dfe4ec; }
-.moments { list-style: none; margin: 36px 0 24px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.moments li { display: grid; }
-.moments button { display: grid; gap: 6px; align-content: start; text-align: left; font: inherit; font-size: 15px; line-height: 1.4; color: #fff; background: #243b61; border: 1px solid #4a628a; border-radius: 12px; padding: 16px 18px; cursor: pointer; }
-.moments button:hover { background: #fff; color: #172b4d; border-color: #fff; }
-.moments strong { font-size: 24px; letter-spacing: -0.02em; line-height: 1.1; }
 .opening :focus-visible { outline: 3px solid #f5cd47; outline-offset: 2px; }
 .opening-actions { display: flex; align-items: center; gap: 10px 18px; flex-wrap: wrap; }
 .opening-link { font: inherit; font-weight: 600; background: none; border: 0; padding: 4px 0; color: #fff; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
@@ -422,7 +408,6 @@ summary:focus-visible, input:focus-visible, select:focus-visible { outline: 2px 
 .big-number { font-size: clamp(38px, 6vw, 60px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.08; color: var(--fs-red); }
 .big-number.calm { color: var(--fs-muted); }
 .big-number.soon { color: var(--fs-amber); }
-.hero > .headline { padding: 16px 20px; }
 .hero > .mores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; border-top: 1px solid var(--fs-border); padding-top: 10px; }
 .mores .more { border: 0; padding: 0; }
 .mores .more[open] { grid-column: 1 / -1; }
@@ -437,21 +422,118 @@ summary:focus-visible, input:focus-visible, select:focus-visible { outline: 2px 
 .case-soon { color: var(--fs-amber); }
 .item { padding: 10px 12px; }
 @media (max-width: 700px) {
-  .moments { grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 22px 0 18px; }
-  .moments button { grid-template-columns: 74px minmax(0, 1fr); align-items: baseline; padding: 12px 14px; }
-  .moments strong { font-size: 18px; }
   .hero > .mores { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .headline-replay .big { min-height: 122px; align-content: start; }
 }
 .tl-empty { fill: var(--fs-muted); font-size: 12px; font-style: italic; }
 .hero { scroll-margin-top: 8px; }
 .next-actions .btn-small { font-size: 15px; padding: 10px 18px; background: var(--fs-primary); border-color: var(--fs-primary); color: var(--fs-card); }
 .next-actions .btn-small:hover:not(:disabled) { background: #0055cc; }
 
-/* With FirstSeen watching (G-18.1): the good ending, so it is the only green block in the story. */
-.in-time { display: flex; gap: 12px; align-items: flex-start; background: var(--fs-green-bg); color: var(--fs-text, inherit); border-radius: 10px; padding: 12px 16px; }
-.in-time p { margin: 0; }
-.in-time-bell { color: var(--fs-green); display: grid; }
-.in-time-bell .icon { width: 22px; height: 22px; }
-.in-time summary { cursor: pointer; margin-top: 4px; color: var(--fs-green); font-weight: 600; }
-.issue-preview { background: var(--fs-card); border: 1px solid var(--fs-border); border-radius: 8px; padding: 12px 14px; margin-top: 8px; display: grid; gap: 6px; max-width: 70ch; }
+/* =====================================================================
+   G-19.1: the clock that overflows. Colour belongs to the clock and means
+   one thing everywhere: yellow = inside the 24 hours, red = after them,
+   green = told in time. Evidence marks are neutral, with a picture.
+   The stage is dark in both themes, so the clock always reads the same.
+   ===================================================================== */
+:root { --stage: #0f2142; --stage-line: #33496f; --stage-muted: #b9c6da; --lap: #f5cd47; --over: #ff6a5c; --safe: #5fd6a0; }
+.opening { background: var(--stage); }
+
+.dial { display: block; width: 100%; height: auto; overflow: visible; }
+.dial path { fill: none; }
+.dial-track { stroke: #20365e; }
+.dial-first { stroke: var(--lap); }
+.dial-over { stroke: var(--over); stroke-linejoin: round; }
+.dial-safe { stroke: var(--safe); }
+.dial-ghost { stroke: var(--over); opacity: 0.16; }
+.dial-tick { stroke: #7088b0; stroke-width: 1.5; }
+.dial-tick-main { stroke: #fff; stroke-width: 2.5; }
+.dial-key { stroke: #33496f; stroke-width: 6; }
+.dial-key-lit { stroke: #fff; }
+.dial-hand { stroke: #fff; stroke-width: 4; stroke-linecap: round; }
+.dial-value { fill: #fff; font-weight: 800; letter-spacing: -0.02em; }
+.dial-word { fill: var(--stage-muted); font-size: 16px; font-weight: 600; }
+.dial-day { fill: #3b0d08; font-size: 14px; font-weight: 800; }
+.dial-day-first { fill: #3d2e00; }
+@media (prefers-reduced-motion: no-preference) {
+  .dial-hand-idle { transform-origin: 200px 200px; animation: sweep 14s linear infinite; }
+  @keyframes sweep { to { transform: rotate(360deg); } }
+  .dial-key { transition: stroke 300ms ease-out; }
+}
+
+/* the question */
+.opening-ask { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr); gap: clamp(24px, 5vw, 72px); align-items: center; padding: clamp(24px, 4vw, 52px); }
+.opening-dial { margin: 0; }
+.opening-dial figcaption { margin-top: 14px; min-height: 3em; text-align: center; text-wrap: balance; color: var(--stage-muted); font-size: 15px; }
+.moments { list-style: none; margin: 28px 0 22px; padding: 0; display: grid; gap: 8px; }
+.moments li { display: grid; }
+.moments button { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: baseline; gap: 12px; text-align: left; font: inherit; font-size: 16px; line-height: 1.35; color: #fff; background: #1b3159; border: 1px solid var(--stage-line); border-radius: 10px; padding: 13px 18px; cursor: pointer; }
+.moments button:hover, .moments button:focus-visible { background: #fff; color: #0f2142; border-color: #fff; }
+.moments strong { font-size: 21px; letter-spacing: -0.02em; }
+
+/* the answer */
+.hero { padding-top: 0; }
+.hero > .stage { margin: 0; }
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 320px); gap: 24px; align-items: center; background: var(--stage); color: #fff; padding: 20px 28px 16px; }
+.stage-text { display: grid; gap: 22px; justify-items: start; min-width: 0; }
+.stage-dial { margin: 0; }
+.stage-dial figcaption { text-align: center; font-size: 12px; color: var(--stage-muted); margin-top: 4px; }
+.stage .big { gap: 6px; font-size: 19px; }
+.stage .big-line { max-width: 44ch; text-wrap: pretty; }
+.stage .big-number { font-size: clamp(40px, 4.6vw, 68px); color: #ff8b80; line-height: 1; padding: 2px 0 4px; }
+.stage .big-number.soon { color: var(--lap); }
+.stage .big-number.calm { color: #fff; }
+.stage .big-number.good { color: #7ee2b8; }
+.stage :focus-visible, .switch :focus-visible { outline: 3px solid var(--lap); outline-offset: 2px; }
+.switch { display: inline-flex; flex-wrap: wrap; padding: 4px; gap: 4px; border-radius: 12px; background: #1b3159; }
+.switch button { font: inherit; font-weight: 600; color: #fff; background: none; border: 0; border-radius: 9px; padding: 9px 16px; cursor: pointer; }
+.switch button:hover { background: #2b4474; }
+.switch button[aria-pressed='true'] { background: #fff; color: #0f2142; }
+.ending-issue { background: var(--fs-green-bg); border-radius: 10px; padding: 14px 18px; display: grid; gap: 6px; justify-items: start; }
+.ending-issue p { margin: 0; max-width: 78ch; }
+.ending-issue strong { font-size: 16px; }
+
+/* timeline marks */
+.kind-glyph { stroke: var(--fs-card); pointer-events: none; }
+.tl-rejected .kind-glyph { stroke: var(--fs-muted); }
+
+/* the same clock, small */
+.mini-dial { flex: none; }
+.mini-dial path, .mini-dial circle { fill: none; stroke-width: 3; }
+.mini-track { stroke: var(--fs-border); }
+.mini-none { stroke: var(--fs-state-pending); stroke-dasharray: 3 3.28; }
+.mini-first { stroke: #e2b203; }
+.mini-over { stroke: var(--fs-state-passed); }
+.case-item { display: flex; align-items: center; gap: 12px; }
+.case-item-words { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.panel-story { display: flex; align-items: center; gap: 16px; }
+.panel-dial { flex: 0 0 120px; background: var(--stage); border-radius: 12px; padding: 6px; }
+
+@media (max-width: 760px) {
+  .opening-ask { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .opening-dial { max-width: 260px; justify-self: center; }
+  .moments { margin: 20px 0 16px; }
+  .moments button { grid-template-columns: 66px minmax(0, 1fr); padding: 11px 14px; font-size: 15px; }
+  .moments strong { font-size: 17px; }
+  .stage { grid-template-columns: minmax(0, 1fr); padding: 18px 16px 14px; gap: 14px; }
+  .stage-dial { width: min(270px, 100%); justify-self: center; }
+  .stage-text { gap: 14px; }
+  .headline-replay .big { min-height: 138px; align-content: start; }
+}
+
+/* Fit: the stage leaves room for the timeline on a laptop screen. */
+@media (min-width: 761px) {
+  .stage { grid-template-columns: minmax(0, 1fr) 270px; padding: 14px 32px 12px; }
+  .stage-text { gap: 18px; }
+}
+.case-list { padding: 10px; }
+.case-item { gap: 10px; }
+/* On an issue the clock is small: only the laps and the number. */
+.panel-dial :is(.dial-day, .dial-tick) { display: none; }
+.panel-dial .dial-value { font-size: 46px; }
+.panel-dial .dial-word { font-size: 28px; transform: translateY(8px); }
+@media (max-width: 760px) {
+  .opening-dial { order: -1; width: 190px; justify-self: start; margin: -42px 0 -48px -44px; }
+  .opening-dial figcaption { display: none; }
+  .switch { flex-wrap: nowrap; }
+  .switch button { font-size: 13px; padding: 9px 8px; }
+}

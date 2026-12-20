@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
 import { formatDurationLong } from '../../../src/core/duration';
 import { sampleDetail, sampleMoments } from '../../../src/resolvers/sample';
+import { Dial } from './Dial';
 import { shortDay } from './format';
 
 const MOMENTS = sampleMoments();
+const KNOWN_AT = Date.parse(MOMENTS[MOMENTS.length - 1]!.at);
+const LONGEST = KNOWN_AT - Date.parse(MOMENTS[0]!.at);
 const GAP = formatDurationLong(sampleDetail().gapMs!);
 
 /**
@@ -13,6 +16,7 @@ const GAP = formatDurationLong(sampleDetail().gapMs!);
  */
 export function Opening({ onTour, extra, children }: { onTour: () => void; extra?: React.ReactNode; children: React.ReactNode }) {
   const [pick, setPick] = useState<number | 'skipped'>();
+  const [look, setLook] = useState<number>();
   const answered = typeof pick === 'number' ? MOMENTS[pick] : undefined;
 
   // An answer starts the replay, so the reader sees why before reading anything else.
@@ -28,19 +32,31 @@ export function Opening({ onTour, extra, children }: { onTour: () => void; extra
   }, [answered]);
 
   if (pick === undefined) {
+    // Pointing at a moment winds the clock to "we know", so the choice has a visible price.
+    const price = look === undefined ? undefined : KNOWN_AT - Date.parse(MOMENTS[look]!.at);
     return (
-      <section className="opening" aria-labelledby="opening-title">
-        <h1 id="opening-title">When did the 24 hours start?</h1>
-        <p>Attackers are using a flaw in a product you sell. EU law gives you 24 hours to report it, from the moment you know. Which moment is that?</p>
-        <ol className="moments">
-          {MOMENTS.map((m, i) => (
-            <li key={m.at}><button type="button" onClick={() => setPick(i)}><strong>{shortDay(m.at)}</strong><span>{m.text}</span></button></li>
-          ))}
-        </ol>
-        <div className="opening-actions">
-          <button type="button" className="opening-link" onClick={() => setPick('skipped')}>Skip to the app</button>
-          {extra}
+      <section className="opening opening-ask" aria-labelledby="opening-title">
+        <div>
+          <h1 id="opening-title">When did the 24 hours start?</h1>
+          <p>Attackers are using a flaw in a product you sell. EU law gives you 24 hours to report it, from the moment you know. Which moment is that?</p>
+          <ol className="moments" onMouseLeave={() => setLook(undefined)}>
+            {MOMENTS.map((m, i) => (
+              <li key={m.at}><button type="button" onMouseEnter={() => setLook(i)} onFocus={() => setLook(i)} onBlur={() => setLook(undefined)} onClick={() => setPick(i)}><strong>{shortDay(m.at)}</strong><span>{m.text}</span></button></li>
+            ))}
+          </ol>
+          <div className="opening-actions">
+            <button type="button" className="opening-link" onClick={() => setPick('skipped')}>Skip to the app</button>
+            {extra}
+          </div>
         </div>
+        <figure className="opening-dial">
+          <Dial elapsedMs={price} longestMs={LONGEST} label="A clock where one lap is 24 hours." />
+          <figcaption>
+            {price === undefined ? 'One lap is 24 hours. Point at a moment to wind it.'
+              : price === 0 ? 'If it started here, all 24 hours are still left.'
+              : `If it started here, ${formatDurationLong(price)} had gone before anyone said “we know”.`}
+          </figcaption>
+        </figure>
       </section>
     );
   }
