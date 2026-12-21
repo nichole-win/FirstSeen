@@ -78,7 +78,8 @@ export function whatIf(evidence: Evidence[], clockCase: ClockCase, id: string): 
   if (!after.arguable) return { kind: 'lost', text: `The clock would go away. Nothing else shows ${after.missing.map((m) => PART[m]).join(' or ')}.` };
   const delta = Date.parse(after.arguable.at) - Date.parse(before.at);
   // Taking evidence away can only move the latest of the three first dates later.
-  return delta === 0
+  // Under a minute is the same moment (an issue and its comment saved together): say nothing changes.
+  return delta < 60_000
     ? { kind: 'same', text: 'Nothing would change. The other proof gives the same start.', at: after.arguable.at }
     : { kind: 'later', text: `The 24 hours would start ${formatDurationLong(delta)} later.`, at: after.arguable.at };
 }
