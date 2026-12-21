@@ -16,3 +16,28 @@ body:has(.panel) { background: var(--fs-surface); }
 .export-check { overflow-x: auto; }
 /* Four surface tabs: two tidy rows of two on a phone, not four wrapped columns. */
 @media (max-width: 600px) { nav[aria-label='Where FirstSeen appears'] { display: grid; grid-template-columns: 1fr 1fr; } }
+
+/* G-16.1: dark mode. Inside Jira the --ds-* colours come from Atlassian; here we supply dark ones. */
+.sandbox-theme { font: inherit; font-weight: 700; color: #fff; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+.sandbox-banner { background: #0a1730; }
+.sandbox-banner :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --ds-surface-sunken: #18191a; --ds-surface-raised: #242528;
+  --ds-text: #cecfd2; --ds-text-subtle: #a9abaf;
+  --ds-background-brand-bold: #669df1; --ds-background-brand-bold-hovered: #8fb8f6; --ds-border: #e3e4f21f; --ds-border-bold: #7e8188;
+  --ds-background-success: #28311b; --ds-text-success: #b3df72;
+  --ds-background-warning: #3a2c1f; --ds-text-warning: #fbc828;
+  --ds-background-danger: #42221f; --ds-text-danger: #fd9891; --ds-background-danger-bold: #f87168;
+  --ds-background-neutral: #ceced912; --ds-text-accent-blue: #8fb8f6; --ds-link: #669df1;
+  --ds-background-selected: #1c2b42; --ds-border-selected: #669df1; --ds-text-selected: #669df1;
+  --ds-background-accent-blue-subtlest: #1c2b42; --ds-background-accent-blue-subtler: #123263;
+  --ds-background-accent-purple-subtler: #48245d; --ds-text-accent-purple: #d8a0f7;
+  --ds-background-accent-teal-subtler: #164555; --ds-text-accent-teal: #9dd9ee;
+  --ds-background-accent-yellow-subtler: #533f04;
+}
+:root[data-theme='dark'] :is(.btn-primary, .state-pill.state-passed, .state-pill.state-open) { color: #18191a; }
+:root[data-theme='dark'] .btn-primary:hover:not(:disabled) { background: #8fb8f6; }
+
+/* The question is the whole first screen. */
+@media (min-width: 761px) { .opening-ask { min-height: calc(100vh - 110px); } }

@@ -81,7 +81,7 @@ describe('settings and scanning', () => {
 describe('reading cases (G-3.1b)', () => {
   it('has an empty answer before anything is set up', async () => {
     const r = await setup().h.getCases();
-    expect(r).toMatchObject({ products: [], cases: [], viewer: { isAdmin: true, accountId: 'acc-1' } });
+    expect(r).toMatchObject({ products: [], cases: [], alerts: [], viewer: { isAdmin: true, accountId: 'acc-1' } });
     expect(r.disclaimer).toMatch(/not a legal determination/);
   });
 
@@ -89,6 +89,13 @@ describe('reading cases (G-3.1b)', () => {
     const { h } = await seeded();
     const { cases } = await h.getCases();
     expect(cases).toEqual([expect.objectContaining({ id: ID, productName: 'Heatwise TH-200', rung: 'EXPLOITED', gapMs: undefined })]);
+  });
+
+  it('lists which products have alerts on, for "Get started" (G-22.1)', async () => {
+    const { h, kv } = await seeded();
+    expect((await h.getCases()).alerts).toEqual([]);
+    await kv.set('alerts:th-200', { projectKey: 'TH' });
+    expect((await h.getCases()).alerts).toEqual([{ productKey: 'th-200', projectKey: 'TH' }]);
   });
 
   it('returns null for an unknown or malformed case id', async () => {
@@ -107,6 +114,24 @@ describe('writing decisions and dates', () => {
     expect(first.gapMs).toBe(76 * 3_600_000); // arguable 9 Dec 10:00 -> started 12 Dec 14:00
     const again = (await h.startAwareness(ID)).detail!;
     expect(again.startedAt).toBe(first.startedAt);
+  });
+
+  it('undoing the start brings the clock back and keeps a record of the undo', async () => {
+    const { h, kv } = await seeded();
+    const started = (await h.startAwareness(ID)).detail!;
+    const undone = (await h.undoAwareness(ID)).detail!;
+    expect(undone.startedAt).toBeUndefined();
+    expect(undone.gapMs).toBeUndefined();
+    expect(undone.case.undoneStarts).toEqual([{ startedAt: started.startedAt, at: '2026-12-12T14:00:00.000Z', by: 'acc-1' }]);
+    // nothing to undo: no second record; then it can be started again
+    expect((await h.undoAwareness(ID)).detail!.case.undoneStarts).toHaveLength(1);
+    expect((await h.startAwareness(ID)).detail!.startedAt).toBe(started.startedAt);
+    expect(((await kv.get(`case:th-200:CVE-2026-48710`)) as { undoneStarts: unknown[] }).undoneStarts).toHaveLength(1);
+  });
+
+  it('lets only an administrator undo the start', async () => {
+    const { h } = await seeded(false);
+    await expect(h.undoAwareness(ID)).rejects.toThrow(/administrator/);
   });
 
   it('rejecting evidence recomputes the clocks and ladder in the same answer', async () => {
@@ -375,5 +400,27 @@ describe('the Confluence byline item', () => {
     const r = await h.getPagePanel('12345');
     expect(r.cases).toHaveLength(1);
     expect(JSON.stringify(r)).not.toMatch(/excerpt|FSDEMO-\d/);
+  });
+});
+
+describe('Jira issue and alerts (G-18.1)', () => {
+  const jira = async (_m: string, path: string) =>
+    path.includes('mypermissions') ? { permissions: { CREATE_ISSUES: { havePermission: true } } } : path.includes('/project/') ? { issueTypes: [{ id: '1', name: 'Task' }] } : { key: 'FSDEMO-9' };
+  const withJira = (x: Awaited<ReturnType<typeof seeded>>, admin: boolean) =>
+    makeHandlers({ kv: x.kv, isAdmin: async () => admin, viewable: allVisible, pushScan: async () => 'j', now: () => '2026-12-12T14:00:00.000Z', jiraAsUser: jira, jiraAsApp: jira });
+
+  it('anyone may create the issue; the case then carries its key', async () => {
+    const x = await seeded(false);
+    const { detail } = await withJira(x, false).createIssue(ID);
+    expect(detail?.alertIssue).toBe('FSDEMO-9');
+  });
+  it('only an administrator may read or change the alert setting', async () => {
+    const x = await seeded();
+    await expect(withJira(x, false).setAlerts({ productKey: 'th-200', projectKey: 'FSDEMO' })).rejects.toThrow('administrator');
+    await expect(withJira(x, false).getAlerts('th-200')).rejects.toThrow('administrator');
+    const h = withJira(x, true);
+    expect(await h.setAlerts({ productKey: 'th-200', projectKey: 'FSDEMO' })).toEqual({ alerts: { projectKey: 'FSDEMO' } });
+    expect(await h.getAlerts('th-200')).toEqual({ alerts: { projectKey: 'FSDEMO' } });
+    await expect(h.setAlerts({ productKey: 'th-200' })).rejects.toThrow('Choose');
   });
 });

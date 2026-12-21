@@ -15,11 +15,9 @@ interface Step {
 }
 
 const STEPS: Step[] = [
-  { target: 'headline', title: 'The gap', text: 'The evidence was there 3 days and 4 hours before anyone said so. That stretch is what an auditor can ask about.' },
-  { target: 'clocks', title: 'Two dates', text: 'The first is when the evidence suggests you could have known. The second is when a person said “we know”. Open “All deadlines” to see the reports due from each.' },
-  { target: 'panel', title: 'Every date has a source', press: ['tab-evidence'], text: 'Each item links to the page version, comment or public feed it came from. A person accepts or rejects it, and the clock moves to match.' },
+  { target: 'story', press: ['replay'], title: 'Watch it happen', text: 'Each bar is a fact, from the day it was known. Once all three are there, the 24 hours begin. The last row is how long nobody said so.' },
+  { target: 'panel', title: 'Every date has a source', press: ['tab-evidence'], text: 'Three facts start the clock, each with the source it came from. Press “What if this is wrong?” to see the clock without one of them.' },
   { target: 'panel', title: 'The report, drafted', press: ['tab-packet'], text: 'The CRA Art. 14 fields are filled from the same evidence. What FirstSeen cannot know is marked for you to fill in.' },
-  { target: 'panel', title: 'Watch it happen', press: ['tab-timeline', 'replay'], text: 'The replay rebuilds the week: each piece of evidence arrives, the arguable clock starts, and the 24 hours run out.' },
 ];
 
 const find = (name: string) => document.querySelector<HTMLElement>(`[data-tour="${name}"]`);
@@ -36,8 +34,7 @@ export function Tour({ onClose }: { onClose: () => void }) {
     timers.push(setTimeout(() => {
       marked = find(step.target);
       marked?.classList.add('tour-lit');
-      // The first step never scrolls: the introduction above it must stay readable.
-      if (i > 0) marked?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      marked?.scrollIntoView({ block: 'start', behavior: 'smooth' });
     }, (step.press?.length ?? 0) * 60 + 20));
     return () => {
       timers.forEach(clearTimeout);

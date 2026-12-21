@@ -190,6 +190,13 @@ modules:
         - avi:jira:created:issue
         - avi:jira:updated:issue
         - avi:jira:commented:issue
+    # G-18.2: the same for Confluence. A changed parts list queues a scan; any other page in a
+    # watched space is re-read. Events and scope are from the Forge Confluence events reference.
+    - key: live-confluence
+      function: live-confluence-fn
+      events:
+        - avi:confluence:created:page
+        - avi:confluence:updated:page
   function:
     # The Custom UI resolver (handler = exported `handler` in src/resolvers/index.ts).
     - key: resolver
@@ -204,6 +211,8 @@ modules:
       timeoutSeconds: 900
     - key: live-jira-fn
       handler: scan/liveJira.handler
+    - key: live-confluence-fn
+      handler: scan/livePageTrigger.handler
     - key: watchdog-fn
       handler: scan/watchdogTrigger.handler
       timeoutSeconds: 300
@@ -232,9 +241,10 @@ resources:
     path: static/ui/build
 permissions:
   # Scope list (docs/SPEC.md 2.8). Scanning only reads product data and stores the app's own
-  # records. The two write scopes exist for ONE thing: the one-click demo (G-10.2), which
-  # creates one page, one issue and one comment, only when an administrator presses the
-  # button, and as that person (src/resolvers/demo.ts).
+  # records. It writes in two places only: the one-click demo (G-10.2: one page, one issue and
+  # one comment, when an administrator presses the button; src/resolvers/demo.ts), and one Jira
+  # issue per case (G-18.1: when a person presses the button, or by itself after an
+  # administrator turned alerts on; src/scan/alerts.ts). It never edits or deletes anything.
   # Any change here is a major version: deploy with --approve MAJOR_VERSION_RULE, then
   # `forge install --upgrade` for both Jira and Confluence.
   scopes:
@@ -242,7 +252,7 @@ permissions:
     - read:jira-work
     # Only for Atlassian's personal data reporting API (G-9.5).
     - report:personal-data
-    # One-click demo only: create the demo issue and comment.
+    # Create the Jira issue of a case, and the demo issue and comment.
     - write:jira-work
     # One-click demo only: create the demo parts-list page.
     - write:page:confluence
@@ -252,6 +262,8 @@ permissions:
     - search:confluence
     # Confluence: page, version list and historical page bodies.
     - read:page:confluence
+    # Only to receive the page created/updated events (G-18.2).
+    - read:confluence-content.summary
     # Teamwork Graph connector only (G-15.1): write, read and remove the app's own case summaries.
     - write:object:jira
     - read:object:jira

@@ -3,6 +3,7 @@ import { stageText } from '../../../src/core/stageText';
 import type { CaseDetail, Packet } from '../../../src/resolvers/types';
 import { getPacket } from './api';
 import { CopyButton } from './Copy';
+import { PenIcon } from './Icons';
 
 const STAGES: { id: string; deadline: 'ew24' | 'notif72' | 'final14'; title: string; when: string }[] = [
   { id: 'early-warning', deadline: 'ew24', title: 'Early warning', when: 'within 24 h' },
@@ -37,46 +38,59 @@ export function PacketView({ id, siteUrl, detail, preset }: { id: string; siteUr
   const todo = fields.filter((f) => f.needsInput);
   const ready = fields.filter((f) => !f.needsInput);
   return (
-    <section className="card" aria-label="CRA Art. 14 packet">
-      <h2>Draft report</h2>
-      <p className="lead">The law asks for three reports. Most of each one is already written from the proof.</p>
+    <section className="card proof" aria-label="CRA Art. 14 packet">
+      <header className="proof-head">
+        <div>
+          <h2>Draft report</h2>
+          <p className="lead">Three reports, mostly written from the proof. FirstSeen sends nothing: you do.</p>
+        </div>
+      </header>
 
-      <div className="steps" role="group" aria-label="Which report">
+      <div className="stages" role="group" aria-label="Which report">
         {STAGES.map((s) => {
-          const left = packet.fields.filter((f) => f.stage === s.id && f.needsInput).length;
+          const of = packet.fields.filter((f) => f.stage === s.id);
+          const left = of.filter((f) => f.needsInput).length;
+          const sent = detail.submissions?.[s.deadline];
           return (
-            <button key={s.id} className={s.id === stageId ? 'step active' : 'step'} aria-pressed={s.id === stageId} onClick={() => setStageId(s.id)}>
-              <strong>{s.title}</strong>
-              <span className="muted small">{s.when}</span>
-              {detail.submissions?.[s.deadline]
-                ? <span className="badge badge-green" title="A person marked this report as submitted.">Submitted</span>
-                : <span className={left > 0 ? 'badge badge-amber' : 'badge badge-green'}>{left > 0 ? `${left} to fill in` : 'Ready'}</span>}
+            <button key={s.id} type="button" className={s.id === stageId ? 'stage-btn active' : 'stage-btn'} aria-pressed={s.id === stageId} onClick={() => setStageId(s.id)}>
+              <FilledRing part={sent ? 1 : (of.length - left) / Math.max(of.length, 1)} done={!!sent} />
+              <span>
+                <strong>{s.title}</strong>
+                <span className="muted small">{s.when}</span>
+                <span className={sent || left === 0 ? 'stage-left stage-ok' : 'stage-left'} title={sent ? 'A person marked this report as submitted.' : undefined}>{sent ? 'Submitted' : left > 0 ? `${left} for you to write` : 'Ready'}</span>
+              </span>
             </button>
           );
         })}
       </div>
 
-      {todo.length > 0 && (
-        <div className="todo">
-          <h3>Only you know this</h3>
-          <ul>{todo.map((f) => <li key={f.id}><strong>{f.label}</strong><span className="muted small">{f.help}</span></li>)}</ul>
-        </div>
-      )}
-
-      <div className="rows-head">
-        <h3>Already written</h3>
-        <CopyButton text={stageText(fields)} label="Copy this report" />
-        <button className="link-btn push-right small" aria-pressed={showHelp} onClick={() => setShowHelp(!showHelp)}>{showHelp ? 'Hide explanations' : 'Explain these'}</button>
-      </div>
-      <dl className="rows">
-        {ready.map((f) => (
-          <div key={f.id} className="row">
-            <dt>{f.label}</dt>
-            <dd>{f.value}{showHelp && <span className="muted small row-help">{f.help}</span>}</dd>
-            <CopyButton text={f.value} />
+      <article className="paper">
+        <header className="paper-head">
+          <div>
+            <h3>{STAGES.find((s) => s.id === stageId)!.title}</h3>
+            <p className="muted">{detail.productName} · {detail.cveId}</p>
+          </div>
+          <CopyButton text={stageText(fields)} label="Copy this report" />
+        </header>
+        {/* The blanks come first: they are the only part a person has to write. */}
+        {todo.map((f) => (
+          <div key={f.id} className="blank">
+            <span className="blank-pen"><PenIcon /></span>
+            <div><strong>{f.label}</strong><p className="muted">{f.help}</p></div>
+            <span className="blank-tag">Only you know this</span>
           </div>
         ))}
-      </dl>
+        <dl className="rows">
+          {ready.map((f) => (
+            <div key={f.id} className="row">
+              <dt>{f.label}</dt>
+              <dd>{f.value}{showHelp && <span className="muted small row-help">{f.help}</span>}</dd>
+              <CopyButton text={f.value} />
+            </div>
+          ))}
+        </dl>
+        <button type="button" className="link-btn small" aria-pressed={showHelp} onClick={() => setShowHelp(!showHelp)}>{showHelp ? 'Hide explanations' : 'Explain these'}</button>
+      </article>
 
       <details className="more">
         <summary>Proof to attach for auditors</summary>
@@ -95,6 +109,19 @@ export function PacketView({ id, siteUrl, detail, preset }: { id: string; siteUr
 
       <p className="muted small">{packet.formNote}</p>
     </section>
+  );
+}
+
+/** How much of a report is written already: a ring that fills. `part` is 0 to 1. */
+function FilledRing({ part, done }: { part: number; done: boolean }) {
+  return (
+    <svg className={done || part === 1 ? 'ring ring-done' : 'ring'} viewBox="0 0 40 40" width="44" height="44" aria-hidden="true">
+      <circle className="ring-track" cx="20" cy="20" r="16" />
+      <circle className="ring-fill" cx="20" cy="20" r="16" pathLength={100} strokeDasharray={`${Math.round(part * 100)} 100`} transform="rotate(-90 20 20)" />
+      {done || part === 1
+        ? <path className="ring-check" d="M13.5 20.5l4.5 4.5 8.5-9.5" />
+        : <text x="20" y="24" textAnchor="middle">{Math.round(part * 100)}%</text>}
+    </svg>
   );
 }
 

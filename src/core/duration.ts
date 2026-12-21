@@ -16,3 +16,14 @@ export function formatDuration(ms: number): string {
   if (hours > 0) return `${sign}${hours}h ${minutes}m`;
   return `${sign}${minutes}m`;
 }
+
+/** The same length in full words, for a headline: `76 h` -> "3 days 4 hours". Never negative. */
+export function formatDurationLong(ms: number): string {
+  const abs = Math.abs(ms);
+  const days = Math.floor(abs / DAY);
+  const hours = Math.floor((abs % DAY) / HOUR);
+  const minutes = Math.floor((abs % HOUR) / 60_000);
+  const part = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'}`;
+  const parts = days > 0 ? [part(days, 'day'), hours > 0 && part(hours, 'hour')] : [hours > 0 && part(hours, 'hour'), (minutes > 0 || hours === 0) && `${minutes} min`];
+  return parts.filter(Boolean).join(' ');
+}

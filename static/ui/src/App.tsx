@@ -3,15 +3,18 @@ import { view } from '@forge/bridge';
 import type { CaseDetail, CasesResponse } from '../../../src/resolvers/types';
 import { getCase, getCases, getSiteUrl } from './api';
 import { CaseView } from './CaseView';
-import { CaseList, SummaryStrip } from './CaseList';
+import { CaseList } from './CaseList';
 import { useNow } from './useWrite';
 import { SetupView } from './SetupView';
-import { Intro } from './Intro';
+import { Opening } from './Opening';
 import { Tour } from './Tour';
+import { Overview } from './Overview';
+import { Start, remember } from './Start';
+import { startPlan } from '../../../src/core/gettingStarted';
 import { pickCase } from '../../../src/core/pickCase';
 import { sampleDetail } from '../../../src/resolvers/sample';
 
-type Tab = 'cases' | 'setup';
+type Tab = 'cases' | 'overview' | 'setup';
 
 /** Shell: tabs for Cases and Setup, the case list, and the selected case. */
 export function App() {
@@ -25,6 +28,12 @@ export function App() {
   // The read-only sample case (G-7.10): built in the browser, never stored.
   const [sample, setSample] = useState<CaseDetail>();
   const [touring, setTouring] = useState(false);
+  // "Get started" (G-22.1): whether this browser opened the sample, and whether the list was closed.
+  const [sawSample, setSawSample] = useState(() => remember.get('sawSample'));
+  const [startClosed, setStartClosed] = useState(() => remember.get('startClosed'));
+  useEffect(() => {
+    if (sample && !sawSample) { remember.set('sawSample', true); setSawSample(true); }
+  }, [sample, sawSample]);
   // A fresh install opens on the sample once, so the first screen shows what the app is for.
   const greeted = useRef(false);
 
@@ -72,6 +81,10 @@ export function App() {
     void refresh();
   };
 
+  const plan = list && startPlan({ sawSample, products: list.products, cases: list.cases, alerts: list.alerts ?? [] });
+  const showStart = !!plan?.next && !sample;
+  const setClosed = (closed: boolean) => { remember.set('startClosed', closed); setStartClosed(closed); };
+
   if (!list && !error) return <main className="page"><p className="muted">Loading…</p></main>;
 
   return (
@@ -79,7 +92,11 @@ export function App() {
       {touring && sample && tab === 'cases' && <Tour onClose={() => setTouring(false)} />}
       <nav className="tabs" aria-label="Sections">
         <button className={tab === 'cases' && !sample ? 'tab active' : 'tab'} onClick={() => { setSample(undefined); setTab('cases'); }}>Cases</button>
+        {/* For a manager (G-22.3): all open cases at once. Only once there is something to add up. */}
+        {list && list.cases.some((c) => !c.archived) && <button className={tab === 'overview' && !sample ? 'tab active' : 'tab'} onClick={() => { setSample(undefined); setTab('overview'); }}>Overview</button>}
         <button className={tab === 'setup' ? 'tab active' : 'tab'} onClick={() => { setSample(undefined); setTab('setup'); }}>Setup &amp; scan</button>
+        {/* Closed, the list waits here with its count, until every step is done. */}
+        {showStart && startClosed && <button className="tab tab-start" onClick={() => setClosed(false)}>Get started <span className="start-count">{plan!.doneCount}/{plan!.steps.length}</span></button>}
         {/* Always reachable (G-8.3): the read-only 3d 4h sample, from any screen, and a clean way back. */}
         <button className={sample ? 'tab tab-preview active push-right' : 'tab tab-preview push-right'} aria-pressed={!!sample}
           title="A made-up, read-only case with a 3 day 4 hour gap. Nothing is stored and it is not about your products."
@@ -89,6 +106,24 @@ export function App() {
       </nav>
 
       {error && <div className="card error" role="alert">{error} <button className="btn btn-small" onClick={() => { setError(undefined); void refresh(); }}>Retry</button></div>}
+
+      {list && plan && showStart && !startClosed && (
+        <Start
+          plan={plan}
+          isAdmin={list.viewer.isAdmin}
+          inSetup={tab === 'setup'}
+          actions={{
+            openSample: () => { setSample(sampleDetail()); setTab('cases'); },
+            goSetup: () => setTab('setup'),
+            check: refresh,
+            close: () => setClosed(true),
+          }}
+        />
+      )}
+
+      {list && tab === 'overview' && !sample && (
+        <Overview cases={list.cases} now={now} onOpen={(id) => { setSelected(id); setTab('cases'); }} />
+      )}
 
       {list && tab === 'setup' && (
         <SetupView
@@ -102,20 +137,17 @@ export function App() {
 
       {list && tab === 'cases' && sample && (
         <div className="layout layout-single">
-          <Intro onTour={() => setTouring(true)}>
-            {list.products.length === 0 && <button type="button" className="btn btn-large" onClick={() => { setSample(undefined); setTab('setup'); }}>Try it on this site</button>}
-          </Intro>
-          <div className="detail">
-            <div><button className="btn btn-small" onClick={() => setSample(undefined)}>← Exit preview</button></div>
+          <Opening
+            onTour={() => setTouring(true)}
+            extra={list.products.length === 0 && <button type="button" className="btn" onClick={() => { setSample(undefined); setTab('setup'); }}>Try it on this site</button>}
+          >
             <CaseView detail={sample} viewer={{ isAdmin: false }} sample onChanged={() => undefined} onError={setError} />
-          </div>
+          </Opening>
         </div>
       )}
 
       {list && tab === 'cases' && !sample && (
         <>
-          {/* Totals only help once there is more than one case to add up. */}
-          {list.cases.length > 1 && <SummaryStrip cases={list.cases} now={now} />}
           <div className="layout">
             <CaseList
               cases={list.cases}
@@ -134,6 +166,7 @@ export function App() {
                   siteUrl={siteUrl}
                   onChanged={onChanged}
                   onError={setError}
+                  onSetup={() => setTab('setup')}
                 />
               )}
               {selected && detail === undefined && <div className="card muted">Loading the case…</div>}

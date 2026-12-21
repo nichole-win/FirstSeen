@@ -105,6 +105,19 @@ export interface Case {
   /** Which deadlines a person marked as submitted (a report was sent outside FirstSeen). Keyed by stage. */
   submissions?: Partial<Record<'ew24' | 'notif72' | 'final14', Submission>>;
   feedSnapshot?: FeedSnapshot;
+  /**
+   * Starts of the awareness clock that an administrator undid (G-21.2), oldest first. Kept so an
+   * undo is never silent: the audit file and the case both show who undid which start, and when.
+   */
+  undoneStarts?: UndoneStart[];
+}
+
+export interface UndoneStart {
+  /** The start that was undone (UTC ISO). */
+  startedAt: string;
+  /** When it was undone, and by which account. */
+  at: string;
+  by: string;
 }
 
 /** A product with digital elements and where FirstSeen looks for evidence about it. */

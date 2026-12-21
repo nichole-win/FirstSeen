@@ -15,6 +15,7 @@ import { RESTRICTED_LABEL } from './visibility';
 import { computeClocks, type Clock, type ClockPart, type ClockResult } from './clocks';
 import type { Evidence } from './types';
 import { formatDuration } from './duration';
+import type { Case } from './types';
 import { buildAuditBundle, type AuditInput } from './audit';
 
 /** Shown on every screen and in every appendix (CLAUDE.md rule 6). */
@@ -44,7 +45,7 @@ export interface PacketInput {
   productKey: string;
   product: { name: string; version?: string };
   company?: string;
-  case: { startedAt?: string; correctiveAvailableAt?: string; status: string };
+  case: { startedAt?: string; correctiveAvailableAt?: string; status: string; undoneStarts?: Case['undoneStarts'] };
   /** Any evidence; items for other CVEs or products are ignored. */
   evidence: Evidence[];
   /** Where the feed data came from: "live" or a snapshot date. */

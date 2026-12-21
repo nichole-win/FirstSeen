@@ -10,6 +10,8 @@ import { OPAQUE_PREFIX, redactClocks, restrictEvidence, type Viewable } from '..
 import type { Case, Evidence, Product } from '../core/types';
 import type { KvStore } from '../store/kv';
 import { assessEvidence, clearAssessment, getCase, getProduct, listProducts, saveProduct, upsertCase } from '../store/store';
+import { openIssueByHand, setAlerts, type JiraApi } from '../scan/alerts';
+import { alertSettingsKey, type AlertSettings } from '../store/alertRecords';
 import { getProgress, queueScan, type ScanEvent, type ScanProgress } from '../scan/scanner';
 import { loadCases, loadDetail, parseCaseId } from './cases';
 import type { CaseDetail, CaseResponse, CasesResponse, IssuePanelResponse } from './types';
@@ -38,6 +40,9 @@ export interface HandlerDeps {
   issueCves?(issueKey: string): Promise<string[]>;
   /** Same for one Confluence page (the byline item, G-8.2). Read as the viewer. */
   pageCves?(pageId: string): Promise<string[]>;
+  /** Jira as the person (the button) and as the app (automatic issues), G-18.1. */
+  jiraAsUser?: JiraApi;
+  jiraAsApp?: JiraApi;
   /** Who is using the app (for the `by` of a decision). */
   viewer?: { accountId?: string };
 }
@@ -83,7 +88,10 @@ export function makeHandlers(deps: HandlerDeps) {
     /** Case list for the home screen. */
     async getCases(): Promise<CasesResponse> {
       const { products, cases } = await loadCases(deps.kv);
-      return { disclaimer: DISCLAIMER, viewer: { isAdmin: await deps.isAdmin(), accountId: deps.viewer?.accountId }, products, cases };
+      // Which products have alerts on: one small read per product, so "Get started" can tick that step.
+      const settings = await Promise.all(products.map((p) => deps.kv.get<AlertSettings>(alertSettingsKey(p.key))));
+      const alerts = products.flatMap((p, i) => (settings[i] ? [{ productKey: p.key, projectKey: settings[i]!.projectKey }] : []));
+      return { disclaimer: DISCLAIMER, viewer: { isAdmin: await deps.isAdmin(), accountId: deps.viewer?.accountId }, products, cases, alerts };
     },
 
     async getCase(id: unknown): Promise<CaseResponse> {
@@ -142,6 +150,22 @@ export function makeHandlers(deps: HandlerDeps) {
       return { detail: await forViewer(await loadDetail(deps.kv, id, [], next)) };
     },
 
+    /**
+     * Undo "Start awareness clock" (G-21.2), for a mistaken press or a rehearsal. Admin only. The
+     * start is not erased: it moves to `undoneStarts` with who undid it and when, and the audit
+     * file carries that list, so an undo is always visible to anyone who checks the case later.
+     */
+    async undoAwareness(id: unknown): Promise<CaseResponse> {
+      await requireAdmin();
+      const c = await writeCase(id);
+      if (!c.startedAt) return { detail: await forViewer(await loadDetail(deps.kv, id, [], c)) };
+      const { startedAt, ...rest } = c;
+      const next: Case = { ...rest, undoneStarts: [...(c.undoneStarts ?? []), { startedAt, at: deps.now(), by: deps.viewer?.accountId ?? 'unknown' }] };
+      // A full write (not upsert): upsert keeps fields it is not given, so it could not remove startedAt.
+      await deps.kv.set(`case:${c.productKey}:${c.cveId}`, next);
+      return { detail: await forViewer(await loadDetail(deps.kv, id, [], next)) };
+    },
+
     /** Archive or restore a case (admin only). Nothing is deleted; a rescan keeps the flag. */
     async setArchived(input: { id?: unknown; archived?: unknown }): Promise<CaseResponse> {
       await requireAdmin();
@@ -194,11 +218,37 @@ export function makeHandlers(deps: HandlerDeps) {
         cveId: d.cveId,
         productKey: d.productKey,
         product: { name: d.product.name, ...(d.product.version ? { version: d.product.version } : {}) },
-        case: { startedAt: d.case.startedAt, correctiveAvailableAt: d.case.correctiveAvailableAt, status: d.case.status },
+        case: { startedAt: d.case.startedAt, correctiveAvailableAt: d.case.correctiveAvailableAt, status: d.case.status, undoneStarts: d.case.undoneStarts },
         evidence: d.evidence,
         feedSnapshot: d.case.feedSnapshot,
         siteUrl,
       });
+    },
+
+    /**
+     * "Create Jira issue": made as the person pressing it, so Jira decides whether they may.
+     * Not limited to administrators: raising a security issue is everybody's job.
+     */
+    async createIssue(id: unknown): Promise<CaseResponse> {
+      if (!deps.jiraAsUser) throw new Error('Jira is not available.');
+      await openIssueByHand({ kv: deps.kv, jira: deps.jiraAsUser, now: () => Date.parse(deps.now()) }, id);
+      return { detail: await forViewer(await loadDetail(deps.kv, id)) };
+    },
+
+    /** Are automatic issues on for this product, and did the last one work? */
+    async getAlerts(productKey: unknown): Promise<{ alerts: AlertSettings | null }> {
+      await requireAdmin();
+      const product = typeof productKey === 'string' ? await getProduct(deps.kv, productKey) : undefined;
+      return { alerts: (product && (await deps.kv.get<AlertSettings>(alertSettingsKey(product.key)))) ?? null };
+    },
+
+    /** Turn automatic issues on (with a project) or off (null). Admin only. */
+    async setAlerts(input: { productKey?: unknown; projectKey?: unknown }): Promise<{ alerts: AlertSettings | null }> {
+      await requireAdmin();
+      if (!deps.jiraAsApp) throw new Error('Jira is not available.');
+      const { productKey, projectKey } = input;
+      if (typeof productKey !== 'string' || (projectKey !== null && typeof projectKey !== 'string')) throw new Error('Choose a Jira project.');
+      return { alerts: await setAlerts({ kv: deps.kv, jira: deps.jiraAsApp, now: () => Date.parse(deps.now()) }, productKey, projectKey) };
     },
 
     getProducts: (): Promise<Product[]> => listProducts(deps.kv),

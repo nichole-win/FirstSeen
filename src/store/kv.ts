@@ -13,6 +13,8 @@ export interface KvStore {
   /** Strongly consistent: sees a value as soon as `set` returns. */
   get<T>(key: string): Promise<T | undefined>;
   set<T>(key: string, value: T): Promise<void>;
+  /** Set only if the key is free. False when it already had a value (somebody else was first). */
+  setIfAbsent<T>(key: string, value: T): Promise<boolean>;
   delete(key: string): Promise<void>;
   /**
    * Keys that start with `prefix`. EVENTUALLY consistent: a record written a moment ago

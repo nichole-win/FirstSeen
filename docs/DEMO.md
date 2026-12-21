@@ -1,41 +1,42 @@
-# Demo script (G-6.4)
+# Demo script (G-6.4, rewritten for G-22.2)
 
-**Track:** Apps for Specialized Industries (connected-product manufacturing) · **Length:** 3:45 (hard cap 4:00; the contest limit is 5:00) · **Voice-over + screen capture**, 1080p, browser zoom 110%.
+**Track:** Apps for Specialized Industries (connected-product manufacturing) · **Length:** about 3:40 (the contest limit is 5:00) · voice-over and screen capture, 1080p, browser zoom 110%. No outside music, no other companies' logos.
 
-**Story:** Brindlewarm Thermal makes the **Heatwise TH-200**, a connected thermostat. Under CRA Art. 14 it has 24 hours from *awareness* to send an early warning for an actively exploited vulnerability. A dependency CVE (**CVE-2025-55182**) was already in the team's own records for **3 days** before anyone pressed "start". FirstSeen shows that gap.
+**Story:** Brindlewarm Thermal makes the **Heatwise TH-200**, a connected thermostat. A part it uses has a flaw that attackers are using (**CVE-2025-55182**). The team's own Jira and Confluence held all three facts on **11 Dec 2026, 04:54 UTC**. Nobody said "we know" for days. FirstSeen shows that gap, and the ending where it would not have happened.
 
-## Before recording (checklist)
+For how the app works, see [USER-GUIDE.md](USER-GUIDE.md).
 
-- [ ] **Not before 14 Dec 2026, 04:54 UTC.** The arguable clock for CVE-2025-55182 started 2026-12-11 04:54 UTC. Press **Start awareness clock** once, on or after that point, then confirm the case shows a gap of 3 days or more. It cannot be undone, so do not press it earlier and do not press it while testing.
-- [ ] Write the real numbers here after pressing Start: arguable `____`, started `____`, gap `____`. The narration below says "three days"; change it to the true figure.
-- [ ] Deployed version is the one that passes `npm test`, typecheck and `forge lint`; `forge logs -e development` is clean.
-- [ ] Rovo agent works on the site (ask it once off-camera). MCP (Claude Code) is optional: only show it if the admin toggle under Connected apps has been tested, otherwise stay in Rovo chat.
-- [ ] Windows ready in order: FirstSeen dashboard · Jira issue `FSDEMO-2` · Confluence SBOM page · Rovo chat · Downloads folder (for the `.json`).
-- [ ] If the real case is not ready, **Preview sample** (3 d 4 h gap) is the fallback for Scenes 2, 5 and 6. Say "sample case" out loud if you use it.
-- [ ] Notifications off, browser bookmarks bar hidden, no personal data on screen.
+## Before recording
+
+- [ ] Production holds the latest version, and firstseen-dev has the update approved. `npm test`, typecheck and `forge lint` pass, and `forge logs` is clean.
+- [ ] **Start awareness clock** on the Heatwise case is pressed on camera, in Scene 4. To rehearse, press it and then **All deadlines → Undo → Yes, undo it**. Each undo stays listed on the case, so rehearse on another case if that line should not be in the video.
+- [ ] Alerts are on for the demo product, and the **Get started** step 4 shows a CVE with a ready comment (Scene 6). If no CVE is offered, use a case whose task says **Tell your team** and write its CVE id in a comment.
+- [ ] Rovo works on the site (ask it once off camera). Show MCP only if it has been tested that day.
+- [ ] Windows ready in order: FirstSeen · a Jira issue in the demo project · the Confluence parts-list page · Rovo chat.
+- [ ] Notifications off, bookmarks bar hidden, no personal data on screen. Answer or close any Jira survey first.
+- [ ] Fallback: if a real case is not ready, use **Preview sample** (gap 3 days 4 hours) and say "sample case" out loud.
+
+Write the real numbers here before recording: arguable `11 Dec 2026, 04:54 UTC`, started `____`, gap `____`.
 
 ## Scenes
 
 | # | Time | Screen | Voice-over |
 |---|---|---|---|
-| 1 | 0:00 – 0:25 | Title card with the icon, then the Heatwise TH-200 product page (or a still). | "Since September, the EU Cyber Resilience Act gives manufacturers 24 hours to send an early warning once they become aware of an actively exploited vulnerability. Then 72 hours, then 14 days. But *aware* is the hard part. Every tool starts the clock when someone presses start. Your own Jira and Confluence usually knew days earlier. FirstSeen finds that moment." |
-| 2 | 0:25 – 1:05 | FirstSeen dashboard → open CVE-2025-55182 for Heatwise TH-200. Hover the two clocks and the gap. | "Brindlewarm Thermal makes the Heatwise TH-200, a connected thermostat. Here is a real case. The *started* clock is when our team pressed start. The *arguable* clock is when the evidence was already there: someone mentioned the CVE, the SBOM showed the component in our product, and exploitation was public. Between them, **three days**. That gap is what an auditor would ask about. Note the wording: the evidence *suggests*, the clock is *arguable*. We never say you were legally aware." |
-| 3 | 1:05 – 1:35 | Scroll the SVG timeline and the evidence list. Open one item: source link, source timestamp. | "Every point on the timeline is a real record with the source system's own timestamp: a Jira comment, a Confluence page version, a line in the SBOM, the CISA KEV listing. Nothing is dated by when we scanned it. A daily watchdog re-checks KEV and OSV, so the case updates itself." |
-| 4 | 1:35 – 2:05 | Jira issue `FSDEMO-2`: the **FirstSeen** issue panel. Cut to the Confluence SBOM page: the **FirstSeen: N CVEs** byline, click it. | "Engineers do not live in a dashboard. On the Jira issue the panel shows both clocks and the deadline pills for the CVEs this ticket cites. On the Confluence SBOM page, a byline under the title shows the same. Same data, where people already work." |
-| 5 | 2:05 – 2:40 | Rovo chat, FirstSeen agent. Type: "Which cases have a passed or due-soon deadline, and what is the gap for CVE-2025-55182?" Show the answer. (Optional 5 s cut to Claude Code using the same tools via MCP.) | "Ask Rovo. The agent has four read-only actions and it runs as *you*, so it only reports what you may see. It reads stored results; it does not do date arithmetic and it does not decide anything. The same four tools are exposed through the Atlassian MCP server, with a `skill.md`, so Claude Code or any MCP client gets the same answers." |
-| 6 | 2:40 – 3:10 | Case view → **Proof** tab → an item → **No, leave it out**, with reason "Mention was about another product" → the clock-shift banner appears. Then **Undo**. | "Judgment stays with people. Reject an item, say why, and the clock moves live: the banner shows exactly how far the arguable clock shifted and the deadlines recalculate. Undo puts it back. And if you cannot open the original issue, you see a placeholder: the time still counts, the text, the key and even the id are hidden." |
-| 7 | 3:10 – 3:40 | **Draft report** tab: what you must fill in, **Copy this report**, then open **Proof to attach for auditors**, **Download .json**, and show the fingerprint line. | "When it is time to report, the draft lays out the Art. 14 fields for each of the three reports, shows what only you can fill in, and attaches the proof. The export carries a SHA-256 digest over the timestamps, decisions, clocks and source links, so you can show later that the file was not changed. We do not submit anything for you, and the digest is integrity, not a signature." |
-| 8 | 3:40 – 3:50 | Click **Preview sample** (top right), then end card with the icon and "FirstSeen: when did you first have the evidence?" | "Anyone can try it in one click with Preview sample. FirstSeen: the clock your team started, and the clock the evidence supports. All data stays in Forge, read-only access, two public feeds. Not legal advice, just the evidence." |
-
-**Total:** about 3:50. Narration is roughly 460 words at a calm pace; if a take runs long, shorten Scene 3 first, then Scene 4.
+| 1 | 0:00 – 0:20 | **Preview sample**: the question **When did the 24 hours start?** Point at each moment slowly so the clock winds. | "Attackers are using a flaw in a product you sell. EU law gives you 24 hours to report it, from the moment you knew. Which moment is that? Every tool starts counting when someone says so. Your own records usually knew earlier." |
+| 2 | 0:20 – 0:55 | Pick a moment. The replay runs: the bars appear, the 24 hours start where all three overlap, the clock winds into red. | "FirstSeen rebuilds that moment. Each bar is a fact, from the day it was on record: someone wrote it down, it is in our product, it is being attacked. When all three are there, the 24 hours start. One lap of the clock is 24 hours. Everything after winds outwards in red." |
+| 3 | 0:55 – 1:15 | Press **With FirstSeen watching**. The laps unwind to one green lap; the silent row turns green. | "And this is the other ending. With FirstSeen watching, a Jira issue opens the moment the evidence lines up, and the clock never leaves its first lap." |
+| 4 | 1:15 – 1:50 | **← Exit preview**, open the real Heatwise TH-200 case (CVE-2025-55182). Press **Start awareness clock**. The gap appears. | "Now a real case on a real site. Brindlewarm Thermal makes a connected thermostat. I press start now, as most teams would, and FirstSeen shows the gap: evidence suggests we could have known ___ earlier. Arguable, not a legal finding: a person decides." |
+| 5 | 1:50 – 2:25 | **Proof**: the three questions with their sources and marked words. Open one item, press **What if this is wrong?**, then **No, leave it out** with a reason; the banner shows the clock move. **Undo**. | "Every date has a source: a Jira comment, a Confluence page version, the public list. The marked words are exactly what the rule read. If something is wrong, ask what if, or leave it out with a reason, and the clock moves in front of you. No AI decides any of this." |
+| 6 | 2:25 – 2:55 | **Get started** step 4: copy the comment, paste it on the Jira issue, come back, press **I wrote it, check now**. The new FirstSeen issue with its due date appears. | "Now the ending we want. This flaw is in our product and under attack, but nobody has written about it. I write one comment. Seconds later FirstSeen opens a Jira issue with the 24-hour deadline on it. Told in time." |
+| 7 | 2:55 – 3:20 | **Draft report**: what only you fill in, the rest written, **Download .json**. Cut to the FirstSeen panel on the Jira issue and the **FirstSeen: N CVEs** line on the Confluence page. | "When it is time to report, the draft is there for all three CRA deadlines, with an audit file whose fingerprint proves it was not changed later. And people see the clocks where they already work: on the Jira issue and on the Confluence page." |
+| 8 | 3:20 – 3:40 | Rovo chat: "Which cases are overdue?" Then the end card: icon and "FirstSeen: when did you first have the evidence?" | "Ask Rovo or any MCP app, and it reads the same results as you. FirstSeen: the clock your team started, and the clock the evidence supports. Not legal advice, just the evidence." |
 
 ## Shot notes
 
-- Keep the cursor still while the voice reads; click only on the beats listed.
-- Scene 6 is the signature moment: hold on the banner for two seconds before clicking Undo.
-- Scene 2: zoom into the gap number, then back out.
-- The app runs in a cross-origin iframe, so capture with the screen recorder rather than a browser automation tool.
-- Judges' criteria to hit on screen: runs on Forge (Jira + Confluence + Rovo), real stored data, human in the loop, permission-aware, no LLM decisions.
+- Keep the cursor still while the voice talks; click only on the beats above.
+- Scenes 2 and 6 are the moments to remember: give each a two-second pause at its end.
+- The app runs in a frame inside Jira, so record with a screen recorder.
+- On screen, cover the judging criteria: Jira and Confluence and Rovo, real stored data, a person decides, permission-aware, no model decides.
 
 ---
 

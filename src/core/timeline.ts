@@ -113,7 +113,8 @@ export function layoutTimeline(input: TimelineInput): TimelineLayout {
   const coreTimes = core.length ? core : times;
   const coreLo = coreTimes.length ? Math.min(...coreTimes) : 0;
   const coreHi = coreTimes.length ? Math.max(...coreTimes) : MIN_SPAN_MS;
-  const reach = Math.max(2 * (coreHi - coreLo), 2 * DAY_MS);
+  // Without a clock there is no gap to protect, so a month either way is still the story.
+  const reach = Math.max(2 * (coreHi - coreLo), (arguableMs === undefined && startedMs === undefined ? 30 : 2) * DAY_MS);
   const farBefore = (t: number) => t < coreLo - reach;
   const farAfter = (t: number) => t > coreHi + reach;
   const inView = times.filter((t) => !farBefore(t) && !farAfter(t));

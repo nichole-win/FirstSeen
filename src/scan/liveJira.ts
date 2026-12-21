@@ -8,10 +8,12 @@
 import { forgeFeedHttp, snapshots } from '../adapters/forgeFeeds';
 import { forgeJira } from '../adapters/forgeJira';
 import { forgeKv } from '../store/forgeKv';
+import { alertIfDue } from './alerts';
+import { alertsAsApp } from './forgeAlerts';
 import { handleJiraEvent, type JiraEvent } from './live';
 
 export async function handler(event: JiraEvent): Promise<void> {
-  const result = await handleJiraEvent({ kv: forgeKv, jira: forgeJira, http: forgeFeedHttp, snapshots }, event);
+  const result = await handleJiraEvent({ kv: forgeKv, jira: forgeJira, http: forgeFeedHttp, snapshots, onCase: (id, evidence) => alertIfDue(alertsAsApp, id, evidence) }, event);
   // Counts only: no issue text or CVE ids in logs.
   console.log(`live: products=${result.products.length} evidence=${result.evidence} cases=${result.cases}`);
 }

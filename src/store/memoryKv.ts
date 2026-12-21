@@ -11,6 +11,11 @@ export function memoryKv(): KvStore & { data: Map<string, unknown> } {
     async set(key, value) {
       data.set(key, structuredClone(value));
     },
+    async setIfAbsent(key, value) {
+      if (data.has(key)) return false;
+      data.set(key, structuredClone(value));
+      return true;
+    },
     async delete(key) {
       data.delete(key);
     },

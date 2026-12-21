@@ -260,6 +260,44 @@ Aim: Specialized Industries track plus the Best Agents, Best MCP App and Best Ma
 - [x] **G-15.1** `[nice]` Case summaries (CVE id, product, clock times; no source text) go to Teamwork Graph once an administrator connects it. **Done:** tests and lint pass; connected on the development site and a case found in Atlassian search or Rovo. Merge only if that works.
   - *Note:* 19 Dec, development: connected by an administrator, 6 summaries accepted; Atlassian search then answered with both clock times for CVE-2025-29927 and its link opened the case.
 
+## M16 · One story on the first screen (20 Dec 2026)
+- [x] **G-16.1** `[must]` The number, the two dates and the timeline are one picture on the first screen; replaying it runs the number and shows the 24 hours running out; dark mode in the sandbox. **Done:** checked at 1280 and 390 px, light and dark, and with real cases on the development site.
+  - *Note:* 20 Dec: sandbox at 1280 px (light and dark) and 390 px, no errors or overflow; on development, three real cases drawn and one replayed.
+- [x] **G-16.2** `[must]` README and JUDGES say how FirstSeen differs from the CRA reporting apps that already exist, with claims that can be checked. **Done:** the listings were read and the wording claims no more than they show.
+  - *Note:* two listings read on 20 Dec (CRA Clock for Jira, CRA Reporting Copilot); neither describes looking back through history.
+
+## M17 · Ask, then show (20 Dec 2026)
+- [x] **G-17.1** `[must]` The first screen is one question a newcomer can answer with a click; each case is one sentence, one picture and one next task; decided proof folds to one line; the list shows tasks instead of labels. **Done:** tests pass; checked at 1280 and 390 px, light and dark, and on the development site.
+  - *Note:* 20 Dec: 506 tests; sandbox at 1280 px (light and dark) and 390 px with no errors or overflow; on development 11.2.0 the real cases, the task list and the opening question were seen.
+
+## M18 · Told in time (20 Dec 2026)
+- [x] **G-18.1** `[must]` FirstSeen opens one Jira issue with the 24-hour deadline when the evidence for a case lines up (an administrator turns it on), anyone can create it with one press, and a missed case shows what would have happened. **Done:** tests first; on the development site a comment leads to an issue without anyone pressing anything.
+  - *Note:* 20 Dec, development 12.0.0: a comment naming CVE-2021-45046 led to CLSD-7, created by the app 5.5 s later with the due date set; no second issue. One new record per case, claimed before Jira is called.
+- [x] **G-18.2** `[must]` Confluence changes are read as they happen: a changed parts list queues a scan, another page in a watched space is re-read (replaces G-4.2). **Done:** tests; a page edit on the development site shows up without a manual scan.
+  - *Note:* 20 Dec, development 12.0.0: a new page led to issue CLSD-8 4.3 s later; saving the parts list queued a scan. New scope `read:confluence-content.summary` (only to receive page events).
+
+## M19 · One picture people remember (20 Dec 2026)
+- [x] **G-19.1** `[must]` A clock that overflows: one lap is the 24 hours, later time winds outwards in red. It answers the opening question, leads every case, runs with the replay, unwinds in "With FirstSeen watching", and appears small in the case list and on the Jira issue. **Done:** geometry tested first; checked at 1280 and 390 px, light and dark, and on the development site.
+  - *Note:* 20 Dec: 553 tests; sandbox at 1280 px (light and dark) and 390 px with no errors or overflow; on development 12.3.0 real cases of 3 h 35 min and 9 days 5 h were seen, and the other ending. The small clock on a real Jira issue was not looked at on that site (a Jira survey covers issue pages).
+
+## M20 · Proof you can follow with a finger (20 Dec 2026)
+- [x] **G-20.1** `[must]` The proof is a chain of three questions that ends at the clock; each source looks like what it is, the words the rule read are marked, and "What if this is wrong?" shows the clock without it. The draft report reads as a report with its blanks marked. Colours follow the current Atlassian palette. **Done:** logic tested first; checked at 1280, 1000 and 390 px, light and dark, and with real cases on the development site.
+  - *Note:* 20 Dec: 566 tests; the marks and the what-if run the same rule and clock code as the case, so they cannot disagree with it. Nothing is saved by a what-if. Colour values read from `@atlaskit/tokens` 13.0.4.
+
+## M21 · A chart that tells the story (20 Dec 2026)
+- [x] **G-21.1** `[must]` Each fact is a bar that starts when it was known and shows its source, date and words, so the 24 hours visibly start where all three overlap. A last row shows how long nobody said so, or the Jira issue FirstSeen opens. The replay stops at each moment with one sentence. **Done:** logic tested first; checked at 1280, 1000 and 390 px, light and dark, with a script that looks for clipped or overlapping text, and with real cases on the development site.
+  - *Note:* 20 Dec: 579 tests. No new data is collected: the chart shows what each case already held.
+- [x] **G-21.2** `[must]` An administrator can undo "Start awareness clock" (a mistaken press, or a rehearsal). The undo is never silent: the case lists who undid which start and when, and the audit file carries the list. **Done:** tested first (handler, permission, audit digest); start and undo checked on a demo case on the development site.
+  - *Note:* 21 Dec: asked for by the developer to rehearse the video. Undo asks once more inline, with no browser dialog. A case without undos keeps the same audit digest as before.
+
+## M22 · The app explains itself (21 Dec 2026)
+- [x] **G-22.1** `[must]` A newcomer always sees the next step: a short "Get started" list (see the sample, try it on this site, turn on alerts, write one comment and watch FirstSeen open the issue). Each step ticks itself from what the site really holds, and the list goes away when it is done or closed. **Done:** step logic tested first; checked at 1280 and 390 px, light and dark, and on the development site.
+  - *Note:* 21 Dec: 589 tests. The list shows on Cases and Setup, not over the sample. Step 4 names a CVE that only lacks a mention, so the comment itself starts its 24 hours and the issue opens (the comment claims no attack). On development 12.12.0, turning alerts off brought the list back at 3 of 4 and turning them on hid it again.
+- [x] **G-22.2** `[must]` A plain user guide (`docs/USER-GUIDE.md`) for people with no security background, linked from the README and JUDGES.md, and `docs/DEMO.md` rewritten for the app as it is now (replaces G-6.4's script part). **Done:** every button named in the guide exists in the app with that label.
+  - *Note:* 21 Dec: every bold button name in the guide was checked by script against the UI source. DEMO.md now follows the app as it is (opening question, replay, other ending, real case, proof, one comment that opens the issue, report, Rovo); the rehearsal uses Undo. G-6.4's demo-data check stays open.
+- [x] **G-22.3** `[must]` An overview for a manager: one sentence that adds up the time between the evidence and "we know" across all open cases, four counts, and a wall of small clocks, worst first, each opening its case. **Done:** logic tested first; checked at 1280 and 390 px and on the development site.
+  - *Note:* 21 Dec: asked for by the developer ("the boss page"). Archived cases are left out; the time stops when someone said "we know". Shown only once a case exists. Nothing new is stored.
+
 ## M6 · Ship (leave enough time for this)
 - [x] **G-6.1** `[must]` Hardening: `forge lint` clean, no errors in `forge logs` during a full demo run, scopes minimal, spike code removed.
   - *Note:* Removed `src/spikes`, `test/spikes` (12 tests), `scripts/spikes`, the `spike:*` npm scripts, the webtrigger module and both spike triggers. Dropped scope `read:confluence-content.summary` (it was only for the cancelled G-4.2); the four remaining scopes are each used (read:jira-work, search:confluence, read:page:confluence, storage:app). That scope change made Forge ask for `--approve MAJOR_VERSION_RULE` (v8.0.0 on development, `install --upgrade` done for Jira; Confluence already current). `forge lint`: 0 errors, 0 warnings; the only line is that approval notice. Logs: 0 errors after load and live events. Kept on purpose: 4 operational `console` lines (counts and failure notes, no issue text). Still to do for production: the approval flag applies again on the first production deploy.

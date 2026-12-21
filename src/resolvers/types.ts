@@ -3,7 +3,7 @@
  * functions), because it crosses the iframe boundary through `invoke`.
  * The UI imports these as TYPES only, so no server code ends up in the browser bundle.
  */
-import type { Clock, ClockResult } from '../core/clocks';
+import type { Clock, ClockPart, ClockResult } from '../core/clocks';
 import type { LadderStatus } from '../core/ladder';
 import type { Packet } from '../core/packet';
 import type { Case, Evidence, Product } from '../core/types';
@@ -33,6 +33,10 @@ export interface CaseSummary {
   submissions?: Case['submissions'];
   /** Affects/exploited evidence nobody has accepted or rejected yet ("awaiting review"). */
   unreviewed: number;
+  /** What the arguable clock still needs, so the list can name the next task. */
+  missing?: ClockPart[];
+  /** The Jira issue FirstSeen opened for this case. */
+  alertIssue?: string;
 }
 
 /** Everything the case view needs. */
@@ -42,6 +46,8 @@ export interface CaseDetail extends CaseSummary {
   clocks: ClockResult;
   ladder: LadderStatus;
   evidence: Evidence[];
+  /** FirstSeen opens Jira issues by itself for this product. Absent on samples. */
+  alertsOn?: boolean;
 }
 
 export interface CasesResponse {
@@ -50,6 +56,8 @@ export interface CasesResponse {
   viewer: { isAdmin: boolean; accountId?: string };
   products: Product[];
   cases: CaseSummary[];
+  /** Products whose alerts are on, and the project new issues go to (G-22.1 "Get started"). */
+  alerts: { productKey: string; projectKey: string }[];
 }
 
 /** What the Jira issue panel shows for one tracked CVE (goal G-7.9). */

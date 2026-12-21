@@ -2,16 +2,16 @@
  * Entry point of the browser sandbox (GitHub Pages). It mounts the SAME components as the Forge
  * app on the built-in sample case. Nothing is fetched and nothing is stored.
  */
-import { StrictMode, useState } from 'react';
+import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { DISCLAIMER } from '../../../src/core/packet';
 import { sampleCases } from '../../../src/resolvers/sample';
-import { CaseList, SummaryStrip } from '../src/CaseList';
+import { CaseList } from '../src/CaseList';
 import { useNow } from '../src/useWrite';
 import { CaseView } from '../src/CaseView';
 import { ErrorBoundary } from '../src/ErrorBoundary';
 import { IssuePanel } from '../src/IssuePanel';
-import { Intro } from '../src/Intro';
+import { Opening } from '../src/Opening';
 import { Tour } from '../src/Tour';
 import { ExportCheck } from './ExportCheck';
 import '../src/styles.css';
@@ -32,6 +32,13 @@ const SURFACES: { id: Surface; label: string }[] = [
 
 const cases = sampleCases();
 
+/** Light or dark: the visitor's own setting at first, then whatever they press. */
+function useDark(): [boolean, () => void] {
+  const [dark, setDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches);
+  useEffect(() => { document.documentElement.dataset.theme = dark ? 'dark' : 'light'; }, [dark]);
+  return [dark, () => setDark((d) => !d)];
+}
+
 function Sandbox() {
   const [surface, setSurface] = useState<Surface>('app');
   const [error, setError] = useState<string>();
@@ -41,6 +48,7 @@ function Sandbox() {
   const [selected, setSelected] = useState(cases[0]!.id);
   const detail = cases.find((c) => c.id === selected) ?? cases[0]!;
   const now = useNow();
+  const [dark, flipDark] = useDark();
   const show = (next: Surface) => {
     if (next === 'issue' || next === 'page') host.surface = next;
     setSurface(next);
@@ -50,14 +58,15 @@ function Sandbox() {
   return (
     <>
       <div className="sandbox-banner" role="note">
-        <span><strong>FirstSeen for Jira and Confluence</strong> — this is a browser sandbox with sample data</span>
+        <span><strong>FirstSeen for Jira and Confluence</strong> · browser sandbox, sample data</span>
         <span className="sandbox-links">
           {INSTALL_URL ? <a href={INSTALL_URL}>Install FirstSeen</a> : <span>Install link coming soon</span>}
           <a href={REPO_URL}>GitHub</a>
+          <button type="button" className="sandbox-theme" onClick={flipDark}>{dark ? 'Light mode' : 'Dark mode'}</button>
         </span>
       </div>
       <main className="page">
-        <Intro onTour={() => { show('app'); setTouring(true); }} />
+        <Opening onTour={() => { show('app'); setTouring(true); }}>
         {touring && surface === 'app' && <Tour onClose={() => setTouring(false)} />}
         <nav className="tabs" aria-label="Where FirstSeen appears">
           {SURFACES.map((s) => (
@@ -68,7 +77,6 @@ function Sandbox() {
 
         {/* Kept mounted, so the chosen case tab survives a look at the previews. */}
         <div className="detail" hidden={surface !== 'app'}>
-          <SummaryStrip cases={cases} now={now} />
           <div className="layout">
             <CaseList cases={cases} selected={selected} onSelect={setSelected} now={now} empty={null} />
             <div className="detail">
@@ -93,6 +101,7 @@ function Sandbox() {
             <p className="muted small">The installed app also has a read-only Rovo agent and MCP server that answer from the same stored evidence. They need Atlassian, so they are not in this sandbox.</p>
           </section>
         )}
+        </Opening>
         <footer className="disclaimer" role="note">{DISCLAIMER}</footer>
       </main>
     </>

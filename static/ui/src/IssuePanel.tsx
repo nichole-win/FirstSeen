@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { router, view } from '@forge/bridge';
 import { deadlineBars, msSince } from '../../../src/core/deadlines';
 import type { PanelCase } from '../../../src/resolvers/types';
+import { Dial } from './Dial';
 import { getIssuePanel, getPagePanel } from './api';
+import { dialWords } from '../../../src/core/windings';
 import { formatDuration, formatUtc } from './format';
 import { useNow } from './useWrite';
 
@@ -72,6 +74,8 @@ function PanelCaseView({ c, now, canOpen }: { c: PanelCase; now: number; canOpen
         <span className="muted"> · {c.productName}</span>
         {c.unreviewed > 0 && <span className="badge badge-amber" title="Proof nobody has accepted or rejected yet.">{c.unreviewed} to check</span>}
       </div>
+      <div className="panel-story">
+      <div className="panel-dial"><Dial elapsedMs={c.arguable && Math.max(c.gapMs ?? waiting ?? 0, 0)} saved={c.gapMs !== undefined && c.gapMs <= 0} words={c.gapMs !== undefined && c.gapMs <= 0 ? { value: 'In time', label: '' } : c.gapMs !== undefined ? dialWords(c.gapMs, true) : c.arguable ? undefined : { value: 'No', label: 'clock yet' }} label="One lap is 24 hours." /></div>
       {/* One sentence a newcomer can follow, then the two dates it is made of. */}
       <p className="panel-gap">
         {hasGap
@@ -82,6 +86,7 @@ function PanelCaseView({ c, now, canOpen }: { c: PanelCase; now: number; canOpen
             ? <><span className="panel-gap-value">{formatDuration(waiting)}</span> since you could have known. Nobody has said “we know” yet.</>
             : <span className="muted">Not enough proof yet to date this.</span>}
       </p>
+      </div>
       <dl className="panel-clocks">
         <dt>Could have known</dt><dd>{c.arguable ? formatUtc(c.arguable.at) : 'no date yet'}</dd>
         <dt>Someone said so</dt><dd>{c.started ? formatUtc(c.started.at) : 'nobody has yet'}</dd>

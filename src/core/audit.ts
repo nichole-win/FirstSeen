@@ -42,7 +42,7 @@ export interface AuditInput {
   cveId: string;
   productKey: string;
   product: { name: string; version?: string };
-  case: Pick<Case, 'startedAt' | 'correctiveAvailableAt'>;
+  case: Pick<Case, 'startedAt' | 'correctiveAvailableAt' | 'undoneStarts'>;
   /** Evidence as the viewer may see it, for this CVE and product (any order). */
   evidence: Evidence[];
   clocks: ClockResult;
@@ -54,7 +54,7 @@ export interface AuditBundle {
   cveId: string;
   productKey: string;
   product: { name: string; version?: string };
-  case: { startedAt?: string; correctiveAvailableAt?: string };
+  case: { startedAt?: string; correctiveAvailableAt?: string; undoneStarts?: Case['undoneStarts'] };
   feedSnapshot?: Case['feedSnapshot'];
   clocks: {
     started?: { at: string; deadlines: Record<string, string> };
@@ -107,7 +107,7 @@ export function buildAuditBundle(input: AuditInput, disclaimer: string): { bundl
     cveId: input.cveId,
     productKey: input.productKey,
     product: { name: input.product.name, version: input.product.version },
-    case: { startedAt: input.case.startedAt, correctiveAvailableAt: input.case.correctiveAvailableAt },
+    case: { startedAt: input.case.startedAt, correctiveAvailableAt: input.case.correctiveAvailableAt, undoneStarts: input.case.undoneStarts?.length ? input.case.undoneStarts : undefined },
     feedSnapshot: input.feedSnapshot,
     clocks: {
       started: started ? { at: started.at, deadlines: { ...started.deadlines } } : undefined,
