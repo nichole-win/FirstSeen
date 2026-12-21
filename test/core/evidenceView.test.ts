@@ -57,5 +57,10 @@ describe('whatIf: leaving one item out', () => {
     const more = [...d.evidence, { ...affects, id: 'later', observedAt: '2026-12-09T12:00:00.000Z' }];
     expect(whatIf(more, d.case, affects.id)).toEqual({ kind: 'later', text: 'The 24 hours would start 1 day 2 hours later.', at: '2026-12-09T12:00:00.000Z' });
   });
+  it('a second item seconds later counts as the same start, not "0 min later"', () => {
+    const affects = d.evidence.find((e) => e.kind === 'AFFECTS_PRODUCT')!;
+    const twin = { ...affects, id: 'twin', observedAt: new Date(Date.parse(affects.observedAt) + 20_000).toISOString() };
+    expect(whatIf([...d.evidence, twin], d.case, affects.id).kind).toBe('same');
+  });
   it('says so when there is no clock', () => expect(whatIf([], {}, 'x').kind).toBe('none'));
 });

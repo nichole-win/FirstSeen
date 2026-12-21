@@ -769,3 +769,7 @@ summary:focus-visible, input:focus-visible, select:focus-visible { outline: 2px 
   .ov-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ov-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* G-6.2b: the sample is one column. `.layout` is redefined above with the case-list width, so
+   this needs the higher specificity, or the opening question is squeezed into 316 px. */
+.layout.layout-single { grid-template-columns: minmax(0, 1fr); }

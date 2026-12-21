@@ -23,7 +23,7 @@ export function Overview({ cases, now, onOpen }: { cases: CaseSummary[]; now: nu
             <h1 id="ov-title"><span className="ov-big">{formatDurationLong(o.totalSilenceMs)}</span> between the evidence and “we know”</h1>
             <p className="ov-line">
               Evidence suggests it, added up over {plural(o.open, 'open case', 'open cases')}.
-              {o.longest && o.longest.state === 'late' && <> The longest: <strong>{o.longest.cveId}</strong> in {o.longest.productName}, {formatDurationLong(o.longest.silenceMs!)}.</>}
+              {o.longest && o.longest.state === 'late' && o.rows.filter((r) => r.silenceMs !== undefined).length > 1 && <> The longest: <strong>{o.longest.cveId}</strong> in {o.longest.productName}, {formatDurationLong(o.longest.silenceMs!)}.</>}
             </p>
           </>
         ) : (
