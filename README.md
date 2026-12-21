@@ -21,7 +21,7 @@ A Forge app for Jira and Confluence, built for Codegeist 2026 (category: **Apps 
 
 ---
 
-**Judging?** [JUDGES.md](JUDGES.md) is one page: a 3-minute path, with every number linked to its proof.
+**Judging?** [JUDGES.md](JUDGES.md) is one page: a 3-minute path, with every number linked to its proof. **New to it?** The [user guide](docs/USER-GUIDE.md) explains it step by step, with no security background needed; in the app, **Get started** shows the next step.
 
 ## Does the gap happen outside our demo?
 
