@@ -88,7 +88,10 @@ export function makeHandlers(deps: HandlerDeps) {
     /** Case list for the home screen. */
     async getCases(): Promise<CasesResponse> {
       const { products, cases } = await loadCases(deps.kv);
-      return { disclaimer: DISCLAIMER, viewer: { isAdmin: await deps.isAdmin(), accountId: deps.viewer?.accountId }, products, cases };
+      // Which products have alerts on: one small read per product, so "Get started" can tick that step.
+      const settings = await Promise.all(products.map((p) => deps.kv.get<AlertSettings>(alertSettingsKey(p.key))));
+      const alerts = products.flatMap((p, i) => (settings[i] ? [{ productKey: p.key, projectKey: settings[i]!.projectKey }] : []));
+      return { disclaimer: DISCLAIMER, viewer: { isAdmin: await deps.isAdmin(), accountId: deps.viewer?.accountId }, products, cases, alerts };
     },
 
     async getCase(id: unknown): Promise<CaseResponse> {

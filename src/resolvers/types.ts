@@ -56,6 +56,8 @@ export interface CasesResponse {
   viewer: { isAdmin: boolean; accountId?: string };
   products: Product[];
   cases: CaseSummary[];
+  /** Products whose alerts are on, and the project new issues go to (G-22.1 "Get started"). */
+  alerts: { productKey: string; projectKey: string }[];
 }
 
 /** What the Jira issue panel shows for one tracked CVE (goal G-7.9). */

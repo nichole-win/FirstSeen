@@ -81,7 +81,7 @@ describe('settings and scanning', () => {
 describe('reading cases (G-3.1b)', () => {
   it('has an empty answer before anything is set up', async () => {
     const r = await setup().h.getCases();
-    expect(r).toMatchObject({ products: [], cases: [], viewer: { isAdmin: true, accountId: 'acc-1' } });
+    expect(r).toMatchObject({ products: [], cases: [], alerts: [], viewer: { isAdmin: true, accountId: 'acc-1' } });
     expect(r.disclaimer).toMatch(/not a legal determination/);
   });
 
@@ -89,6 +89,13 @@ describe('reading cases (G-3.1b)', () => {
     const { h } = await seeded();
     const { cases } = await h.getCases();
     expect(cases).toEqual([expect.objectContaining({ id: ID, productName: 'Heatwise TH-200', rung: 'EXPLOITED', gapMs: undefined })]);
+  });
+
+  it('lists which products have alerts on, for "Get started" (G-22.1)', async () => {
+    const { h, kv } = await seeded();
+    expect((await h.getCases()).alerts).toEqual([]);
+    await kv.set('alerts:th-200', { projectKey: 'TH' });
+    expect((await h.getCases()).alerts).toEqual([{ productKey: 'th-200', projectKey: 'TH' }]);
   });
 
   it('returns null for an unknown or malformed case id', async () => {

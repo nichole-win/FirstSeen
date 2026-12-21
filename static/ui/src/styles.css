@@ -712,3 +712,28 @@ summary:focus-visible, input:focus-visible, select:focus-visible { outline: 2px 
 .started-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 8px; background: var(--fs-amber-bg); }
 .started-ask span { flex: 1 1 260px; }
 .started-log { margin: 0; padding-left: 18px; }
+
+/* ---- G-22.1 Get started: four steps, the next one open ---- */
+.start { margin-bottom: 16px; }
+.start-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.start-top h2 { margin: 0; font-size: 16px; display: flex; align-items: baseline; gap: 8px; }
+.start-count { font-size: 12px; font-weight: 600; color: var(--fs-muted); font-variant-numeric: tabular-nums; }
+.start-steps { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; counter-reset: none; }
+.start-step { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--fs-border); color: var(--fs-muted); font-size: 13px; font-weight: 600; min-width: 0; }
+.start-step > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.start-mark { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--fs-grey-bg); color: var(--fs-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.start-step.done { color: var(--fs-text); }
+.start-step.done .start-mark { background: var(--fs-green-bg); color: var(--fs-green); }
+.start-step.now { border-color: var(--fs-primary); color: var(--fs-text); box-shadow: inset 0 0 0 1px var(--fs-primary); }
+.start-step.now .start-mark { background: var(--fs-primary); color: var(--ds-text-inverse, #ffffff); }
+.start-body { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; }
+.start-body > p { margin: 0; flex: 0 1 auto; max-width: 70ch; }
+.start-comment { flex: 1 1 100%; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 6px; background: var(--fs-surface); border: 1px solid var(--fs-border); }
+.start-comment code { flex: 1; font-size: 13px; overflow-wrap: anywhere; }
+.tab-start { font-size: 13px; color: var(--fs-primary); }
+.tab-start .start-count { margin-left: 4px; color: inherit; }
+@media (max-width: 700px) {
+  .start-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .start-step { align-items: flex-start; line-height: 1.3; }
+  .start-step > span:last-child { white-space: normal; padding-top: 2px; }
+}

@@ -5,7 +5,8 @@ import { getAlerts, setAlerts } from './api';
 import { BellIcon } from './Icons';
 
 /** "Be told in time" (goal G-18.1): one switch. While it is on, FirstSeen opens the Jira issue by itself. */
-export function AlertsCard({ product }: { product: Product }) {
+/** `onChanged`: the switch moved, so the page can tick "Turn on alerts" in Get started. */
+export function AlertsCard({ product, onChanged }: { product: Product; onChanged?: () => void }) {
   const [alerts, setState] = useState<AlertSettings | null>();
   const [project, setProject] = useState(product.jiraProjectKeys[0] ?? '');
   const [busy, setBusy] = useState(false);
@@ -21,7 +22,7 @@ export function AlertsCard({ product }: { product: Product }) {
 
   const change = async (projectKey: string | null) => {
     setBusy(true); setError(undefined);
-    try { setState((await setAlerts(product.key, projectKey)).alerts ?? null); } catch (e) { say(e); } finally { setBusy(false); }
+    try { setState((await setAlerts(product.key, projectKey)).alerts ?? null); onChanged?.(); } catch (e) { say(e); } finally { setBusy(false); }
   };
 
   return (

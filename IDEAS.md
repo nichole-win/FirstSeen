@@ -22,3 +22,7 @@
 ## After G-21 (the story chart)
 1. **Copy the chart as a picture.** One button puts the story chart on the clipboard for a slide or a Jira comment. Why it impresses: the finding travels outside the app. Effort: S.
 2. **Show the hours still left.** For a running case, draw the unused part of the 24 hours as an empty outline up to the deadline. Why it impresses: the deadline becomes something you can see coming. Effort: S.
+
+## After G-22.1 (Get started)
+1. **A sound or toast when the issue opens.** While step 4 waits, check every few seconds and say "FirstSeen opened CLSD-9" the moment it exists. Why it impresses: the judge sees the app react without pressing anything. Effort: S.
+2. **Start over for a new teammate.** An admin can send a link that opens the list again for someone else. Why it impresses: onboarding a team, not just one person. Effort: S.

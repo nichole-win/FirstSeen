@@ -160,7 +160,7 @@ export function SetupView({ products, isAdmin, onSaved, onScanFinished, onDemoRe
             {scanError && <p className="errors" role="alert">{scanError}</p>}
             {progress && <ProgressPanel p={progress} stalled={stalled} onSee={onScanFinished} />}
           </section>
-          {isAdmin && <AlertsCard product={product} />}
+          {isAdmin && <AlertsCard product={product} onChanged={onSaved} />}
           <details className="card" aria-label="Product setup" open={settingsOpen} onToggle={(e) => setSettingsOpen(e.currentTarget.open)}>
             <summary>Product settings</summary>
             {fields}
