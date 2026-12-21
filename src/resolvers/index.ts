@@ -42,6 +42,7 @@ resolver.define('getIssuePanel', ({ payload, context }) => forRequest(context).g
 resolver.define('getPagePanel', ({ payload, context }) => forRequest(context).getPagePanel(payload?.pageId));
 resolver.define('assess', ({ payload, context }) => forRequest(context).assess(payload ?? {}));
 resolver.define('startAwareness', ({ payload, context }) => forRequest(context).startAwareness(payload?.id));
+resolver.define('undoAwareness', ({ payload, context }) => forRequest(context).undoAwareness(payload?.id));
 resolver.define('setArchived', ({ payload, context }) => forRequest(context).setArchived(payload ?? {}));
 resolver.define('setSubmitted', ({ payload, context }) => forRequest(context).setSubmitted(payload ?? {}));
 resolver.define('setCorrectiveDate', ({ payload, context }) => forRequest(context).setCorrectiveDate(payload ?? {}));

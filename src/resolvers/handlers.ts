@@ -147,6 +147,22 @@ export function makeHandlers(deps: HandlerDeps) {
       return { detail: await forViewer(await loadDetail(deps.kv, id, [], next)) };
     },
 
+    /**
+     * Undo "Start awareness clock" (G-21.2), for a mistaken press or a rehearsal. Admin only. The
+     * start is not erased: it moves to `undoneStarts` with who undid it and when, and the audit
+     * file carries that list, so an undo is always visible to anyone who checks the case later.
+     */
+    async undoAwareness(id: unknown): Promise<CaseResponse> {
+      await requireAdmin();
+      const c = await writeCase(id);
+      if (!c.startedAt) return { detail: await forViewer(await loadDetail(deps.kv, id, [], c)) };
+      const { startedAt, ...rest } = c;
+      const next: Case = { ...rest, undoneStarts: [...(c.undoneStarts ?? []), { startedAt, at: deps.now(), by: deps.viewer?.accountId ?? 'unknown' }] };
+      // A full write (not upsert): upsert keeps fields it is not given, so it could not remove startedAt.
+      await deps.kv.set(`case:${c.productKey}:${c.cveId}`, next);
+      return { detail: await forViewer(await loadDetail(deps.kv, id, [], next)) };
+    },
+
     /** Archive or restore a case (admin only). Nothing is deleted; a rescan keeps the flag. */
     async setArchived(input: { id?: unknown; archived?: unknown }): Promise<CaseResponse> {
       await requireAdmin();
@@ -199,7 +215,7 @@ export function makeHandlers(deps: HandlerDeps) {
         cveId: d.cveId,
         productKey: d.productKey,
         product: { name: d.product.name, ...(d.product.version ? { version: d.product.version } : {}) },
-        case: { startedAt: d.case.startedAt, correctiveAvailableAt: d.case.correctiveAvailableAt, status: d.case.status },
+        case: { startedAt: d.case.startedAt, correctiveAvailableAt: d.case.correctiveAvailableAt, status: d.case.status, undoneStarts: d.case.undoneStarts },
         evidence: d.evidence,
         feedSnapshot: d.case.feedSnapshot,
         siteUrl,

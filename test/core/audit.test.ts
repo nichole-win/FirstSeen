@@ -69,4 +69,11 @@ describe('the packet carries the digest', () => {
     const other = buildPacket({ cveId: d.cveId, productKey: d.productKey, product: { name: d.product.name }, case: caseInfo, evidence: d.evidence, siteUrl: 'https://x.atlassian.net' });
     expect(other.audit.digest).toBe(packet.audit.digest);
   });
+  it('carries undone starts of the clock, and leaves the digest alone when there are none (G-21.2)', () => {
+    const plain = buildAuditBundle(input(), 'd');
+    expect(buildAuditBundle(input(d.evidence, { ...caseInfo, undoneStarts: [] } as never), 'd').digest).toBe(plain.digest);
+    const undone = buildAuditBundle(input(d.evidence, { ...caseInfo, undoneStarts: [{ startedAt: '2026-12-11T14:00:00.000Z', at: '2026-12-11T14:05:00.000Z', by: 'acc-1' }] } as never), 'd');
+    expect(undone.digest).not.toBe(plain.digest);
+    expect(JSON.stringify(undone)).toContain('2026-12-11T14:05:00.000Z');
+  });
 });

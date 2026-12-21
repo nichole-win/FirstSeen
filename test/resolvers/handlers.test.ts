@@ -109,6 +109,24 @@ describe('writing decisions and dates', () => {
     expect(again.startedAt).toBe(first.startedAt);
   });
 
+  it('undoing the start brings the clock back and keeps a record of the undo', async () => {
+    const { h, kv } = await seeded();
+    const started = (await h.startAwareness(ID)).detail!;
+    const undone = (await h.undoAwareness(ID)).detail!;
+    expect(undone.startedAt).toBeUndefined();
+    expect(undone.gapMs).toBeUndefined();
+    expect(undone.case.undoneStarts).toEqual([{ startedAt: started.startedAt, at: '2026-12-12T14:00:00.000Z', by: 'acc-1' }]);
+    // nothing to undo: no second record; then it can be started again
+    expect((await h.undoAwareness(ID)).detail!.case.undoneStarts).toHaveLength(1);
+    expect((await h.startAwareness(ID)).detail!.startedAt).toBe(started.startedAt);
+    expect(((await kv.get(`case:th-200:CVE-2026-48710`)) as { undoneStarts: unknown[] }).undoneStarts).toHaveLength(1);
+  });
+
+  it('lets only an administrator undo the start', async () => {
+    const { h } = await seeded(false);
+    await expect(h.undoAwareness(ID)).rejects.toThrow(/administrator/);
+  });
+
   it('rejecting evidence recomputes the clocks and ladder in the same answer', async () => {
     const { h } = await seeded();
     await h.startAwareness(ID);

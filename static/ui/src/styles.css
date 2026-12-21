@@ -705,3 +705,10 @@ summary:focus-visible, input:focus-visible, select:focus-visible { outline: 2px 
 }
 .tl-fact-ahead { opacity: 0.35; }
 .tl-replaying .tl-fact text { stroke: none; }
+
+/* G-21.2: when the clock was started, and the undo */
+.started-row { margin-top: 16px; display: grid; gap: 6px; }
+.started-row p { margin: 0; }
+.started-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 8px; background: var(--fs-amber-bg); }
+.started-ask span { flex: 1 1 260px; }
+.started-log { margin: 0; padding-left: 18px; }

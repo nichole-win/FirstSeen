@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { deadlineBars, msSince, passedCount, type DeadlineBar } from '../../../src/core/deadlines';
 import { nextStep } from '../../../src/core/nextStep';
 import type { CaseDetail } from '../../../src/resolvers/types';
-import { createIssue, openLink, setCorrectiveDate, setSubmitted, startAwareness } from './api';
+import { createIssue, openLink, setCorrectiveDate, setSubmitted, startAwareness, undoAwareness } from './api';
 import { formatRemaining, formatUtc } from './format';
 import { formatDurationLong } from '../../../src/core/duration';
 import { dialWords, MAX_LAPS, windings } from '../../../src/core/windings';
@@ -96,6 +96,7 @@ export function Hero(props: WriteProps & { onGo: (tab: 'evidence' | 'packet') =>
       <details className="more" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
         <summary>All deadlines <span className="muted">{deadlineSummary(detail, now)}</span></summary>
         <Deadlines detail={detail} now={now} canMark={viewer.isAdmin && !busy} onMark={(stage, submitted) => run(() => setSubmitted(detail.id, stage, submitted))} />
+        <StartedRow detail={detail} canUndo={viewer.isAdmin && !busy && !props.sample} onUndo={() => run(() => undoAwareness(detail.id))} />
         <div className="corrective">
           <label htmlFor="corrective">Date your fix became available</label>
           <input ref={dateInput} id="corrective" type="date" value={date} onChange={(e) => setDate(e.target.value)} disabled={!viewer.isAdmin || busy} />
@@ -117,6 +118,39 @@ export function Hero(props: WriteProps & { onGo: (tab: 'evidence' | 'packet') =>
       </details>
       </div>
     </section>
+  );
+}
+
+/**
+ * When the clock was started, with an undo for a mistaken press or a rehearsal (G-21.2). Undoing
+ * asks once more, inline (no browser dialog), and every undo stays listed under it.
+ */
+function StartedRow({ detail, canUndo, onUndo }: { detail: CaseDetail; canUndo: boolean; onUndo: () => void }) {
+  const [asking, setAsking] = useState(false);
+  const { startedAt, undoneStarts = [] } = detail.case;
+  useEffect(() => setAsking(false), [startedAt]);
+  if (!startedAt && !undoneStarts.length) return null;
+  return (
+    <div className="started-row">
+      {startedAt ? (
+        <p>
+          <strong>Clock started</strong> {formatUtc(startedAt)}{' '}
+          {canUndo && !asking && <button type="button" className="link-btn" onClick={() => setAsking(true)}>Undo</button>}
+        </p>
+      ) : <p className="muted">The clock is not started.</p>}
+      {asking && (
+        <div className="started-ask" role="group" aria-label="Undo the start">
+          <span>Undo the start? The case goes back to “nobody has said so”. The undo stays on record here and in the audit file.</span>
+          <button type="button" className="btn btn-small" onClick={onUndo}>Yes, undo it</button>
+          <button type="button" className="btn btn-small" onClick={() => setAsking(false)}>Keep it</button>
+        </div>
+      )}
+      {undoneStarts.length > 0 && (
+        <ul className="started-log muted small">
+          {undoneStarts.map((u) => <li key={u.at}>Started {formatUtc(u.startedAt)}, undone {formatUtc(u.at)} by an administrator</li>)}
+        </ul>
+      )}
+    </div>
   );
 }
 

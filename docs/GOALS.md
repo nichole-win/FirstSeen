@@ -287,6 +287,8 @@ Aim: Specialized Industries track plus the Best Agents, Best MCP App and Best Ma
 ## M21 · A chart that tells the story (20 Dec 2026)
 - [x] **G-21.1** `[must]` Each fact is a bar that starts when it was known and shows its source, date and words, so the 24 hours visibly start where all three overlap. A last row shows how long nobody said so, or the Jira issue FirstSeen opens. The replay stops at each moment with one sentence. **Done:** logic tested first; checked at 1280, 1000 and 390 px, light and dark, with a script that looks for clipped or overlapping text, and with real cases on the development site.
   - *Note:* 20 Dec: 579 tests. No new data is collected: the chart shows what each case already held.
+- [x] **G-21.2** `[must]` An administrator can undo "Start awareness clock" (a mistaken press, or a rehearsal). The undo is never silent: the case lists who undid which start and when, and the audit file carries the list. **Done:** tested first (handler, permission, audit digest); start and undo checked on a demo case on the development site.
+  - *Note:* 21 Dec: asked for by the developer to rehearse the video. Undo asks once more inline, with no browser dialog. A case without undos keeps the same audit digest as before.
 
 ## M6 · Ship (leave enough time for this)
 - [x] **G-6.1** `[must]` Hardening: `forge lint` clean, no errors in `forge logs` during a full demo run, scopes minimal, spike code removed.
