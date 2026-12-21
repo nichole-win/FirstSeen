@@ -169,7 +169,7 @@ In a hurry? Open the [browser sandbox](https://nichole-win.github.io/FirstSeen/)
    - the CRA packet with the SHA-256 digest and **Download .json**.
 3. To try it on your own data, open **Setup & scan**, enter a product (name, Jira project keys, Confluence space keys, and the address of a page holding a CycloneDX SBOM) and press **Save and scan**.
 4. Open a Jira issue that names a tracked CVE. In the right-hand column, under **Apps**, **FirstSeen** shows how many tracked CVEs it cites; open it for both clocks. On a Confluence page that names one, click **FirstSeen: N CVEs** under the title.
-5. Open Rovo chat, pick the FirstSeen agent and ask: *"Which cases have a passed or due-soon deadline?"* To use the same tools from Claude Code, follow [`skill.md`](skill.md) (a site admin must switch the tools on under Connected apps).
+5. Open Rovo chat, pick the FirstSeen agent and ask: *"Which cases have a passed or due-soon deadline?"* To use the same tools from Claude Code, follow [`skill.md`](skill.md) (a site admin must switch the tools on under Connected apps). Rovo chat appears only on a site that has Rovo turned on (Free-plan sites usually don't). Without it, use the same tools from Claude Code, or watch the Rovo scene in the demo video.
 6. In a case, **Reject** an evidence item with a reason and watch the banner report how the arguable clock moved. **Undo** restores it.
 
 ## Quick start for developers
