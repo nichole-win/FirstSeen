@@ -85,6 +85,11 @@ The list on the left shows each case with its **next task** and how much time is
 - **Create Jira issue**: anyone can open the deadline issue by hand.
 - **Archive** hides a case that does not concern you. It stays under **Archived**.
 
+### For a manager: Overview
+The **Overview** tab adds it all up: how long, in total, the evidence sat there before anyone said "we know",
+how many cases went past 24 hours, and how many issues FirstSeen opened. Below that, every open case is a small
+clock, worst first. Click one to open it.
+
 ### 7. Draft the report
 Open **Draft report**. For each of the three reports, FirstSeen first shows what only a person can fill in,
 then what the evidence already answers, with copy buttons. **Download .json** saves an audit file

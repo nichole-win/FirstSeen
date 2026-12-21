@@ -63,6 +63,7 @@ If you already use one of them, FirstSeen answers the question that comes before
 | Feature | Where | Notes |
 |---|---|---|
 | **Replayable two-clock timeline** | Jira global page | Each fact is a bar from the moment it was known, with its source and words; the 24 hours start where all three overlap, and the last row shows how long nobody said so. Press replay and it stops at each moment with one sentence. *Arguable* clock = the latest of first internal mention, evidence the product is affected, evidence of exploitation. *Started* clock = when a person confirmed awareness. The **gap** and the 24h / 72h / 14d deadlines are shown for both. |
+| **Overview for a manager** | Jira global page | One sentence adds up the time between the evidence and "we know" across all open cases, with four counts, and every case as a small clock, worst first. |
 | **Jira issue context and panel** | Any Jira issue | The tracked CVEs this issue cites, with both clocks, the gap and deadline pills. |
 | **Confluence Content Byline** | Confluence pages | "FirstSeen: N CVEs" under the page title; opens a clocks popup (SBOM and security-note pages). |
 | **Rovo Agent + Atlassian MCP + `skill.md`** | Rovo chat, Claude Code and other MCP clients | Four **read-only** actions (`list-open-cases`, `get-case-clocks`, `get-cra-packet-readiness`, `check-cve-exposure`). They run as the person asking. See [`skill.md`](skill.md). |

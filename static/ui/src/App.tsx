@@ -8,12 +8,13 @@ import { useNow } from './useWrite';
 import { SetupView } from './SetupView';
 import { Opening } from './Opening';
 import { Tour } from './Tour';
+import { Overview } from './Overview';
 import { Start, remember } from './Start';
 import { startPlan } from '../../../src/core/gettingStarted';
 import { pickCase } from '../../../src/core/pickCase';
 import { sampleDetail } from '../../../src/resolvers/sample';
 
-type Tab = 'cases' | 'setup';
+type Tab = 'cases' | 'overview' | 'setup';
 
 /** Shell: tabs for Cases and Setup, the case list, and the selected case. */
 export function App() {
@@ -91,6 +92,8 @@ export function App() {
       {touring && sample && tab === 'cases' && <Tour onClose={() => setTouring(false)} />}
       <nav className="tabs" aria-label="Sections">
         <button className={tab === 'cases' && !sample ? 'tab active' : 'tab'} onClick={() => { setSample(undefined); setTab('cases'); }}>Cases</button>
+        {/* For a manager (G-22.3): all open cases at once. Only once there is something to add up. */}
+        {list && list.cases.some((c) => !c.archived) && <button className={tab === 'overview' && !sample ? 'tab active' : 'tab'} onClick={() => { setSample(undefined); setTab('overview'); }}>Overview</button>}
         <button className={tab === 'setup' ? 'tab active' : 'tab'} onClick={() => { setSample(undefined); setTab('setup'); }}>Setup &amp; scan</button>
         {/* Closed, the list waits here with its count, until every step is done. */}
         {showStart && startClosed && <button className="tab tab-start" onClick={() => setClosed(false)}>Get started <span className="start-count">{plan!.doneCount}/{plan!.steps.length}</span></button>}
@@ -116,6 +119,10 @@ export function App() {
             close: () => setClosed(true),
           }}
         />
+      )}
+
+      {list && tab === 'overview' && !sample && (
+        <Overview cases={list.cases} now={now} onOpen={(id) => { setSelected(id); setTab('cases'); }} />
       )}
 
       {list && tab === 'setup' && (

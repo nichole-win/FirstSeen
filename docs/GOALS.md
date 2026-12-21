@@ -295,6 +295,8 @@ Aim: Specialized Industries track plus the Best Agents, Best MCP App and Best Ma
   - *Note:* 21 Dec: 589 tests. The list shows on Cases and Setup, not over the sample. Step 4 names a CVE that only lacks a mention, so the comment itself starts its 24 hours and the issue opens (the comment claims no attack). On development 12.12.0, turning alerts off brought the list back at 3 of 4 and turning them on hid it again.
 - [x] **G-22.2** `[must]` A plain user guide (`docs/USER-GUIDE.md`) for people with no security background, linked from the README and JUDGES.md, and `docs/DEMO.md` rewritten for the app as it is now (replaces G-6.4's script part). **Done:** every button named in the guide exists in the app with that label.
   - *Note:* 21 Dec: every bold button name in the guide was checked by script against the UI source. DEMO.md now follows the app as it is (opening question, replay, other ending, real case, proof, one comment that opens the issue, report, Rovo); the rehearsal uses Undo. G-6.4's demo-data check stays open.
+- [x] **G-22.3** `[must]` An overview for a manager: one sentence that adds up the time between the evidence and "we know" across all open cases, four counts, and a wall of small clocks, worst first, each opening its case. **Done:** logic tested first; checked at 1280 and 390 px and on the development site.
+  - *Note:* 21 Dec: asked for by the developer ("the boss page"). Archived cases are left out; the time stops when someone said "we know". Shown only once a case exists. Nothing new is stored.
 
 ## M6 · Ship (leave enough time for this)
 - [x] **G-6.1** `[must]` Hardening: `forge lint` clean, no errors in `forge logs` during a full demo run, scopes minimal, spike code removed.
