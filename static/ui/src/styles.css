@@ -567,8 +567,9 @@ summary:focus-visible, input:focus-visible, select:focus-visible { outline: 2px 
 .doc-parts { display: grid; gap: 6px; }
 .doc-parts p { margin: 0; overflow-wrap: anywhere; }
 .doc-part { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.doc-part-name { font: 600 16px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
-.doc-version { font: 600 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 1px 8px; border-radius: 5px; background: var(--fs-red-bg); color: var(--fs-red); }
+/* Shown like code in Jira: small mono on a light grey chip, so it never outweighs the headings. */
+.doc-part-name { font: 400 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 1px 6px; border-radius: 3px; background: var(--ds-background-neutral, #0515240f); color: var(--fs-text); overflow-wrap: anywhere; }
+.doc-version { font: 600 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 1px 8px; border-radius: 5px; background: var(--fs-red-bg); color: var(--fs-red); }
 .doc-listing strong { font-size: 15px; }
 .doc-listing p { margin: 2px 0 0; max-width: 72ch; color: var(--fs-muted); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .doc-notes { display: flex; flex-wrap: wrap; gap: 4px 16px; }
